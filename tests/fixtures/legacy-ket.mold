@@ -1,0 +1,30 @@
+{
+    "ket_version": "2.0.0",
+    "root": {
+        "nodes": [
+            {
+                "$ref": "mol0"
+            }
+        ],
+        "connections": [],
+        "templates": []
+    },
+    "mol0": {
+        "type": "molecule",
+        "atoms": [
+            {
+                "label": "C",
+                "location": [
+                    15.8965234375,
+                    -8.8,
+                    0
+                ]
+            }
+        ],
+        "stereoFlagPosition": {
+            "x": 15.8965234375,
+            "y": 7.800000000000001,
+            "z": 0
+        }
+    }
+}

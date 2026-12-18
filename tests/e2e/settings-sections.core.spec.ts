@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test'
+import { closeApps, launchApp } from './helpers'
+
+test.afterEach(closeApps)
+
+const openSettings = async (page: import('@playwright/test').Page) => {
+  await page.getByRole('button', { name: '≡ 菜单' }).click()
+  await page.locator('.menu-primary').getByRole('button', { name: /^工具/ }).click()
+  await page.locator('.menu-command-list').getByRole('button', { name: /^设置/ }).click()
+  const dialog = page.getByRole('dialog', { name: '样式设计', exact: true })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+test('样式设计打开即图稿样式单页：六组分区可辨，无通用/样式页签', async () => {
+  const { page } = await launchApp()
+  const dialog = await openSettings(page)
+  // T03.4：不再有「通用」「图稿样式」切换页签，打开就是样式内容。
+  await expect(dialog.getByRole('tablist')).toHaveCount(0)
+  for (const name of ['化学键', '箭头', '立体标记', '文本', '基础图形', '预设']) {
+    await expect(dialog.getByRole('heading', { name, exact: true })).toBeVisible()
+  }
+  const geometry = await dialog.evaluate((node) => {
+    const form = node.querySelector('.settings-form')!.getBoundingClientRect()
+    const preview = node.querySelector('.settings-preview')!.getBoundingClientRect()
+    return { formLeft: form.left, formTop: form.top, previewLeft: preview.left, previewTop: preview.top, overflow: node.scrollWidth - node.clientWidth }
+  })
+  expect(geometry.previewLeft).toBeGreaterThan(geometry.formLeft)
+  expect(Math.abs(geometry.previewTop - geometry.formTop)).toBeLessThanOrEqual(1)
+  expect(geometry.overflow).toBeLessThanOrEqual(0)
+})
+
+test('键长取消还原已应用值，应用后画布采用；预设载入仍可用', async () => {
+  const { page } = await launchApp()
+  const initial = await page.evaluate(() => window.ketcher!.editor.render.options.microModeScale)
+  const dialog = await openSettings(page)
+  const length = dialog.getByRole('spinbutton', { name: '键长', exact: true })
+  const originalLength = await length.inputValue()
+  await length.fill('39')
+  await dialog.getByRole('button', { name: '取消', exact: true }).click()
+  await page.getByTestId('mold-app-settings').click()
+  const reopened = page.getByRole('dialog', { name: '样式设计', exact: true })
+  await expect(reopened.getByRole('spinbutton', { name: '键长', exact: true })).toHaveValue(originalLength)
+  await reopened.getByRole('button', { name: '取消', exact: true }).click()
+  expect(await page.evaluate(() => window.ketcher!.editor.render.options.microModeScale)).toBe(initial)
+
+  const dialog2 = await openSettings(page)
+  await dialog2.getByRole('spinbutton', { name: '键长', exact: true }).fill('39')
+  await dialog2.getByRole('button', { name: '应用', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => window.ketcher!.editor.render.options.microModeScale)).toBe(52)
+
+  const dialog3 = await openSettings(page)
+  await dialog3.getByRole('combobox', { name: '选择预设' }).selectOption('acs-1996')
+  await dialog3.getByRole('button', { name: '载入', exact: true }).click()
+  await expect(dialog3.getByRole('combobox', { name: '键长单位' })).toHaveValue('pt')
+  await expect(dialog3.getByRole('spinbutton', { name: '键长', exact: true })).toHaveValue('14.4')
+  await dialog3.getByRole('spinbutton', { name: '键长', exact: true }).fill('0')
+  await expect(dialog3.getByTestId('apply-settings')).toBeDisabled()
+})

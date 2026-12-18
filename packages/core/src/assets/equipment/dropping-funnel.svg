@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="310" viewBox="0 0 170 310" role="img" aria-labelledby="title desc">
+  <title id="title">滴液漏斗</title>
+  <desc id="desc">原创矢量图。24/40 内口 (85,24)，方向 (0,-1)。stopcock-8 外口 (85,280)，方向 (0,1)。</desc>
+  <defs>
+    <linearGradient id="glass-fill">
+      <stop offset="0%" stop-color="#78a6b8" stop-opacity="0.85"/>
+      <stop offset="3%" stop-color="#daeff3" stop-opacity="0.87"/>
+      <stop offset="7%" stop-color="#a0cbd9" stop-opacity="0.78"/>
+      <stop offset="16%" stop-color="#d4edf4" stop-opacity="0.64"/>
+      <stop offset="26%" stop-color="#fff" stop-opacity="0.5"/>
+      <stop offset="52%" stop-color="#f6fcff" stop-opacity="0.34"/>
+      <stop offset="76%" stop-color="#cee7ee" stop-opacity="0.48"/>
+      <stop offset="88%" stop-color="#a9d1db" stop-opacity="0.72"/>
+      <stop offset="94%" stop-color="#83afbf" stop-opacity="0.86"/>
+      <stop offset="98%" stop-color="#d8f0f4" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#6b93aa"/>
+    </linearGradient>
+    <linearGradient id="transverse" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78a6b8" stop-opacity="0.85"/>
+      <stop offset="3%" stop-color="#daeff3" stop-opacity="0.87"/>
+      <stop offset="7%" stop-color="#a0cbd9" stop-opacity="0.78"/>
+      <stop offset="16%" stop-color="#d4edf4" stop-opacity="0.64"/>
+      <stop offset="26%" stop-color="#fff" stop-opacity="0.5"/>
+      <stop offset="52%" stop-color="#f6fcff" stop-opacity="0.34"/>
+      <stop offset="76%" stop-color="#cee7ee" stop-opacity="0.48"/>
+      <stop offset="88%" stop-color="#a9d1db" stop-opacity="0.72"/>
+      <stop offset="94%" stop-color="#83afbf" stop-opacity="0.86"/>
+      <stop offset="98%" stop-color="#d8f0f4" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#6b93aa"/>
+    </linearGradient>
+    <linearGradient id="ground">
+      <stop offset="0%" stop-color="#7797a6"/>
+      <stop offset="9%" stop-color="#c4d5d9"/>
+      <stop offset="21%" stop-color="#eff4f3"/>
+      <stop offset="32%" stop-color="#fbfdfb"/>
+      <stop offset="58%" stop-color="#e3eeed"/>
+      <stop offset="83%" stop-color="#bececf"/>
+      <stop offset="94%" stop-color="#90a6ae"/>
+      <stop offset="100%" stop-color="#d4e1e4"/>
+    </linearGradient>
+    <linearGradient id="bore">
+      <stop offset="0%" stop-color="#58859a"/>
+      <stop offset="18%" stop-color="#a5cbd5"/>
+      <stop offset="50%" stop-color="#e9f7fa"/>
+      <stop offset="78%" stop-color="#c7e6ed"/>
+      <stop offset="90%" stop-color="#96bfcc"/>
+      <stop offset="100%" stop-color="#648ca3"/>
+    </linearGradient>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a5271"/>
+      <stop offset="20%" stop-color="#3983aa"/>
+      <stop offset="44%" stop-color="#56a4d0"/>
+      <stop offset="56%" stop-color="#2f88b8"/>
+      <stop offset="85%" stop-color="#19608c"/>
+      <stop offset="100%" stop-color="#123e62"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x2=".25" y2="1">
+      <stop offset="0%" stop-color="#dce6ed"/>
+      <stop offset="40%" stop-color="#f9fcfe"/>
+      <stop offset="100%" stop-color="#e8f2f6"/>
+    </linearGradient>
+  </defs>
+  <g id="dropping-funnel" data-equipment="dropping-funnel" data-equipment-label="滴液漏斗"
+     data-viewbox="0 0 170 310" data-joint-ids="joint-24-40-top stopcock-8"
+     fill="none" stroke="none" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.45" d="M69 58 V66 Q69 71 64 73 Q54 76 54 89 V178 C54 194 79 193 79 209 V236 H91 V209 C91 193 116 194 116 178 V89 Q116 76 106 73 Q101 71 101 66 V58Z"/>
+    <path fill="none" stroke="#618da1" stroke-width="1.2" d="M73 62 Q74 72 66 76 Q58 80 58 89 V178 C58 190 83 190 83 209 V233"/>
+    <path fill="none" stroke="#fff" stroke-width="2.1" d="M76 62 Q77 74 69 78 Q61 81 61 90 V176 Q61 182 70 187 M79 196 Q85 201 85 210"/>
+    <g transform="translate(170 0) scale(-1 1)">
+      <path fill="none" stroke="#618da1" stroke-width="1.2" d="M73 62 Q74 72 66 76 Q58 80 58 89 V178 C58 190 83 190 83 209 V233"/>
+      <path fill="none" stroke="#fff" stroke-width="2.1" d="M76 62 Q77 74 69 78 Q61 81 61 90 V176 Q61 182 70 187 M79 196 Q85 201 85 210"/>
+    </g>
+    <ellipse fill="url(#bore) #dff3f7" stroke="#618da1" stroke-width="1.12" opacity="0.75" cx="85" cy="181" rx="24" ry="4"/>
+    <path fill="none" stroke="#fff" stroke-width="3.2" opacity="0.89" d="M67 83 V177"/>
+    <path fill="none" stroke="#fff" stroke-width="1.9" d="M106 86 V176"/>
+    <g transform="translate(79.7 78) scale(1)">
+      <path fill="none" stroke="#365569" stroke-width="1" d="M0 4.2 V.2 M0 1.5 C0 -.4 2.7 -.4 2.7 1.3 V4.2 M2.7 1.5 C2.7 -.4 5.4 -.4 5.4 1.3 V4.2 M7.6 -1.8 V4.2 H10.6"/>
+    </g>
+    <path fill="none" stroke="#385a6c" stroke-width="1.45" d="M73 89 h17 M73 93.2 h8 M73 97.4 h8 M73 101.6 h8 M73 105.8 h8 M73 110 h13 M73 114.2 h8 M73 118.4 h8 M73 122.6 h8 M73 126.8 h8 M73 131 h17 M73 135.2 h8 M73 139.4 h8 M73 143.6 h8 M73 147.8 h8 M73 152 h13 M73 156.2 h8 M73 160.4 h8 M73 164.6 h8 M73 168.8 h8 M73 173 h17"/>
+    <g transform="translate(94 86.48) scale(0.84)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M3.1 0 H.2 L0 2.8 C4.6 1.5 4.3 7.8 0 5.5"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+    <g transform="translate(94 107.48) scale(0.84)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M2.7 6 V0 L-.3 4.2 H3.65"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+    <g transform="translate(94 128.48) scale(0.84)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 .8 C1 -.6 3.3 0 3.2 1.4 Q3.2 3 1.2 3 Q3.3 3 3.3 4.6 C3.3 6.1 1 6.8 0 5.3"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+    <g transform="translate(94 149.48) scale(0.84)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.4 C0 -.7 3.3 -.5 3.3 1.5 Q3.3 2.3 2.5 3.3 L0 6 H3.35"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+    <g transform="translate(94 170.48) scale(0.84)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.4 L1.65 0 V6 M0 6 H3.2"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+    <path fill="#d2e9ef" stroke="none" d="M116 88 H125 Q136 88 136 99 V246 Q136 261 121 261 H90 V252 H120 Q127 252 127 246 V102 Q127 97 123 97 H116Z"/>
+    <path fill="none" stroke="#274757" stroke-width="2.2" d="M115.8 85 Q116 88 120 88 H125 Q136 88 136 99 V246 Q136 261 121 261 H95 Q90 261 90.4 265 M90.5 249 Q91 252 95 252 H120 Q127 252 127 246 V102 Q127 97 123 97 H121 Q116 97 116 101"/>
+    <path fill="none" stroke="#618da1" stroke-width="1.08" d="M117 91 H124 Q132 91 132 100 V246 Q132 257 121 257 H94"/>
+    <path fill="none" stroke="#fff" stroke-width="1.36" d="M118 94 H123 Q129.5 94 129.5 102 V246 Q129.5 254 120 254 H95"/>
+    <g id="joint-24-40-top" data-joint-type="24/40" data-joint-gender="female"
+       data-joint-center="85 24" data-joint-direction="0 -1" data-joint-angle-deg="-90"
+       data-joint-accept-radius="18" data-joint-accept-angle-deg="15"
+       data-joint-mates="distillation-head:joint-24-40-bottom">
+      <g transform="translate(85 24)">
+        <path id="top-socket-lip" fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.4" d="M-20 1 L-18 32 Q-18 36 -15 38 Q0 42 15 38 Q18 36 18 32 L20 1Z"/>
+        <path id="top-ground-surface" fill="url(#ground) #dae8e9" stroke="#7796a5" stroke-width="1" d="M-16 2 L-14 31 Q0 35 14 31 L16 2Z"/>
+        <path fill="none" stroke="#617d8d" stroke-width="0.58" opacity="0.46" d="M-13.8 7 L-12.3 29 M-11.1 8 L-9.7 29.8 M-8.4 8.6 L-7.4 30.2 M-5.5 9 L-5 30.6 M-2.7 9 L-2.5 30.7 M0 9 V31 M2.7 9 L2.5 30.7 M5.5 9 L5 30.6 M8.4 8.6 L7.4 30.2 M11.1 8 L9.7 29.8 M13.8 7 L12.3 29"/>
+        <path fill="none" stroke="#fff" stroke-width="1.9" opacity="0.9" d="M-12.5 9 L-11 28 M7 10 L6 30"/>
+        <path fill="none" stroke="#fff" stroke-width="1.6" d="M-15 34 Q0 38 15 34"/>
+        <path id="top-collar" fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="1.7" d="M-22 0 V3 C-22 9 22 9 22 3 V0"/>
+        <ellipse id="top-rim-outer" fill="#e9f8fa" stroke="#274757" stroke-width="2.1" cx="0" cy="0" rx="22" ry="5.3"/>
+        <ellipse id="top-rim-inner" fill="#bfdbe3" stroke="#496d81" stroke-width="1.3" cx="0" cy="0" rx="16.7" ry="3"/>
+        <path fill="none" stroke="#fff" stroke-width="1.35" d="M-14 0 Q0 3.9 14 0"/>
+        <path fill="none" stroke="#fff" stroke-width="1.9" d="M-17 -2 L-11 -3 M12 3 L17 2"/>
+      </g>
+    </g>
+    <g id="stopcock-8" data-joint-type="stopcock-8" data-joint-gender="male"
+       data-joint-center="85 280" data-joint-direction="0 1" data-joint-angle-deg="90"
+       data-joint-accept-radius="8" data-joint-accept-angle-deg="15">
+      <g transform="translate(85 280)">
+        <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.2" d="M-6 -45 L-4.5 0 Q0 3 4.5 0 L6 -45Z"/>
+        <path fill="none" stroke="#fff" stroke-width="1.35" d="M-1.4 -45 V-3 M2 -45 V-3"/>
+        <ellipse fill="url(#bore) #dff3f7" stroke="#274757" stroke-width="1.25" cx="0" cy="0" rx="4.6" ry="1.5"/>
+      </g>
+    </g>
+    <g transform="translate(85 235)">
+      <rect fill="url(#ceramic) #f1f7f8" stroke="#274757" stroke-width="1.9" x="-24" y="-6" width="48" height="12" rx="2"/>
+      <path fill="url(#blue) #3586a8" stroke="#274757" stroke-width="1.8" d="M-26 -5 V-21 Q-26 -25 -21.5 -25 H-21 Q-17 -25 -17 -21 V-4Z"/>
+      <path fill="none" stroke="#afdef2" stroke-width="1.7" d="M-23 -21 V-9"/>
+      <rect fill="url(#blue) #3586a8" stroke="#274757" stroke-width="2" x="-29" y="-9" width="13" height="18" rx="3"/>
+      <rect fill="url(#blue) #3586a8" stroke="#274757" stroke-width="2" x="18" y="-8" width="9" height="16" rx="2"/>
+      <path fill="none" stroke="#9dcde5" stroke-width="1.2" d="M21 -5 V5 M24 -5 V5 M-26 -5 V4 M-23 -5 V4"/>
+      <path fill="url(#transverse) #dff3f7" stroke="#274757" stroke-width="2.1" d="M-14 -11 L14 -9 V9 L-14 11Z"/>
+      <path fill="url(#ceramic) #f1f7f8" stroke="#618da1" stroke-width="1.15" d="M-13 -7 L13 -5 V5 L-13 7Z"/>
+      <path fill="none" stroke="#618da1" stroke-width="1.2" d="M-3 -7 L-3 7 M3 -6 V6"/>
+      <path fill="none" stroke="#fff" stroke-width="1.7" d="M-11 -4 L11 -3"/>
+      <ellipse fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="1.3" cx="-14" cy="0" rx="2.5" ry="11"/>
+      <ellipse fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="1.3" cx="14" cy="0" rx="2.1" ry="9"/>
+    </g>
+  </g>
+</svg>

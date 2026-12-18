@@ -1,0 +1,175 @@
+.chemical-properties-result {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.chemical-properties-result table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.chemical-properties-result caption,
+.chemical-properties-result h3 {
+  margin: 0;
+  padding: var(--space-2) 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.chemical-properties-result th,
+.chemical-properties-result td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.chemical-properties-result__basic th {
+  width: 42%;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.chemical-properties-result__basic td {
+  white-space: pre-wrap;
+}
+
+.chemical-properties-result .chemical-properties-result__note {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.chemical-properties-result .chemical-properties-result__status {
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  border-left: 3px solid var(--color-brand);
+  background: var(--color-surface-subtle);
+}
+
+.chemical-properties-result__chart-scroll,
+.chemical-properties-result__table-scroll {
+  overflow-x: auto;
+  /* clip keeps the inner panes from becoming vertical wheel targets; the
+     whole native result body remains the only vertical scroll owner. */
+  overflow-y: clip;
+  overscroll-behavior: contain;
+}
+
+.chemical-properties-result__chart-scroll:focus-visible,
+.chemical-properties-result__table-scroll:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.chemical-properties-result__chart {
+  display: block;
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+}
+
+.chemical-properties-result__chart text {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chemical-properties-result__grid line {
+  stroke: var(--color-border);
+  stroke-dasharray: 3 3;
+}
+
+.chemical-properties-result__axis,
+.chemical-properties-result__tick line {
+  stroke: var(--color-text-secondary);
+}
+
+.chemical-properties-result__stick {
+  stroke: var(--color-brand);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.chemical-properties-result__table-scroll {
+  max-height: none;
+  border: 1px solid var(--color-border);
+}
+
+.chemical-properties-result__peaks caption {
+  padding: var(--space-2);
+}
+
+.chemical-properties-result__peaks thead {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface-subtle);
+}
+
+.chemical-properties-result__peaks th {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.chemical-properties-result__peaks tr > :first-child {
+  white-space: nowrap;
+}
+
+.chemical-properties-result__peaks td {
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* 基本属性独立窗：只有整窗一根纵向滚动条，表格随整窗滚到末行。 */
+.properties-native-result {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  background: var(--color-surface);
+}
+
+.properties-native-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.properties-native-toolbar strong {
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.properties-native-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  outline: none;
+}
+
+.properties-native-body .chemical-properties-result {
+  min-height: 100%;
+}
+
+.properties-native-loading {
+  margin: 0;
+  padding: 24px;
+  color: var(--color-text-secondary);
+}

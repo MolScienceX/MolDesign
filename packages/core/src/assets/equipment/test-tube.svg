@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="280" viewBox="0 0 100 280" role="img" aria-labelledby="title desc">
+  <title id="title">试管</title>
+  <desc id="desc">原创矢量图。</desc>
+  <defs>
+    <linearGradient id="glass-fill">
+      <stop offset="0%" stop-color="#78a6b8" stop-opacity="0.85"/>
+      <stop offset="3%" stop-color="#daeff3" stop-opacity="0.87"/>
+      <stop offset="7%" stop-color="#a0cbd9" stop-opacity="0.78"/>
+      <stop offset="16%" stop-color="#d4edf4" stop-opacity="0.64"/>
+      <stop offset="26%" stop-color="#fff" stop-opacity="0.5"/>
+      <stop offset="52%" stop-color="#f6fcff" stop-opacity="0.34"/>
+      <stop offset="76%" stop-color="#cee7ee" stop-opacity="0.48"/>
+      <stop offset="88%" stop-color="#a9d1db" stop-opacity="0.72"/>
+      <stop offset="94%" stop-color="#83afbf" stop-opacity="0.86"/>
+      <stop offset="98%" stop-color="#d8f0f4" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#6b93aa"/>
+    </linearGradient>
+    <linearGradient id="bore">
+      <stop offset="0%" stop-color="#58859a"/>
+      <stop offset="18%" stop-color="#a5cbd5"/>
+      <stop offset="50%" stop-color="#e9f7fa"/>
+      <stop offset="78%" stop-color="#c7e6ed"/>
+      <stop offset="90%" stop-color="#96bfcc"/>
+      <stop offset="100%" stop-color="#648ca3"/>
+    </linearGradient>
+    <linearGradient id="lip" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8ffff"/>
+      <stop offset="30%" stop-color="#b8dae4"/>
+      <stop offset="55%" stop-color="#81acbd"/>
+      <stop offset="88%" stop-color="#e0f6fc"/>
+      <stop offset="100%" stop-color="#b4d2dd"/>
+    </linearGradient>
+  </defs>
+  <g id="test-tube" data-equipment="test-tube" data-equipment-label="试管"
+     data-viewbox="0 0 100 280" data-joint-ids=""
+     fill="none" stroke="none" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.65" d="M29 20 V241 C29 252.598 38.402 262 50 262 C61.598 262 71 252.598 71 241 V20Z"/>
+    <path fill="#8fbccb" stroke="none" opacity="0.5" d="M32 238 Q50 271 68 238 C68 249.0457 59.9411 258 50 258 C40.0589 258 32 249.0457 32 238Z"/>
+    <path fill="none" stroke="#618da1" stroke-width="1.3" d="M33 25 V239 C33 263 67 263 67 239 V25"/>
+    <path fill="none" stroke="#fff" stroke-width="3.8" d="M37 32 V237 Q37 246 42 249"/>
+    <path fill="none" stroke="#fff" stroke-width="1.65" d="M41 34 V193 M64 30 V237 M44 256 Q52 260 60 253"/>
+    <path fill="#789ba6" stroke="none" d="M54 253 Q65 249 64 223 Q63 248 54 253Z"/>
+    <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="1.7" d="M25 20 v3 c0 8.12 50 8.12 50 0 v-3"/>
+    <ellipse fill="url(#lip) #dff3f7" stroke="#274757" stroke-width="2.3" cx="50" cy="20" rx="25" ry="5.8"/>
+    <ellipse fill="url(#bore) #dff3f7" stroke="#618da1" stroke-width="1.2" cx="50" cy="20" rx="21" ry="3.8"/>
+    <g transform="translate(50 20)">
+      <path fill="none" stroke="#fff" stroke-width="1.5" d="M-18.25 -2.2039999999999997 Q0 -7.308 18.25 -2.2039999999999997"/>
+    </g>
+  </g>
+</svg>

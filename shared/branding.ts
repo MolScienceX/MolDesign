@@ -1,0 +1,10 @@
+export const PRODUCT_NAME = '分子设计'
+export const ENGLISH_PRODUCT_NAME = 'MolDesign'
+export const PRODUCT_FULL_NAME = `${PRODUCT_NAME}（${ENGLISH_PRODUCT_NAME}）`
+export const APPLICATION_ID = 'com.moldesign.app'
+export const NATIVE_DOCUMENT_EXTENSION = 'mold'
+export const APP_PROTOCOL_SCHEME = 'app'
+export const APP_PROTOCOL_HOST = 'moldesign'
+export const APP_ORIGIN = `${APP_PROTOCOL_SCHEME}://${APP_PROTOCOL_HOST}`
+export const APP_RENDERER_URL = `${APP_ORIGIN}/index.html`
+export const OLE_DOCUMENT_NAME = 'Office 分子对象'

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="250" viewBox="0 0 190 250" role="img" aria-labelledby="title desc">
+  <title id="title">漏斗</title>
+  <desc id="desc">原创矢量图。hose-8 外口 (95,232)，方向 (0,1)。</desc>
+  <defs>
+    <linearGradient id="glass-fill">
+      <stop offset="0%" stop-color="#78a6b8" stop-opacity="0.85"/>
+      <stop offset="3%" stop-color="#daeff3" stop-opacity="0.87"/>
+      <stop offset="7%" stop-color="#a0cbd9" stop-opacity="0.78"/>
+      <stop offset="16%" stop-color="#d4edf4" stop-opacity="0.64"/>
+      <stop offset="26%" stop-color="#fff" stop-opacity="0.5"/>
+      <stop offset="52%" stop-color="#f6fcff" stop-opacity="0.34"/>
+      <stop offset="76%" stop-color="#cee7ee" stop-opacity="0.48"/>
+      <stop offset="88%" stop-color="#a9d1db" stop-opacity="0.72"/>
+      <stop offset="94%" stop-color="#83afbf" stop-opacity="0.86"/>
+      <stop offset="98%" stop-color="#d8f0f4" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#6b93aa"/>
+    </linearGradient>
+    <linearGradient id="bore">
+      <stop offset="0%" stop-color="#58859a"/>
+      <stop offset="18%" stop-color="#a5cbd5"/>
+      <stop offset="50%" stop-color="#e9f7fa"/>
+      <stop offset="78%" stop-color="#c7e6ed"/>
+      <stop offset="90%" stop-color="#96bfcc"/>
+      <stop offset="100%" stop-color="#648ca3"/>
+    </linearGradient>
+    <linearGradient id="lip" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8ffff"/>
+      <stop offset="30%" stop-color="#b8dae4"/>
+      <stop offset="55%" stop-color="#81acbd"/>
+      <stop offset="88%" stop-color="#e0f6fc"/>
+      <stop offset="100%" stop-color="#b4d2dd"/>
+    </linearGradient>
+  </defs>
+  <g id="funnel" data-equipment="funnel" data-equipment-label="漏斗"
+     data-viewbox="0 0 190 250" data-joint-ids="hose-8"
+     fill="none" stroke="none" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.6" d="M15 25 L84 127 Q88 133 88 140 V234 L102 230 V140 Q102 133 106 127 L175 25Z"/>
+    <path fill="url(#bore) #dff3f7" stroke="none" opacity="0.44" d="M24 40 L84 126 Q95 132 106 126 L166 40 Q95 15 24 40Z"/>
+    <ellipse fill="url(#bore) #dff3f7" stroke="#618da1" stroke-width="1.15" cx="95" cy="128" rx="8.7" ry="3.1"/>
+    <path fill="none" stroke="#618da1" stroke-width="1.25" d="M23 29 L87 125 Q91 132 91 140 V230"/>
+    <path fill="none" stroke="#fff" stroke-width="2" d="M31 35 L89 125 M93 136 V226"/>
+    <g transform="translate(190 0) scale(-1 1)">
+      <path fill="none" stroke="#618da1" stroke-width="1.25" d="M23 29 L87 125 Q91 132 91 140 V230"/>
+      <path fill="none" stroke="#fff" stroke-width="2" d="M31 35 L89 125 M93 136 V226"/>
+    </g>
+    <path fill="#fff" stroke="none" d="M41 40 L57 42 L90 121Z"/>
+    <path fill="#fff" stroke="none" opacity="0.89" d="M136 43 L146 41 L101 123Z"/>
+    <path fill="#fff" stroke="none" opacity="0.52" d="M80 51 Q107 53 123 48 L101 121Z"/>
+    <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="1.7" d="M14 24 v3 c0 21 162 21 162 0 v-3"/>
+    <ellipse fill="url(#lip) #dff3f7" stroke="#274757" stroke-width="2.3" cx="95" cy="24" rx="81" ry="15"/>
+    <ellipse fill="url(#bore) #dff3f7" stroke="#618da1" stroke-width="1.2" cx="95" cy="24" rx="77" ry="13"/>
+    <g transform="translate(95 24)">
+      <path fill="none" stroke="#fff" stroke-width="1.5" d="M-59.129999999999995 -5.7 Q0 -18.9 59.129999999999995 -5.7"/>
+    </g>
+    <path fill="none" stroke="#fff" stroke-width="3.5" opacity="0.8" d="M35 26 Q87 12 154 23"/>
+    <g id="hose-8" data-joint-type="hose-8" data-joint-gender="male"
+       data-joint-center="95 232" data-joint-direction="0 1" data-joint-angle-deg="90"
+       data-joint-accept-radius="8" data-joint-accept-angle-deg="15"
+       data-joint-mates="hose-8mm">
+      <g transform="translate(95 232) rotate(-16)">
+        <ellipse fill="url(#bore) #dff3f7" stroke="#274757" stroke-width="1.7" cx="0" cy="0" rx="7.4" ry="2.2"/>
+      </g>
+    </g>
+  </g>
+</svg>

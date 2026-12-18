@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="190" viewBox="0 0 180 190" role="img" aria-labelledby="title desc">
+  <title id="title">烧杯</title>
+  <desc id="desc">原创矢量图。</desc>
+  <defs>
+    <linearGradient id="glass-fill">
+      <stop offset="0%" stop-color="#78a6b8" stop-opacity="0.85"/>
+      <stop offset="3%" stop-color="#daeff3" stop-opacity="0.87"/>
+      <stop offset="7%" stop-color="#a0cbd9" stop-opacity="0.78"/>
+      <stop offset="16%" stop-color="#d4edf4" stop-opacity="0.64"/>
+      <stop offset="26%" stop-color="#fff" stop-opacity="0.5"/>
+      <stop offset="52%" stop-color="#f6fcff" stop-opacity="0.34"/>
+      <stop offset="76%" stop-color="#cee7ee" stop-opacity="0.48"/>
+      <stop offset="88%" stop-color="#a9d1db" stop-opacity="0.72"/>
+      <stop offset="94%" stop-color="#83afbf" stop-opacity="0.86"/>
+      <stop offset="98%" stop-color="#d8f0f4" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#6b93aa"/>
+    </linearGradient>
+    <linearGradient id="bore">
+      <stop offset="0%" stop-color="#58859a"/>
+      <stop offset="18%" stop-color="#a5cbd5"/>
+      <stop offset="50%" stop-color="#e9f7fa"/>
+      <stop offset="78%" stop-color="#c7e6ed"/>
+      <stop offset="90%" stop-color="#96bfcc"/>
+      <stop offset="100%" stop-color="#648ca3"/>
+    </linearGradient>
+    <linearGradient id="lip" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8ffff"/>
+      <stop offset="30%" stop-color="#b8dae4"/>
+      <stop offset="55%" stop-color="#81acbd"/>
+      <stop offset="88%" stop-color="#e0f6fc"/>
+      <stop offset="100%" stop-color="#b4d2dd"/>
+    </linearGradient>
+  </defs>
+  <g id="beaker" data-equipment="beaker" data-equipment-label="烧杯"
+     data-viewbox="0 0 180 190" data-joint-ids=""
+     fill="none" stroke="none" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.55" d="M27 28 Q28 35 28 45 V151 Q28 166 40 171 C62 179 128 179 148 171 Q160 166 160 151 V29 C160 16 38 13 27 28Z"/>
+    <ellipse fill="url(#lip) #dff3f7" stroke="#618da1" stroke-width="1.2" opacity="0.72" cx="94" cy="157" rx="61" ry="10"/>
+    <ellipse fill="#f9fdff" stroke="#618da1" stroke-width="1" opacity="0.88" cx="94" cy="156" rx="57" ry="7.4"/>
+    <path fill="none" stroke="#618da1" stroke-width="1.4" d="M32 35 V149 Q32 160 42 163 C61 169 127 169 146 163 Q156 160 156 149 V34"/>
+    <path fill="none" stroke="#fff" stroke-width="2.1" d="M35 42 V144 M152 40 V144"/>
+    <path fill="#fff" stroke="none" opacity="0.94" d="M44 43 L53 45 V144 L44 148Z"/>
+    <path fill="#fff" stroke="none" d="M39 42 L41 42 V156 L39 150Z"/>
+    <path fill="#fff" stroke="none" opacity="0.85" d="M138 44 L142 43 V149 L138 153Z"/>
+    <path fill="none" stroke="#fff" stroke-width="2.55" d="M36 161 Q43 170 71 171 M115 171 Q143 169 151 163"/>
+    <path fill="none" stroke="#6a9aa7" stroke-width="1.2" d="M54 173 Q94 178 128 173"/>
+    <path fill="url(#lip) #dff3f7" stroke="#274757" stroke-width="2.3" d="M11 18 Q26 22 43 18 C75 9 164 13 164 28 C164 43 47 47 28 34 Q14 26 11 18Z"/>
+    <path fill="url(#bore) #dff3f7" stroke="#56798e" stroke-width="1.25" d="M17 21 C31 26 46 15 92 16 C133 16 159 22 159 28 C159 37 67 41 36 33 Q22 28 17 21Z"/>
+    <path fill="#fff" stroke="none" opacity="0.88" d="M24 25 C49 27 39 17 94 18 C125 18 150 21 154 26 Q90 16 48 30 Q33 33 24 25Z"/>
+    <path fill="none" stroke="#fff" stroke-width="1.9" d="M35 35 Q63 42 111 39 M134 37 Q152 35 159 31 M14 19 Q23 22 33 21"/>
+    <path fill="none" stroke="#618da1" stroke-width="1.12" d="M31 38 Q52 49 116 44 M144 40 L155 37"/>
+    <path fill="none" stroke="#375d70" stroke-width="1.7" d="M71 56 h28 M71 65.5 h16 M71 75 h28 M71 84.5 h16 M71 94 h28 M71 103.5 h16 M71 113 h28 M71 122.5 h16 M71 132 h28 M71 141.5 h16"/>
+    <g transform="translate(122 54.6) scale(1.15)">
+      <path fill="none" stroke="#365569" stroke-width="1" d="M0 4.2 V.2 M0 1.5 C0 -.4 2.7 -.4 2.7 1.3 V4.2 M2.7 1.5 C2.7 -.4 5.4 -.4 5.4 1.3 V4.2 M7.6 -1.8 V4.2 H10.6"/>
+    </g>
+    <g transform="translate(103 52.61) scale(1.13)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.4 C0 -.7 3.3 -.5 3.3 1.5 Q3.3 2.3 2.5 3.3 L0 6 H3.35"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M3.1 0 H.2 L0 2.8 C4.6 1.5 4.3 7.8 0 5.5"/>
+      </g>
+      <g transform="translate(10.4 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+    <g transform="translate(103 71.61) scale(1.13)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.4 C0 -.7 3.3 -.5 3.3 1.5 Q3.3 2.3 2.5 3.3 L0 6 H3.35"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+      <g transform="translate(10.4 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+    <g transform="translate(103 90.61) scale(1.13)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.4 L1.65 0 V6 M0 6 H3.2"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M3.1 0 H.2 L0 2.8 C4.6 1.5 4.3 7.8 0 5.5"/>
+      </g>
+      <g transform="translate(10.4 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+    <g transform="translate(103 109.61) scale(1.13)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.4 L1.65 0 V6 M0 6 H3.2"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+      <g transform="translate(10.4 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+    <g transform="translate(103 128.61) scale(1.13)">
+      <g transform="translate(0 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M3.1 0 H.2 L0 2.8 C4.6 1.5 4.3 7.8 0 5.5"/>
+      </g>
+      <g transform="translate(5.2 0)">
+        <path fill="none" stroke="#365569" stroke-width="0.95" d="M0 1.6 C0 -.5 3.2 -.5 3.2 1.6 V4.6 C3.2 6.7 0 6.7 0 4.6 Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

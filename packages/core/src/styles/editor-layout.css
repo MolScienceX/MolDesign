@@ -1,0 +1,26 @@
+/* ACS 1996 图稿的结构标签是 Arial 10 pt。引擎用 Raphael 写字号时取整成 13 px，这里按 13.3333 px 显示，引擎量标签时读到的就是它。
+   文字对象（text-anchor 为 start，带 data-text-id）不在内：它的字号以用户单独设置的为准。 */
+[data-nominal-font] text[font-size='13px']:not([data-text-id]):not([text-anchor='start']) {
+  font-size: 13.3333px !important;
+}
+
+[data-ketcher-editor] [class*='App-module_app'] {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+
+[data-ketcher-editor] [data-testid='top-toolbar'],
+[data-ketcher-editor] [data-testid='left-toolbar'],
+[data-ketcher-editor] [data-testid='bottom-toolbar'],
+[data-ketcher-editor] [data-testid='right-toolbar'],
+[data-ketcher-editor] [data-testid='settings-button'],
+[data-ketcher-editor] [class*='FloatingTools-module_wrapper'] {
+  display: none !important;
+}
+
+[data-ketcher-editor] [class*='App-module_canvas'] {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+}

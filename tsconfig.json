@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "types": ["vite/client", "node"]
+  },
+  "include": [
+    "shells/electron/main",
+    "shells/electron/preload",
+    "shells/electron/renderer",
+    "shells/electron/electron.vite.config.ts",
+    "shells/web",
+    "packages/core/src",
+    "tests",
+    "playwright.config.ts",
+    "vitest.config.mts"
+  ]
+}

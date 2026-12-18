@@ -1,0 +1,86 @@
+MolDesign 第三方开源组件声明
+
+本文件随 MolDesign 分发。各组件的版权和许可归其各自所有者。本声明不改变任何第三方许可条款。
+
+MolDesign 自有代码采用 Apache License 2.0（Apache-2.0）。许可全文见 licenses/APACHE-2.0.txt，项目署名见 licenses/NOTICE.txt，品牌声明见 licenses/BRAND_NOTICE.txt。单独授权的代码和第三方组件、数据、字体继续适用各自许可。
+
+一、Apache License 2.0 组件
+
+1. Ketcher（ketcher-core、ketcher-react、ketcher-standalone 及相关包）
+   作者：EPAM Life Sciences 及 Ketcher 贡献者
+   项目：https://github.com/epam/ketcher
+   许可：Apache License 2.0
+
+2. Indigo / indigo-ketcher
+   作者：EPAM 及 Indigo 贡献者
+   项目：https://github.com/epam/Indigo
+   许可：Apache License 2.0
+
+Apache License 2.0 全文见安装目录 licenses/APACHE-2.0.txt，也可访问：
+https://www.apache.org/licenses/LICENSE-2.0
+
+二、MIT License 组件
+
+1. Electron
+   Copyright (c) Electron contributors
+   Copyright (c) 2013-2020 GitHub Inc.
+
+2. React / React DOM
+   Copyright (c) Facebook, Inc. and its affiliates.
+
+3. fflate
+   Copyright (c) 2023 Arjun Barrett
+   项目：https://github.com/101arrowz/fflate
+
+4. Miew / miew-react
+   Copyright (c) EPAM Systems, Inc. and Miew contributors
+   项目：https://github.com/epam/miew
+
+5. Lexical
+   Copyright (c) Meta Platforms, Inc. and affiliates.
+   项目：https://github.com/facebook/lexical
+
+MIT 许可文本：
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+三、其他组件与许可文件
+
+openchemlib-extended
+作者：Actelion Pharmaceuticals Ltd. 及 OpenChemLib 贡献者
+项目：https://github.com/cheminfo/openchemlib-extended
+许可：BSD-3-Clause；用于纯本地 HOSE 编码与 NMR 预测，不发起远程结构请求。
+
+moldesign-nmr-hose
+MolDesign 本地 NMR 预测集成模块（引擎代码），MIT License；MIT 仅覆盖引擎代码，不覆盖 HOSE 数据。
+NMR 数据（nmr-data/h1.hose.json 与 c13.hose.json）源自 nmrshiftdb2，按 nmrshiftdb2 Database License
+（基于 ODbL 并附加 4.5 条款）提供；两个 JSON 是由其实质内容提取重排形成的衍生数据库，
+按相同许可（4.4 相同方式共享）发布。
+许可全文见安装目录 licenses/NMRShiftDB-DATA-LICENSE.txt（Web 版见 nmr-data/NMRShiftDB-DATA-LICENSE.txt）。
+依赖本数据实现功能的软件须以 OSI 批准许可发布（4.5 条）；MolDesign 的 Apache-2.0 满足该前提。
+整理格式参考 cheminfo-js/spectra（MIT，仅覆盖其转换代码）。详细来源见 nmr-data/README.md。
+
+Noto Sans / Noto Serif
+Copyright 2018 The Noto Project Authors.
+字体使用 SIL Open Font License 1.1，全文见安装目录 licenses/Noto-OFL.txt。
+来源：https://github.com/googlefonts/noto-fonts
+
+MolDesign 还包含其依赖树中的其他开源组件。相应包的版权和许可声明保留在随包文件、应用资源及原始包元数据中。Electron 自带许可以安装目录中的 LICENSE.electron.txt 和 LICENSES.chromium.html 为准。
+
+本声明是分发时的归属说明，不构成法律意见。对第三方组件的进一步使用、修改和再分发，应同时遵守相应组件的许可协议。

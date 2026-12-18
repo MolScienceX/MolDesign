@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="100">
+  <defs>
+    <linearGradient id="equipment-17-glass-fill">
+      <stop offset="0" stop-color="#f7fcff"/>
+      <stop offset="0.55" stop-color="#e2f3fb" stop-opacity="0.68"/>
+      <stop offset="1" stop-color="#cce9f6"/>
+    </linearGradient>
+    <radialGradient id="equipment-17-bulb">
+      <stop offset="44%" style="stop-color: #dae8e9"/>
+      <stop offset="50%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="95%" stop-color="#88b7c8"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#equipment-17-glass-fill)" stroke="#274757" stroke-width="2">
+    <rect x="10" y="10" width="44" height="80"/>
+    <circle cx="85" cy="50" r="22" fill="url(#equipment-17-bulb) #dff3f7"/>
+    <rect x="118" y="10" width="40" height="80" style="fill: url(#equipment-17-bulb)"/>
+    <rect x="168" y="10" width="24" height="80" fill="#000"/>
+    <rect x="202" y="10" width="24" height="80" fill="url(#missing) none" stroke="url(#missing) #3586a8"/>
+  </g>
+</svg>

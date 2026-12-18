@@ -1,0 +1,417 @@
+{
+  "schema": "mol-design.t08.equipment-interfaces/1",
+  "units": {
+    "length": "1 SVG user unit = 1 CSS px at scale 1",
+    "angle": "degrees clockwise from +X; y axis points down",
+    "origin": "top-left of each asset viewBox"
+  },
+  "assets": {
+    "round-bottom-flask": {
+      "file": "assets/round-bottom-flask.svg",
+      "viewBox": [
+        0,
+        0,
+        240,
+        320
+      ],
+      "equipmentType": "round-bottom-flask",
+      "joints": [
+        {
+          "id": "joint-24-40-neck",
+          "type": "24/40",
+          "gender": "female",
+          "center": [
+            120,
+            80
+          ],
+          "direction": [
+            0,
+            -1
+          ],
+          "angleDeg": -90,
+          "acceptRadius": 18,
+          "acceptAngleDeg": 15,
+          "mates": [
+            "distillation-head:joint-24-40-bottom"
+          ]
+        }
+      ],
+      "noInterface": [
+        {
+          "id": "outer-wall",
+          "point": [
+            192,
+            224
+          ],
+          "reason": "球体外壁，无磨口/软管接口"
+        }
+      ]
+    },
+    "distillation-head": {
+      "file": "assets/distillation-head.svg",
+      "viewBox": [
+        0,
+        0,
+        280,
+        380
+      ],
+      "equipmentType": "distillation-head",
+      "joints": [
+        {
+          "id": "joint-24-40-bottom",
+          "type": "24/40",
+          "gender": "male",
+          "center": [
+            140,
+            340
+          ],
+          "direction": [
+            0,
+            1
+          ],
+          "angleDeg": 90,
+          "acceptRadius": 18,
+          "acceptAngleDeg": 15,
+          "mates": [
+            "round-bottom-flask:joint-24-40-neck"
+          ]
+        },
+        {
+          "id": "joint-14-20-top",
+          "type": "14/20",
+          "gender": "female",
+          "center": [
+            140,
+            34
+          ],
+          "direction": [
+            0,
+            -1
+          ],
+          "angleDeg": -90,
+          "acceptRadius": 12,
+          "acceptAngleDeg": 15,
+          "mates": [
+            "thermometer-adapter:joint-14-20"
+          ]
+        },
+        {
+          "id": "joint-24-40-side",
+          "type": "24/40",
+          "gender": "male",
+          "center": [
+            258,
+            222
+          ],
+          "direction": [
+            1,
+            0
+          ],
+          "angleDeg": 0,
+          "acceptRadius": 18,
+          "acceptAngleDeg": 15,
+          "mates": [
+            "condenser:joint-24-40-left"
+          ]
+        }
+      ],
+      "noInterface": [
+        {
+          "id": "bulb-wall",
+          "point": [
+            196,
+            196
+          ],
+          "reason": "蒸馏头球泡外壁，无接口"
+        }
+      ]
+    }
+  },
+  "assembly": {
+    "file": "preview/assembly-preview.svg",
+    "jointType": "24/40",
+    "flaskTransform": {
+      "translate": [
+        70,
+        280
+      ]
+    },
+    "headTransform": {
+      "translate": [
+        50,
+        20
+      ]
+    },
+    "matchedCenter": [
+      190,
+      360
+    ],
+    "flaskJointLocal": [
+      120,
+      80
+    ],
+    "headJointLocal": [
+      140,
+      340
+    ],
+    "mating": "flask female socket (up) receives head male insert (down)",
+    "checks": [
+      "headLocal + translate = flaskLocal + translate = (190,360)",
+      "outward directions are opposite (0,-1) vs (0,1)",
+      "male insert enters female socket; no overlap beyond collar"
+    ],
+    "compatibility": {
+      "sameType": true,
+      "genderPair": [
+        "female",
+        "male"
+      ],
+      "directionDot": -1,
+      "angleDeg": 180.0,
+      "toleranceDeg": 15,
+      "passesAngle": true,
+      "captureRadius": 18
+    }
+  },
+  "negativeExample": {
+    "file": "preview/negative-contact.svg",
+    "cases": [
+      {
+        "id": "flask-outer-wall",
+        "asset": "round-bottom-flask",
+        "localPoint": [
+          192,
+          224
+        ],
+        "previewPoint": [
+          212,
+          244
+        ],
+        "reason": "glass outer wall; no joint"
+      },
+      {
+        "id": "hotplate-surface",
+        "asset": "hotplate",
+        "previewPoint": [
+          365,
+          250
+        ],
+        "reason": "heating surface has no connector"
+      }
+    ],
+    "expected": "no snap; visual overlap does not move either object"
+  },
+  "catalogSource": "packages/core/src/services/document/equipmentCatalog.ts",
+  "localUnit": "1 viewBox unit (SVG asset); 100 local units = 1 Ketcher model unit",
+  "catalog": [
+    {
+      "kind": "beaker",
+      "joints": []
+    },
+    {
+      "kind": "erlenmeyer-flask",
+      "joints": [
+        [
+          "joint-24-40-neck",
+          "24/40",
+          "female",
+          95,
+          34,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "kind": "round-bottom-flask",
+      "joints": [
+        [
+          "joint-24-40-neck",
+          "24/40",
+          "female",
+          120,
+          80,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "kind": "test-tube",
+      "joints": []
+    },
+    {
+      "kind": "graduated-cylinder",
+      "joints": []
+    },
+    {
+      "kind": "funnel",
+      "joints": [
+        [
+          "hose-8",
+          "hose-8",
+          "male",
+          95,
+          232,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "kind": "condenser",
+      "joints": [
+        [
+          "joint-24-40-left",
+          "24/40",
+          "female",
+          35,
+          70,
+          -1,
+          0
+        ],
+        [
+          "joint-24-40-right",
+          "24/40",
+          "female",
+          305,
+          70,
+          1,
+          0
+        ],
+        [
+          "hose-8-upper",
+          "hose-8",
+          "male",
+          260,
+          22,
+          0,
+          -1
+        ],
+        [
+          "hose-8-lower",
+          "hose-8",
+          "male",
+          80,
+          118,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "kind": "hotplate",
+      "joints": []
+    },
+    {
+      "kind": "separatory-funnel",
+      "joints": [
+        [
+          "joint-24-40-top",
+          "24/40",
+          "female",
+          95,
+          24,
+          0,
+          -1
+        ],
+        [
+          "stopcock-8",
+          "stopcock-8",
+          "male",
+          95,
+          270,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "kind": "dropping-funnel",
+      "joints": [
+        [
+          "joint-24-40-top",
+          "24/40",
+          "female",
+          85,
+          24,
+          0,
+          -1
+        ],
+        [
+          "stopcock-8",
+          "stopcock-8",
+          "male",
+          85,
+          280,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "kind": "three-neck-flask",
+      "joints": [
+        [
+          "joint-24-40-center",
+          "24/40",
+          "female",
+          135,
+          56,
+          0,
+          -1
+        ],
+        [
+          "joint-14-20-left",
+          "14/20",
+          "female",
+          54,
+          70,
+          -0.5,
+          -0.866
+        ],
+        [
+          "joint-14-20-right",
+          "14/20",
+          "female",
+          216,
+          70,
+          0.5,
+          -0.866
+        ]
+      ]
+    },
+    {
+      "kind": "distillation-head",
+      "joints": [
+        [
+          "joint-24-40-bottom",
+          "24/40",
+          "male",
+          140,
+          340,
+          0,
+          1
+        ],
+        [
+          "joint-14-20-top",
+          "14/20",
+          "female",
+          140,
+          34,
+          0,
+          -1
+        ],
+        [
+          "joint-24-40-side",
+          "24/40",
+          "male",
+          258,
+          222,
+          1,
+          0
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@moldesign/plugin-sdk",
+  "version": "0.2.0",
+  "private": true,
+  "description": "MolDesign 公开插件契约（仅类型与纯工具；P0 不执行任何第三方代码）",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  }
+}

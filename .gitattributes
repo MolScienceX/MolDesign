@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.exe binary
+*.ttf binary
+*.ico binary
+*.png binary
+*.kdx binary
+*.cdx binary
+*.mold binary
+build/installer-agreement.txt binary
+/packages/core/src/public/isotope-data/NIST-ISOTOPE-DATA-NOTICE.txt text eol=lf

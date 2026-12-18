@@ -1,0 +1,60 @@
+/*
+ * 设计令牌：整个应用外壳的唯一来源。
+ * 视觉基调是灰黑界面 + 人大红 #ae0b2a 作少量强调色。
+ * 新增颜色/间距/层级时先在这里登记，不要在组件 CSS 里写死色值。
+ */
+:root {
+  --font-ui: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+
+  /* 品牌与主色：人大红 */
+  --color-brand: #ae0b2a;
+  --color-primary: #ae0b2a;
+  --color-brand-soft: #f2e3e7;
+  --color-brand-border: #ae0b2a;
+  /* 选中态（工具栏/标签/菜单项共用） */
+  --shell-active: #f2e3e7;
+  --shell-active-border: #ae0b2a;
+
+  /* 文本与表面 */
+  --color-text: #26292d;
+  --color-text-secondary: #4c5157;
+  --color-text-muted: #737980;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f7f9fc;
+  --color-surface-shell: #eff1f3;
+  --color-border: #d4d7db;
+
+  /* 状态色 */
+  --color-success: #167c70;
+  --color-danger: #ae0b2a;
+  --color-warning: #c98a12;
+
+  /* 间距与圆角 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-dialog: 12px;
+
+  /* 阴影 */
+  --shadow-panel: 0 8px 24px rgb(25 28 32 / 10%);
+  --shadow-dialog: 0 20px 56px rgb(25 28 32 / 24%);
+
+  /* 外壳尺寸 */
+  --shell-title-height: 42px;
+  --shell-menu-height: 58px;
+  --shell-tool-width: 76px;
+  --shell-element-width: 62px;
+
+  /* 层级 */
+  --z-grid: 0;
+  --z-canvas: 1;
+  --z-overlay: 6;
+  --z-titlebar: 1000;
+  --z-dropdown: 1600;
+  --z-dialog: 3000;
+  --z-toast: 4000;
+}

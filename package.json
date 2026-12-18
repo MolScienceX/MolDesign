@@ -1,0 +1,93 @@
+{
+  "name": "moldesign",
+  "productName": "分子设计",
+  "version": "1.12.4",
+  "productVersion": "1.12.4",
+  "private": true,
+  "description": "Desktop molecular structure drawing application based on Ketcher",
+  "author": "He-man (https://github.com/hemanruc)",
+  "license": "Apache-2.0",
+  "main": "dist/main/index.js",
+  "engines": {
+    "node": ">=24.20.0"
+  },
+  "scripts": {
+    "dev": "electron-vite dev --config shells/electron/electron.vite.config.ts",
+    "dev:web": "vite shells/web",
+    "build:web": "vite build shells/web",
+    "build": "npm run native:verify && electron-vite build --config shells/electron/electron.vite.config.ts",
+    "native:verify": "node scripts/verify-native.mjs",
+    "native:rebuild": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1",
+    "native:rebuild-verify": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/native-rebuild-verify.ps1",
+    "check:package": "node scripts/check-package-consistency.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "release:sign": "node scripts/sign-release.mjs",
+    "test:e2e:report": "node scripts/report-e2e.mjs",
+    "preview": "electron-vite preview --config shells/electron/electron.vite.config.ts",
+    "pack": "npm run build && electron-builder --dir --config shells/electron/electron-builder.yml --publish never",
+    "dist": "npm run check:package && npm run check:licenses && npm run build && electron-builder --win nsis --config shells/electron/electron-builder.yml --publish never",
+    "typecheck": "tsc --noEmit",
+    "typecheck:core": "tsc -p packages/core/tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:nmr": "node scripts/test-nmr.mjs",
+    "verify:ketcher": "vitest run tests/contract && playwright test ketcher-contract",
+    "verify:ketcher:unit": "vitest run tests/contract",
+    "test:e2e": "npm run build:diagnostics && playwright test --project=electron",
+    "test:e2e:web": "playwright test --project=web",
+    "test:e2e:web:prod": "npm run build:web && playwright test --config playwright.web-prod.config.ts",
+    "test:e2e:core": "npm run build:diagnostics && playwright test --project=electron-core",
+    "test:e2e:packaged": "playwright test --config=playwright.packaged.config.ts",
+    "test:all": "npm run test:unit && npm run test:e2e",
+    "templates:extract": "node scripts/extract-templates.mjs",
+    "typecheck:sdk": "npm --prefix packages/plugin-sdk run typecheck",
+    "build:plugin-sdk": "npm --prefix packages/plugin-sdk run build",
+    "build:diagnostics": "node scripts/build-diagnostics.mjs",
+    "check:diagnostics": "node scripts/check-diagnostics-surface.mjs production",
+    "check:diagnostics:both": "node scripts/check-diagnostics-surface.mjs production:both",
+    "check:diagnostics:test-build": "node scripts/check-diagnostics-surface.mjs diagnostics"
+  },
+  "dependencies": {
+    "@lexical/selection": "0.40.0",
+    "electron-store": "12.0.0",
+    "events": "3.3.0",
+    "fflate": "0.8.3",
+    "ketcher-core": "3.21.0",
+    "ketcher-react": "3.21.0",
+    "ketcher-standalone": "3.21.0",
+    "lexical": "0.40.0",
+    "openchemlib-extended": "6.0.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "overrides": {
+    "papaparse": "5.7.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.19.2",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "@typescript-eslint/eslint-plugin": "8.72.2",
+    "@typescript-eslint/parser": "8.72.2",
+    "@vitejs/plugin-react": "6.1.2",
+    "electron": "45.0.0",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "eslint": "10.14.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "playwright": "1.64.1",
+    "typescript": "5.9.3",
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MolScienceX/MolDesign.git"
+  },
+  "homepage": "https://github.com/MolScienceX/MolDesign",
+  "bugs": {
+    "url": "https://github.com/MolScienceX/MolDesign/issues"
+  }
+}

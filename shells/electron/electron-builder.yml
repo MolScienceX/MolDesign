@@ -1,0 +1,65 @@
+appId: com.moldesign.app
+productName: 分子设计
+executableName: MolDesign
+electronDist: node_modules/electron/dist
+directories:
+  output: release
+files:
+  - dist/**
+  - package.json
+extraResources:
+  - from: NOTICE
+    to: licenses/NOTICE.txt
+  - from: build/installer-agreement.txt
+    to: licenses/installer-agreement.txt
+  - from: build/APACHE-2.0.txt
+    to: licenses/APACHE-2.0.txt
+  - from: build/BRAND_NOTICE.txt
+    to: licenses/BRAND_NOTICE.txt
+  - from: build/THIRD_PARTY_NOTICES.txt
+    to: licenses/THIRD_PARTY_NOTICES.txt
+  - from: build/BSD-3-Clause.txt
+    to: licenses/BSD-3-Clause.txt
+  - from: build/NMR-MIT.txt
+    to: licenses/NMR-MIT.txt
+  - from: build/NMRShiftDB-DATA-LICENSE.txt
+    to: licenses/NMRShiftDB-DATA-LICENSE.txt
+  - from: packages/core/src/public/nmr-data/README.md
+    to: licenses/NMR-DATA.md
+  - from: packages/core/src/assets/fonts/OFL.txt
+    to: licenses/Noto-OFL.txt
+  - from: resources/icon.ico
+    to: icon.ico
+  - from: resources/file-mold.ico
+    to: file-mold.ico
+  - from: resources/office/MolDesign.Office.exe
+    to: office/MolDesign.Office.exe
+  - from: resources/ole/x64/MolDesign.Ole.exe
+    to: ole/x64/MolDesign.Ole.exe
+  - from: resources/ole/Win32/MolDesign.Ole.exe
+    to: ole/Win32/MolDesign.Ole.exe
+win:
+  target: nsis
+  icon: resources/icon.ico
+  artifactName: MolDesign-${buildVersion}-${arch}.${ext}
+fileAssociations:
+  - ext: mold
+    name: MolDesign Molecular Structure Document
+    description: MolDesign 分子结构文档
+    icon: resources/file-mold.ico
+  - ext: mol
+    name: MolDesign MOL Document
+    description: MolDesign MOL 分子文件
+    icon: resources/file-mold.ico
+nsis:
+  include: build/ole-registration.nsh
+  license: build/installer-agreement.txt
+  installerLanguages:
+    - zh_CN
+    - en_US
+  displayLanguageSelector: true
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 分子设计

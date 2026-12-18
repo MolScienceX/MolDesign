@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="320" viewBox="0 0 270 320" role="img" aria-labelledby="title desc">
+  <title id="title">三口烧瓶</title>
+  <desc id="desc">原创矢量图。24/40 内口 (135,56)，方向 (0,-1)。14/20 内口 (54,70)，方向 (-0.5,-0.866)。14/20 内口 (216,70)，方向 (0.5,-0.866)。</desc>
+  <defs>
+    <linearGradient id="glass-fill">
+      <stop offset="0%" stop-color="#78a6b8" stop-opacity="0.85"/>
+      <stop offset="3%" stop-color="#daeff3" stop-opacity="0.87"/>
+      <stop offset="7%" stop-color="#a0cbd9" stop-opacity="0.78"/>
+      <stop offset="16%" stop-color="#d4edf4" stop-opacity="0.64"/>
+      <stop offset="26%" stop-color="#fff" stop-opacity="0.5"/>
+      <stop offset="52%" stop-color="#f6fcff" stop-opacity="0.34"/>
+      <stop offset="76%" stop-color="#cee7ee" stop-opacity="0.48"/>
+      <stop offset="88%" stop-color="#a9d1db" stop-opacity="0.72"/>
+      <stop offset="94%" stop-color="#83afbf" stop-opacity="0.86"/>
+      <stop offset="98%" stop-color="#d8f0f4" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#6b93aa"/>
+    </linearGradient>
+    <linearGradient id="ground">
+      <stop offset="0%" stop-color="#7797a6"/>
+      <stop offset="9%" stop-color="#c4d5d9"/>
+      <stop offset="21%" stop-color="#eff4f3"/>
+      <stop offset="32%" stop-color="#fbfdfb"/>
+      <stop offset="58%" stop-color="#e3eeed"/>
+      <stop offset="83%" stop-color="#bececf"/>
+      <stop offset="94%" stop-color="#90a6ae"/>
+      <stop offset="100%" stop-color="#d4e1e4"/>
+    </linearGradient>
+    <radialGradient id="shoulder" cx=".5" cy=".43" r=".57" fx=".38" fy=".32">
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.18"/>
+      <stop offset="42%" stop-color="#f3fbfe" stop-opacity="0.19"/>
+      <stop offset="72%" stop-color="#d3e9ee" stop-opacity="0.47"/>
+      <stop offset="89%" stop-color="#b3d8e4" stop-opacity="0.7"/>
+      <stop offset="96%" stop-color="#88b7c8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#cbebf3" stop-opacity="0.92"/>
+    </radialGradient>
+  </defs>
+  <g id="three-neck-flask" data-equipment="three-neck-flask" data-equipment-label="三口烧瓶"
+     data-viewbox="0 0 270 320" data-joint-ids="joint-24-40-center joint-14-20-left joint-14-20-right"
+     fill="none" stroke="none" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.55" d="M119 128 V89 H151 V128"/>
+    <path fill="none" stroke="#618da1" stroke-width="1.15" d="M123 92 V128 M147 92 V128"/>
+    <path fill="none" stroke="#fff" stroke-width="2.8" d="M126 93 V127 M143 95 V127"/>
+    <g transform="translate(54 70) rotate(-30)">
+      <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.55" d="M-11 81 V28 H11 V81"/>
+      <path fill="none" stroke="#618da1" stroke-width="1.15" d="M-7.4 31 V81 M7.4 31 V81"/>
+      <path fill="none" stroke="#fff" stroke-width="2.4" d="M-5.1 32 V78 M3.4 35 V78"/>
+    </g>
+    <g transform="translate(270 0) scale(-1 1)">
+      <g transform="translate(54 70) rotate(-30)">
+        <path fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.55" d="M-11 81 V28 H11 V81"/>
+        <path fill="none" stroke="#618da1" stroke-width="1.15" d="M-7.4 31 V81 M7.4 31 V81"/>
+        <path fill="none" stroke="#fff" stroke-width="2.4" d="M-5.1 32 V78 M3.4 35 V78"/>
+      </g>
+    </g>
+    <path fill="url(#shoulder) #dff3f7" stroke="none" stroke-width="2.4" d="M119 127 Q119 139 114 139 Q110 140 107 136 L102 130 L83 141 Q89 150 79 157 C61 173 51 192 51 217 C51 263.3919 88.6081 301 135 301 C181.3919 301 219 263.3919 219 217 C219 192 209 173 191 157 Q181 150 187 141 L168 130 L163 136 Q160 140 156 139 Q151 139 151 127"/>
+    <path fill="none" stroke="#274757" stroke-width="2.7" d="M84.96 145.65 Q88 150 79 157 C61 173 51 192 51 217 C51 263.3919 88.6081 301 135 301 C181.3919 301 219 263.3919 219 217 C219 192 209 173 191 157 Q182 150 185.04 145.65 M104.03 134.65 Q110 141 114 139 Q119 138 119 127 M165.97 134.65 Q160 141 156 139 Q151 138 151 127"/>
+    <path fill="none" stroke="#618da1" stroke-width="1.15" d="M87 140 C94 150 90 153 84 158 Q62 176 57 200 M101 135 Q107 146 115 143 Q123 142 123 128"/>
+    <path fill="none" stroke="#fff" stroke-width="2.4" d="M88 158 Q97 150 110 148 M120 146 Q128 141 135 142"/>
+    <g transform="translate(270 0) scale(-1 1)">
+      <path fill="none" stroke="#618da1" stroke-width="1.15" d="M87 140 C94 150 90 153 84 158 Q62 176 57 200 M101 135 Q107 146 115 143 Q123 142 123 128"/>
+      <path fill="none" stroke="#fff" stroke-width="2.4" d="M88 158 Q97 150 110 148 M120 146 Q128 141 135 142"/>
+    </g>
+    <g transform="translate(-5.04 -42.1) scale(1.167)">
+      <path fill="#fff" stroke="none" d="M59 236 C52 208 67 176 98 163 C84 173 73 188 69 205 L67 224 Q63 231 59 236Z"/>
+      <path fill="#fff" stroke="none" opacity="0.86" d="M69 232 Q64 198 82 183 Q70 209 73 227Z"/>
+      <path fill="#fff" stroke="none" d="M90 177 C101 166 120 163 137 167 C117 160 98 165 90 177Z"/>
+      <path fill="#6397ad" stroke="none" opacity="0.6" d="M173 185 C187 205 185 237 174 249 Q180 213 173 185Z"/>
+      <path fill="#fff" stroke="none" opacity="0.88" d="M166 176 C180 196 185 228 162 256 C170 239 175 209 166 176Z"/>
+      <path fill="#a6d2de" stroke="none" opacity="0.36" d="M75 244 C91 270 139 278 170 253 C154 285 96 285 75 244Z"/>
+      <path fill="#fff" stroke="none" opacity="0.88" d="M70 262 C97 286 146 286 163 266 C144 293 87 289 70 262Z"/>
+      <path fill="none" stroke="#fff" stroke-width="2.1" d="M63 248 Q71 272 103 284 M141 284 Q159 280 172 263"/>
+      <path id="glass-edge" fill="none" stroke="#618da1" stroke-width="1.25" opacity="0.9" d="M53 211 C48 242 69 284 107 288 M158 279 C185 262 194 227 184 200"/>
+      <path id="glass-highlight" fill="none" stroke="#fff" stroke-width="3.6" opacity="1" d="M73 186 Q82 172 99 166 M57 222 L57 229"/>
+      <path fill="none" stroke="#fff" stroke-width="2.3" d="M69 211 L68 216 M169 184 L172 191"/>
+    </g>
+    <g id="joint-24-40-center" data-joint-type="24/40" data-joint-gender="female"
+       data-joint-center="135 56" data-joint-direction="0 -1" data-joint-angle-deg="-90"
+       data-joint-accept-radius="18" data-joint-accept-angle-deg="15"
+       data-joint-mates="distillation-head:joint-24-40-bottom">
+      <g transform="translate(135 56)">
+        <path id="center-socket-lip" fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.4" d="M-20 1 L-18 32 Q-18 36 -15 38 Q0 42 15 38 Q18 36 18 32 L20 1Z"/>
+        <path id="center-ground-surface" fill="url(#ground) #dae8e9" stroke="#7796a5" stroke-width="1" d="M-16 2 L-14 31 Q0 35 14 31 L16 2Z"/>
+        <path fill="none" stroke="#617d8d" stroke-width="0.58" opacity="0.46" d="M-13.8 7 L-12.3 29 M-11.1 8 L-9.7 29.8 M-8.4 8.6 L-7.4 30.2 M-5.5 9 L-5 30.6 M-2.7 9 L-2.5 30.7 M0 9 V31 M2.7 9 L2.5 30.7 M5.5 9 L5 30.6 M8.4 8.6 L7.4 30.2 M11.1 8 L9.7 29.8 M13.8 7 L12.3 29"/>
+        <path fill="none" stroke="#fff" stroke-width="1.9" opacity="0.9" d="M-12.5 9 L-11 28 M7 10 L6 30"/>
+        <path fill="none" stroke="#fff" stroke-width="1.6" d="M-15 34 Q0 38 15 34"/>
+        <path id="center-collar" fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="1.7" d="M-22 0 V3 C-22 9 22 9 22 3 V0"/>
+        <ellipse id="center-rim-outer" fill="#e9f8fa" stroke="#274757" stroke-width="2.1" cx="0" cy="0" rx="22" ry="5.3"/>
+        <ellipse id="center-rim-inner" fill="#bfdbe3" stroke="#496d81" stroke-width="1.3" cx="0" cy="0" rx="16.7" ry="3"/>
+        <path fill="none" stroke="#fff" stroke-width="1.35" d="M-14 0 Q0 3.9 14 0"/>
+        <path fill="none" stroke="#fff" stroke-width="1.9" d="M-17 -2 L-11 -3 M12 3 L17 2"/>
+      </g>
+    </g>
+    <g id="joint-14-20-left" data-joint-type="14/20" data-joint-gender="female"
+       data-joint-center="54 70" data-joint-direction="-0.5 -0.866" data-joint-angle-deg="-120"
+       data-joint-accept-radius="12" data-joint-accept-angle-deg="15"
+       data-joint-mates="thermometer-adapter:joint-14-20 dropping-funnel:joint-14-20">
+      <g transform="translate(54 70) rotate(-30) scale(.74 .82)">
+        <path id="left-socket-lip" fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.4" d="M-20 1 L-18 32 Q-18 36 -15 38 Q0 42 15 38 Q18 36 18 32 L20 1Z"/>
+        <path id="left-ground-surface" fill="url(#ground) #dae8e9" stroke="#7796a5" stroke-width="1" d="M-16 2 L-14 31 Q0 35 14 31 L16 2Z"/>
+        <path fill="none" stroke="#617d8d" stroke-width="0.58" opacity="0.46" d="M-13.8 7 L-12.3 29 M-11.1 8 L-9.7 29.8 M-8.4 8.6 L-7.4 30.2 M-5.5 9 L-5 30.6 M-2.7 9 L-2.5 30.7 M0 9 V31 M2.7 9 L2.5 30.7 M5.5 9 L5 30.6 M8.4 8.6 L7.4 30.2 M11.1 8 L9.7 29.8 M13.8 7 L12.3 29"/>
+        <path fill="none" stroke="#fff" stroke-width="1.9" opacity="0.9" d="M-12.5 9 L-11 28 M7 10 L6 30"/>
+        <path fill="none" stroke="#fff" stroke-width="1.6" d="M-15 34 Q0 38 15 34"/>
+        <path id="left-collar" fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="1.7" d="M-22 0 V3 C-22 9 22 9 22 3 V0"/>
+        <ellipse id="left-rim-outer" fill="#e9f8fa" stroke="#274757" stroke-width="2.1" cx="0" cy="0" rx="22" ry="5.3"/>
+        <ellipse id="left-rim-inner" fill="#bfdbe3" stroke="#496d81" stroke-width="1.3" cx="0" cy="0" rx="16.7" ry="3"/>
+        <path fill="none" stroke="#fff" stroke-width="1.35" d="M-14 0 Q0 3.9 14 0"/>
+        <path fill="none" stroke="#fff" stroke-width="1.9" d="M-17 -2 L-11 -3 M12 3 L17 2"/>
+      </g>
+    </g>
+    <g id="joint-14-20-right" data-joint-type="14/20" data-joint-gender="female"
+       data-joint-center="216 70" data-joint-direction="0.5 -0.866" data-joint-angle-deg="-60"
+       data-joint-accept-radius="12" data-joint-accept-angle-deg="15"
+       data-joint-mates="thermometer-adapter:joint-14-20 dropping-funnel:joint-14-20">
+      <g transform="translate(216 70) rotate(30) scale(.74 .82)">
+        <path id="right-socket-lip" fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="2.4" d="M-20 1 L-18 32 Q-18 36 -15 38 Q0 42 15 38 Q18 36 18 32 L20 1Z"/>
+        <path id="right-ground-surface" fill="url(#ground) #dae8e9" stroke="#7796a5" stroke-width="1" d="M-16 2 L-14 31 Q0 35 14 31 L16 2Z"/>
+        <path fill="none" stroke="#617d8d" stroke-width="0.58" opacity="0.46" d="M-13.8 7 L-12.3 29 M-11.1 8 L-9.7 29.8 M-8.4 8.6 L-7.4 30.2 M-5.5 9 L-5 30.6 M-2.7 9 L-2.5 30.7 M0 9 V31 M2.7 9 L2.5 30.7 M5.5 9 L5 30.6 M8.4 8.6 L7.4 30.2 M11.1 8 L9.7 29.8 M13.8 7 L12.3 29"/>
+        <path fill="none" stroke="#fff" stroke-width="1.9" opacity="0.9" d="M-12.5 9 L-11 28 M7 10 L6 30"/>
+        <path fill="none" stroke="#fff" stroke-width="1.6" d="M-15 34 Q0 38 15 34"/>
+        <path id="right-collar" fill="url(#glass-fill) #dff3f7" stroke="#274757" stroke-width="1.7" d="M-22 0 V3 C-22 9 22 9 22 3 V0"/>
+        <ellipse id="right-rim-outer" fill="#e9f8fa" stroke="#274757" stroke-width="2.1" cx="0" cy="0" rx="22" ry="5.3"/>
+        <ellipse id="right-rim-inner" fill="#bfdbe3" stroke="#496d81" stroke-width="1.3" cx="0" cy="0" rx="16.7" ry="3"/>
+        <path fill="none" stroke="#fff" stroke-width="1.35" d="M-14 0 Q0 3.9 14 0"/>
+        <path fill="none" stroke="#fff" stroke-width="1.9" d="M-17 -2 L-11 -3 M12 3 L17 2"/>
+      </g>
+    </g>
+  </g>
+</svg>

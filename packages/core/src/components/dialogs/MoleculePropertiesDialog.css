@@ -1,0 +1,19 @@
+.simple-dialog.chemical-properties-dialog {
+  width: min(800px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.chemical-properties-dialog > header,
+.chemical-properties-dialog > footer {
+  flex-shrink: 0;
+}
+
+.chemical-properties-dialog__body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
