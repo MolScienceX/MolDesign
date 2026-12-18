@@ -46,6 +46,8 @@ npm run dev:web
 | `npm run check:licenses`、`npm run check:package` | 检查许可与安装资源 |
 | `npm run dist` | 在 Windows x64 上生成 NSIS 安装包，位于 `release/` |
 
+首次在 Windows 打包前，请执行 `node node_modules/electron/install.js`，将锁定版本的 Electron 运行时准备到 `node_modules/electron/dist/`。随后执行 `npm run dist`。
+
 运行浏览器端回归前先执行 `npx playwright install chromium`，再运行 `npm run test:e2e:web:prod`。部分桌面用例会调用系统剪贴板或 Office。请使用独立测试会话和空白文档。
 
 ## 源码导航

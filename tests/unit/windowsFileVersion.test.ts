@@ -74,7 +74,11 @@ describe('Windows 文件版本读取（B7-01D-1）', () => {
     await expect(readWindowsFileVersion(write('stray.exe', stray))).rejects.toMatchObject({ reason: 'not-executable' })
   })
 
-  it('node.exe：产品版本等于运行中的 Node 版本，机器类型等于 process.arch', async () => {
+  it.runIf(process.platform !== 'win32')('拒绝将当前平台的非 Windows Node 可执行文件读作 PE', async () => {
+    await expect(readWindowsFileVersion(process.execPath)).rejects.toMatchObject({ reason: 'not-executable' })
+  })
+
+  it.runIf(process.platform === 'win32')('node.exe：产品版本等于运行中的 Node 版本，机器类型等于 process.arch', async () => {
     const running = process.version.slice(1)
     const version = await readWindowsFileVersion(process.execPath)
     expect(version.machine).toBe(process.arch)
