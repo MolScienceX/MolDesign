@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { isComposingKeyboardEvent } from '../../services/input/keyboardFocus'
-import { saveInlineTextSelection } from '../../ketcher/editorService'
+import { TextFormatToolbar } from './TextFormatToolbar'
+import { editorService, saveInlineTextSelection, selectedLabelRange } from '../../ketcher/editorService'
 
 import type { AtomLabelRun, AtomLabelStyle } from '../../ketcher/editorAdapter'
 import { message } from '../../../../../shared/i18n'
@@ -115,7 +116,10 @@ function readRuns(root: HTMLElement): AtomLabelRun[] {
         if (style.textDecoration.includes('underline')) run.underline = true
         if (style.fontFamily && !run.fontFamily) run.fontFamily = style.fontFamily.replace(/["']/g, '').split(',')[0].trim()
         if (style.fontSize.endsWith('px') && run.fontSize === undefined) run.fontSize = Number.parseFloat(style.fontSize)
-        if (style.color) run.color = style.color
+        if (style.color && !run.color) {
+          const rgb = style.color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/)
+          if (rgb) run.color = '#' + rgb.slice(1).map(value => Number(value).toString(16).padStart(2, '0')).join('')
+        }
         if (style.verticalAlign === 'super') run.superscript = true
         if (style.verticalAlign === 'sub') run.subscript = true
         element = element.parentElement
@@ -181,6 +185,37 @@ export function AtomLabelInput({ edit, onCommit, onCancel }: {
     selection?.addRange(range)
   }
 
+  useLayoutEffect(() => {
+    const input = inputRef.current!
+    const toolbar = input.nextElementSibling as HTMLElement
+    const position = () => {
+      const box = input.getBoundingClientRect()
+      const left = Math.min(box.left + (box.width - toolbar.offsetWidth) / 2, innerWidth - toolbar.offsetWidth - 8)
+      toolbar.style.left = Math.max(8, left) - box.left + 'px'
+      toolbar.style.top = (box.bottom + 6 + toolbar.offsetHeight > innerHeight ? -toolbar.offsetHeight - 6 : box.height + 6) + 'px'
+    }
+    const observer = new ResizeObserver(position)
+    observer.observe(input)
+    observer.observe(toolbar)
+    position()
+    window.addEventListener('resize', position)
+    return () => { observer.disconnect(); window.removeEventListener('resize', position) }
+  }, [])
+
+  const partialSelection = () => {
+    const input = inputRef.current!
+    const range = selectedLabelRange(input)
+    return range && range.toString().length < (input.textContent?.length ?? 0)
+  }
+  const applyStyle = (property: 'font-family' | 'font-size' | 'color', value: string) => {
+    if (property === 'font-size' || (value && partialSelection())) {
+      editorService.applyTextStyle(property, value)
+      return
+    }
+    inputRef.current?.querySelectorAll<HTMLElement>('[style]').forEach(node => node.style.removeProperty(property))
+    setStyle(current => ({ ...current, [property === 'color' ? 'color' : 'fontFamily']: value || undefined }))
+  }
+
   const contentStyle: React.CSSProperties = {
     ...(style.fontFamily && { fontFamily: style.fontFamily }),
     ...(style.underline && { textDecoration: 'underline' }),
@@ -206,20 +241,18 @@ export function AtomLabelInput({ edit, onCommit, onCancel }: {
       }}>
       <div ref={inputRef} className="atom-label-input" data-testid="atom-label-input" role="textbox"
         aria-label={message('label.atom')} contentEditable suppressContentEditableWarning style={contentStyle} />
-      <div className="atom-label-format" role="group" aria-label={message('label.format')}>
-        <select aria-label={message('settings.font')} data-testid="atom-label-font" value={style.fontFamily ?? ''}
-          onChange={(event) => setStyle({ ...style, fontFamily: event.target.value || undefined })}>
-          <option value="">{message('label.inherit')}</option>
-          {['Arial', 'Calibri', 'Times New Roman', 'Courier New'].map(font => <option key={font}>{font}</option>)}
-        </select>
-        <button type="button" data-testid="atom-label-underline" aria-label={message('label.underline')}
-          title={message('label.underline')} aria-pressed={!!style.underline}
-          onClick={() => setStyle({ ...style, underline: !style.underline })}><u>U</u></button>
-        <input type="color" data-testid="atom-label-color" aria-label={message('label.color')}
-          value={style.color ?? '#000000'} onChange={(event) => setStyle({ ...style, color: event.target.value })} />
-        <button type="button" data-testid="atom-label-reset" title={message('label.reset')} aria-label={message('label.reset')} onClick={reset}>↺</button>
-        <button type="button" data-testid="atom-label-apply" title={message('label.apply')} aria-label={message('label.apply')} onClick={() => settle(true)}>✓</button>
-      </div>
+      <TextFormatToolbar editing atomLabel={{
+        font: style.fontFamily, underline: style.underline,
+        actions: <>
+          <input type="color" data-testid="atom-label-color" aria-label={message('label.color')} title={message('label.color')}
+            defaultValue={style.color ?? '#000000'} onChange={(event) => applyStyle('color', event.target.value)} />
+          <button type="button" className="text-format-button" data-testid="atom-label-reset" title={message('label.reset')} aria-label={message('label.reset')} onClick={reset}>↺</button>
+          <button type="button" className="text-format-button" data-testid="atom-label-apply" title={message('label.apply')} aria-label={message('label.apply')} onClick={() => settle(true)}>✓</button>
+        </>,
+      }} onStyle={applyStyle} onRun={command => {
+        if (command.id === 'text.underline' && !partialSelection()) setStyle(current => ({ ...current, underline: !current.underline }))
+        else void command.run()
+      }} />
     </div>
   )
 }

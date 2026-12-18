@@ -131,6 +131,8 @@ MolDesign 用该成员保存本体改色、加粗线宽和用户区域高亮，�
 
 读取器接受 `version: 1` 和 `version: 2`。`colorOverrides` 按 KET 分子 ID 分组，原子/键键名为对应数字 ID，颜色为 CSS 颜色字符串；`bondWidths` 可省略，值为大于零的画布线宽数值。`highlights` 的 `atoms`、`bonds` 可省略；`kind` 为 `glow`（键/原子周围发光）或 `ring`（环内部填充），1.0.0 未写该字段的文档按 `glow` 兼容读取。可选的 `atomLabels` 按同一原子编号记录字体族、下划线和六位十六进制颜色；可选 `runs` 记录逐字符样式，每项为 `{ "start": 1, "end": 2, "bold": true, "fontFamily": "Times New Roman", "fontSize": 13, "italic": true, "underline": true, "superscript": true, "subscript": true, "color": "#841F78" }`，区间按引擎实际显示的标签字符计数（Unicode 上下标数字按 ASCII 计数，如 `CH₃` 的 `3` 为 2），字段均可省略；`superscript`/`subscript` 只改显示基线，不改化学组成。同一原子可在此并存字符格式、带圈电荷显示（`chargeCircle: true`）和一对附着电子点（`lonePair: true`）。形式电荷与自由基值保存在 `content.ket` 的原子上。没有改色、标签样式、逐字符样式、线宽和高亮时写入器省略整个成员。所有用户样式均进入 SVG/PNG 和 Office 导出，选择态不导出。该扩展不是权威化学结构，读取器不支持时必须忽略；其损坏或哈希不吻合不应阻止 `content.ket` 打开，应用会给出非阻断警告并忽略样式扩展。
 
+**颜色替换与清除。** 沿用原有样式字段。环的 `atoms` 沿周边排列，换色和清除时同一组原子从任一点沿任一方向开始都指同一环。白色填充写为 `#FFFFFF` 并按实色显示。清除填充会去掉该环的所有填充记录。高亮按原子、键分别替换或删除，保留原组中其他成员。恢复本色只去掉对应的本体颜色覆盖。透明状态由无填充记录表示。
+
 **手动定位。** 三种 Offset 均以标记中心相对所属原子的模型坐标保存。新拖动的偏移向量最长 0.75 个标准键长，沿拖动方向截取。旧稿仍按原格式校验，超出定位半径的合法历史值仅在呈现时限位，打开不改写原件。缺省或恢复自动位置继续按周围文字和键避让。
 
 **电子标记。** 独立自由基和孤对电子分别使用 `radicalScale`、`lonePairScale`（图稿默认和原子覆盖）以及 `radicalOffset`、`lonePairOffset`（原子相对偏移）。单位、校验、旧版兼容边界同下。孤对的偏移取双点中点，不随文件缩放。离子自由基仍用电荷整体的位置与大小。
@@ -181,9 +183,9 @@ MolDesign 用该成员保存独立矢量括号、薄层色谱板和化学器材�
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
 | `id` | 非空字符串 | 稳定 UUID，移动/变换/重开不变。 |
-| `kind` | 枚举 | `beaker`、`erlenmeyer-flask`、`round-bottom-flask`、`test-tube`、`graduated-cylinder`、`funnel`、`condenser`、`hotplate`、`separatory-funnel`、`dropping-funnel`、`three-neck-flask`、`distillation-head`。 |
+| `kind` | 枚举 | `beaker`、`erlenmeyer-flask`、`round-bottom-flask`、`test-tube`、`graduated-cylinder`、`funnel`、`condenser`、`hotplate`、`separatory-funnel`、`dropping-funnel`、`three-neck-flask`、`distillation-head`、`volumetric-flask`、`flat-bottom-flask`、`two-neck-flask`、`dropper`、`watch-glass`、`evaporating-dish`、`retort-stand`、`utility-clamp`、`ring-clamp`、`bosshead`、`test-tube-rack`、`tripod`、`spirit-lamp`、`wire-gauze`、`thermometer`、`glass-rod`、`burette`、`burette-clamp`。 |
 | `x`, `y` | 有限数值 | 器材素材 viewBox 左上角在 Ketcher 模型坐标中的位置；y 轴向下。 |
-| `scale` | 正有限数值，0.1–8 | 绕素材局部中心缩放。 |
+| `scale` | 正有限数值，0.1–8 | 新放置默认 1.25，按实际缩放倍数定位包围框。打开既有文件按原值恢复。 |
 | `angle` | 有限数值，缺省 0 | 绕素材局部中心旋转的度数，写入前归一化到 `[0,360)`；0 可省略。 |
 
 器材不写入 `content.ket`，不改变分子原子、键或组成。器材外形由器材目录定义。器材目录的局部坐标是素材 SVG 的 viewBox 单位（左上原点、x 向右、y 向下），`100` 个局部单位等于 `1` 个 Ketcher 模型单位；`x/y` 是 viewBox 左上角在模型中的位置，`scale/angle` 绕素材局部中心作用，角度顺时针为正。接头坐标、类型、性别、朝向和配对条件由器材类型目录定义，不写入文件；将吸附后移动件的位置和方向写入既有 `x/y/angle`（零角度可省略），保留其原有 `scale`。读取器只保留白名单 `kind` 且四个数值合法的项；未知 kind、缺字段或非数组按无器材处理，旧稿照常打开。`equipment` 不影响括号、TLC 板、样式和插件数据。

@@ -3,6 +3,7 @@ import { KetcherEditor, type StandaloneStructServiceProvider } from '../../ketch
 import type { editorService } from '../../ketcher/editorService'
 import { desktopButtons } from '../../ketcher/editorCompatibility'
 import type { BracketObject, EquipmentObject, PlateObject } from '../../services/document/graphics'
+import { useExperimentalMarquee } from '../../hooks/useExperimentalMarquee'
 import { BracketLayer } from '../canvas/BracketLayer'
 import { PlateLayer } from '../canvas/PlateLayer'
 import { EquipmentLayer } from '../canvas/EquipmentLayer'
@@ -21,6 +22,7 @@ interface EditorTabProps {
 }
 
 export function EditorTab({ id, active, provider, brackets, plates, equipment, activeToolId, containerRef, onInit, onError }: EditorTabProps) {
+  useExperimentalMarquee(active && activeToolId === 'select:rectangle')
   const container = useRef<HTMLDivElement | null>(null)
   return (
     <div className={`editor-tab-content ${active ? 'active' : ''}`} data-tab-id={id}>

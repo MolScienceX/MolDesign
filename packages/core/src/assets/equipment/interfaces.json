@@ -167,7 +167,7 @@
         "male"
       ],
       "directionDot": -1,
-      "angleDeg": 180.0,
+      "angleDeg": 180,
       "toleranceDeg": 15,
       "passesAngle": true,
       "captureRadius": 18
@@ -412,6 +412,98 @@
           0
         ]
       ]
+    },
+    {
+      "kind": "volumetric-flask",
+      "joints": []
+    },
+    {
+      "kind": "flat-bottom-flask",
+      "joints": [
+        [
+          "joint-24-40-neck",
+          "24/40",
+          "female",
+          100,
+          26,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "kind": "two-neck-flask",
+      "joints": [
+        [
+          "joint-24-40-neck",
+          "24/40",
+          "female",
+          115,
+          26,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "kind": "dropper",
+      "joints": []
+    },
+    {
+      "kind": "watch-glass",
+      "joints": []
+    },
+    {
+      "kind": "evaporating-dish",
+      "joints": []
+    },
+    {
+      "kind": "retort-stand",
+      "joints": []
+    },
+    {
+      "kind": "utility-clamp",
+      "joints": []
+    },
+    {
+      "kind": "ring-clamp",
+      "joints": []
+    },
+    {
+      "kind": "bosshead",
+      "joints": []
+    },
+    {
+      "kind": "test-tube-rack",
+      "joints": []
+    },
+    {
+      "kind": "tripod",
+      "joints": []
+    },
+    {
+      "kind": "spirit-lamp",
+      "joints": []
+    },
+    {
+      "kind": "wire-gauze",
+      "joints": []
+    },
+    {
+      "kind": "thermometer",
+      "joints": []
+    },
+    {
+      "kind": "glass-rod",
+      "joints": []
+    },
+    {
+      "kind": "burette",
+      "joints": []
+    },
+    {
+      "kind": "burette-clamp",
+      "joints": []
     }
   ]
 }

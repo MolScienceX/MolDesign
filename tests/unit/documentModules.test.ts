@@ -51,6 +51,10 @@ describe('文档拆分后的纯函数模块', () => {
     }
   })
 
+  it.each([['empty.CDX', ''], ['invalid.cdx', btoa('invalid document')], ['empty.cdxml', ' '], ['smiles.CDXML', 'CCO']])('拒绝空白或伪装成 ChemDraw 的文件 %s', (path, content) => {
+    expect(() => parseDocumentSource({ path, content }, 'mold')).toThrow(/ChemDraw/)
+  })
+
   it('非容器文档保持原始内容', () => {
     const result = parseDocumentSource({ path: 'structure.mol', content: 'mol-content' }, 'mold')
     expect(result.sourceContent).toBe('mol-content')

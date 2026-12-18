@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="165" height="166" viewBox="0 0 165 166" role="img">
+  <title>酒精灯</title>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#6794aa" stop-opacity="0.8"/>
+      <stop offset="14%" stop-color="#d9edf5" stop-opacity="0.85"/>
+      <stop offset="29%" stop-color="#a7d2e0" stop-opacity="0.66"/>
+      <stop offset="43%" stop-color="#f4fbfc" stop-opacity="0.55"/>
+      <stop offset="57%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="71%" stop-color="#c2e1ec" stop-opacity="0.63"/>
+      <stop offset="86%" stop-color="#77a9bd" stop-opacity="0.79"/>
+      <stop offset="100%" stop-color="#e7f8fb" stop-opacity="0.87"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#273f51"/>
+      <stop offset="20%" stop-color="#53758a"/>
+      <stop offset="40%" stop-color="#d7ecf4"/>
+      <stop offset="60%" stop-color="#879eac"/>
+      <stop offset="80%" stop-color="#526b7a"/>
+      <stop offset="100%" stop-color="#293e4e"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop offset="0%" stop-color="#6d9bb1"/>
+      <stop offset="25%" stop-color="#fcffff"/>
+      <stop offset="50%" stop-color="#badce8"/>
+      <stop offset="75%" stop-color="#f4fbfc"/>
+      <stop offset="100%" stop-color="#89b2c5"/>
+    </linearGradient>
+    <linearGradient id="ceramic">
+      <stop offset="0%" stop-color="#aec5d3"/>
+      <stop offset="25%" stop-color="#fafcfe"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#bacfda"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="spirit-lamp" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#glass)" d="M55 58H110V78C147 87 160 110 150 140Q82 167 15 140C5 110 18 87 55 78Z"/>
+    <path fill="#c6e8f4" fill-opacity=".72" d="M18 111Q82 120 147 111L145 137Q82 158 20 137Z"/>
+    <ellipse cx="82" cy="112" rx="64" ry="8" fill="url(#rim)"/>
+    <path stroke="#9c8b67" stroke-width="7" d="M80 66Q82 99 100 136M82 31L79 12"/>
+    <path fill="url(#ceramic)" d="M56 59L69 25H96L109 59Z"/>
+    <rect x="49" y="54" width="67" height="14" rx="6" fill="url(#metal)"/>
+    <path stroke="white" stroke-width="6" d="M29 123Q26 107 49 94"/>
+  </g>
+</svg>

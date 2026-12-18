@@ -34,10 +34,18 @@ export interface ParsedDocumentSource {
 
 export function parseDocumentSource(selected: { path: string; content: string; encoding?: 'base64' }, nativeExtension: string): ParsedDocumentSource {
   const result: ParsedDocumentSource = { sourceContent: selected.content, highlights: [], brackets: [], plates: [], equipment: [], warnings: [] }
-  // Earlier releases saved CDX as printable base64. The file adapters encode raw bytes once.
-  if (/\.cdx$/i.test(selected.path) && selected.content.startsWith('Vm1wRFJE')) {
-    const legacy = atob(selected.content).trim()
-    if (legacy.startsWith('VmpDRD')) result.sourceContent = legacy
+  // File adapters encode binary CDX once. Older versions wrote base64 text to disk.
+  // Check the VjCD signature before auto-detection can accept an empty stream or SMILES.
+  if (/\.cdx$/i.test(selected.path)) {
+    const encoded = selected.content.startsWith('Vm1wRFJE') ? atob(selected.content).trim() : selected.content
+    if (encoded.length < 12 || !atob(encoded.slice(0, 12)).startsWith('VjCD')) {
+      throw new Error(message('document.invalidChemDraw'))
+    }
+    result.sourceContent = encoded
+  }
+  if (/\.cdxml$/i.test(selected.path)) {
+    result.sourceContent = selected.content.replace(/^\uFEFF/, '')
+    if (!/<CDXML(?=[\s/>])/i.test(result.sourceContent)) throw new Error(message('document.invalidChemDraw'))
   }
   if (!selected.path.toLowerCase().endsWith(`.${nativeExtension}`) || selected.encoding !== 'base64') return result
   const bytes = moldBase64ToBytes(selected.content)

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80" viewBox="0 0 240 80" role="img">
+  <title>铁圈</title>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#273f51"/>
+      <stop offset="20%" stop-color="#53758a"/>
+      <stop offset="40%" stop-color="#d7ecf4"/>
+      <stop offset="60%" stop-color="#879eac"/>
+      <stop offset="80%" stop-color="#526b7a"/>
+      <stop offset="100%" stop-color="#293e4e"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#98b5c7"/>
+      <stop offset="33%" stop-color="#526f82"/>
+      <stop offset="67%" stop-color="#304c5d"/>
+      <stop offset="100%" stop-color="#172e41"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="ring-clamp" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="10" y="36" width="124" height="10" rx="4" fill="url(#metal)"/>
+    <rect x="23" y="26" width="27" height="30" rx="5" fill="url(#base)"/>
+    <circle cx="36" cy="41" r="8" fill="url(#metal)"/>
+    <path stroke="#203742" stroke-width="4" d="M32 41H40"/>
+    <path fill="url(#metal)" fill-rule="evenodd" d="M81 40C81 8 230 8 230 40V48C230 80 81 80 81 48ZM94 40C94 61 217 61 217 40C217 19 94 19 94 40Z"/>
+    <path stroke="#aac4ce" d="M82 42C85 72 227 72 229 42"/>
+  </g>
+</svg>

@@ -83,8 +83,7 @@ export function ColorDialog({ onClose }: { onClose: () => void }) {
   }
   const target = locked.current
   const [tab, setTab] = useState<'color' | 'highlight' | 'ring'>('color')
-  const [color, setColor] = useState('#E2001A')
-  const [highlight, setHighlight] = useState('#FFCDD2')
+  const [color, setColor] = useState<string | null>('#E2001A')
   const [error, setError] = useState('')
 
   const sameTab = () => documentService.getState().activeTabId === target.tabId
@@ -105,33 +104,35 @@ export function ColorDialog({ onClose }: { onClose: () => void }) {
     editorService.setHighlights(target.highlights)
   }
 
-  const previewColor = (next: string) => {
-    setColor(next)
-    setError('')
-    if (!sameTab()) return
-    previewActive.current = true
+  const bodyColors = (next: string | null) => {
     const overrides = cloneColorOverrides(target.overrides)
-    for (const atom of target.selection.atoms ?? []) overrides.atoms[atom] = next
-    for (const bond of target.selection.bonds ?? []) overrides.bonds[bond] = next
-    editorService.applyColorOverrides(overrides)
+    for (const kind of ['atoms', 'bonds'] as const) {
+      for (const id of target.selection[kind] ?? []) {
+        if (next === null) delete overrides[kind][id]
+        else overrides[kind][id] = next
+      }
+    }
+    return overrides
   }
 
-  const previewHighlight = (next: string) => {
-    setHighlight(next)
+  const preview = (next: string | null) => {
+    setColor(next)
     setError('')
-    if (!sameTab()) return
+    if (!sameTab() || !hasTarget) return
     previewActive.current = true
-    editorService.setHighlights(target.highlights)
-    try {
-      if (tab === 'ring') editorService.fillRing(target.ring, next)
-      else editorService.setHighlight(target.selection, next)
-    } catch {
-      setError('请先选择一个环上的原子，再填充环。')
+    if (tab === 'color') {
+      editorService.applyColorOverrides(bodyColors(next))
+      return
     }
+    editorService.setHighlights(target.highlights)
+    if (tab === 'ring') editorService.fillRing(target.ring, next)
+    else editorService.setHighlight(target.selection, next)
   }
 
   const switchTab = (next: 'color' | 'highlight' | 'ring') => {
+    if (tab === next) return
     restorePreview()
+    setColor(next === 'color' ? '#E2001A' : '#FFCDD2')
     setError('')
     setTab(next)
   }
@@ -153,14 +154,11 @@ export function ColorDialog({ onClose }: { onClose: () => void }) {
     // 先撤掉预览，再走会写入历史/保存点的应用路径，撤销才能回到打开面板前的状态。
     restorePreview()
     if (tab === 'color') {
-      const overrides = cloneColorOverrides(target.overrides)
-      for (const atom of target.selection.atoms ?? []) overrides.atoms[atom] = color
-      for (const bond of target.selection.bonds ?? []) overrides.bonds[bond] = color
-      documentService.setColorOverrides(overrides)
+      documentService.setColorOverrides(bodyColors(color))
     } else if (tab === 'ring') {
-      documentService.fillRing(target.ring, highlight)
+      documentService.fillRing(target.ring, color)
     } else {
-      documentService.setHighlight(target.selection, highlight)
+      documentService.setHighlight(target.selection, color)
     }
     onClose()
   }
@@ -191,19 +189,18 @@ export function ColorDialog({ onClose }: { onClose: () => void }) {
         <button type="button" className={tab === 'highlight' ? 'active' : ''} onClick={() => switchTab('highlight')}>区域高亮</button>
         <button type="button" className={tab === 'ring' ? 'active' : ''} onClick={() => switchTab('ring')}>填充环</button>
       </nav>
-      {tab === 'color' ? (
-        <>
-          <ColorPicker value={color} onChange={previewColor} />
-          <p>分别设置原子字体和键线条颜色，所有选择都会保留并导出。换色只预览，应用后才写入图稿。</p>
-        </>
-      ) : (
-        <>
-          <ColorPicker value={highlight} onChange={previewHighlight} />
-          <p>{tab === 'ring' ? '请先选择一个环上的原子，将在环内部填充所选颜色。' : '为选中的原子或键添加区域高亮；主动设置的高亮会随文档和 Office 导出。'}</p>
-        </>
-      )}
+      <ColorPicker key={tab} value={color ?? '#FFFFFF'} onChange={preview} />
+      <p>{!hasTarget
+        ? (tab === 'ring' ? '请关闭面板，选中环上的原子或键后再打开。' : '请关闭面板，选中原子或键后再打开。')
+        : tab === 'ring' ? '白色为实色。清除填充后，背景将透出。'
+          : tab === 'highlight' ? '只改变所选原子和键的高亮，保留本体颜色。'
+            : '改变可见原子标签和键的颜色。要给骨架拐点着色，请用区域高亮。'}</p>
       {error && <p className="dialog-error" role="alert">{error}</p>}
       <footer>
+        <button type="button" className="clear-color" data-testid="clear-color" aria-pressed={color === null}
+          disabled={!hasTarget} onClick={() => preview(null)}>
+          {tab === 'ring' ? '清除填充' : tab === 'highlight' ? '清除高亮' : '恢复本色'}
+        </button>
         <button type="button" onClick={cancel}>取消</button>
         <button type="button" className="primary" data-testid="apply-color" disabled={!hasTarget} onClick={apply}>应用颜色</button>
       </footer>

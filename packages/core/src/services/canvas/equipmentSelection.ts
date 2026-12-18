@@ -1,22 +1,22 @@
-let selected: { id: string; ownerTabId: string } | null = null
+interface EquipmentSelection {
+  ids: ReadonlySet<string>
+  ownerTabId: string
+}
 
-export function getSelectedEquipment(): { id: string; ownerTabId: string } | null {
+let selected: EquipmentSelection | null = null
+
+export function getSelectedEquipment(): EquipmentSelection | null {
   return selected
 }
 
-export function getSelectedEquipmentId(): string | null {
-  return selected?.id ?? null
+export function setSelectedEquipment(id: string | null, ownerTabId = ''): void {
+  selectEquipmentSet(id ? [id] : [], ownerTabId)
 }
 
-export function setSelectedEquipment(id: string | null, ownerTabId = ''): void {
-  if (id === null) {
-    if (selected === null) return
-    selected = null
-    window.dispatchEvent(new Event('moldesign:selection-change'))
-    return
-  }
-  if (selected?.id === id && selected.ownerTabId === ownerTabId) return
-  selected = { id, ownerTabId }
+export function selectEquipmentSet(ids: string[], ownerTabId: string): void {
+  if (!ids.length && !selected) return
+  if (selected?.ownerTabId === ownerTabId && selected.ids.size === ids.length && ids.every(id => selected?.ids.has(id))) return
+  selected = ids.length ? { ids: new Set(ids), ownerTabId } : null
   window.dispatchEvent(new Event('moldesign:selection-change'))
 }
 

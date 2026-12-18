@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="78" viewBox="0 0 200 78" role="img">
+  <title>陶瓷网</title>
+  <defs>
+    <linearGradient id="ceramic">
+      <stop offset="0%" stop-color="#aec5d3"/>
+      <stop offset="25%" stop-color="#fafcfe"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#bacfda"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="wire-gauze" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#d2e0e6" fill-opacity=".55" d="M9 69L36 9H164L191 69Z"/>
+    <path stroke="#688799" stroke-width="1.25" d="M44 10L21 68M52 10L32.25 68M60 10L43.5 68M68 10L54.75 68M76 10L66 68M84 10L77.25 68M92 10L88.5 68M100 10L99.75 68M108 10L111 68M116 10L122.25 68M124 10L133.5 68M132 10L144.75 68M140 10L156 68M148 10L167.25 68M156 10L178.5 68M34 15H166M31.3 21H168.7M28.6 27H171.4M25.9 33H174.1M23.2 39H176.8M20.5 45H179.5M17.799999999999997 51H182.2M15.099999999999998 57H184.9M12.399999999999999 63H187.6"/>
+    <ellipse cx="100" cy="39" rx="54" ry="21" fill="url(#ceramic)"/>
+    <ellipse cx="100" cy="39" rx="50" ry="18" stroke="#b4c8d3"/>
+  </g>
+</svg>

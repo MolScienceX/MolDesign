@@ -20,6 +20,8 @@ export interface LaunchOptions {
   onPageCreated?: (page: Page) => void | Promise<void>
   /** 桌面用例默认覆盖工作区对话框；原生基本属性窗专项用例显式开启。 */
   nativePropertiesWindow?: boolean
+  /** Windows 打开方式传入的启动文档。 */
+  startupFile?: string
 }
 
 export async function launchApp(options: LaunchOptions = {}): Promise<{ app?: ElectronApplication; page: Page }> {
@@ -47,9 +49,10 @@ export async function launchApp(options: LaunchOptions = {}): Promise<{ app?: El
   // ELECTRON_RUN_AS_NODE=1，导致 electron.exe 以 Node 模式运行、应用立刻退出。
   // 测试必须启动真正的 Electron 运行时，因此显式移除该变量。
   delete env.ELECTRON_RUN_AS_NODE
+  const startup = options.startupFile ? [options.startupFile] : []
   const app = await electron.launch(executablePath
-    ? { executablePath, args: ['.'], env }
-    : { args: ['dist-test'], cwd: process.cwd(), env })
+    ? { executablePath, args: ['.', ...startup], env }
+    : { args: ['dist-test', ...startup], cwd: process.cwd(), env })
   runningApps.push(app)
   const page = await app.firstWindow()
   await options.onPageCreated?.(page)

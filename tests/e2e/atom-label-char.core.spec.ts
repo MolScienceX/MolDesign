@@ -260,6 +260,7 @@ test('字体、斜体、下划线只作用于所选字符，其余字符与化�
   await openLabel(page)
   await selectChar(page, 0)
   await toolbar(page).getByLabel('字体').selectOption('Times New Roman')
+  await toolbar(page).getByTestId('atom-label-color').fill('#841f78')
   await selectChar(page, 1)
   await toolbar(page).getByRole('button', { name: '斜体', exact: true }).click()
   await toolbar(page).getByLabel('字号').fill('18')
@@ -270,6 +271,8 @@ test('字体、斜体、下划线只作用于所选字符，其余字符与化�
 
   const styles = await labelTexts(page)
   expect(styles.find((item) => item.text === 'C')?.family).toContain('Times New Roman')
+  expect(styles.find(item => item.text === 'C')?.style).toContain('132, 31, 120')
+  expect(styles.find(item => item.text === 'H')?.style).not.toContain('132, 31, 120')
   expect(styles.find((item) => item.text === 'H')?.italic).toBe('italic')
   expect(styles.find((item) => item.text === 'H')?.fontSize).toBe('18px')
   expect(styles.find((item) => item.text === '3')?.underline).toBe('underline')

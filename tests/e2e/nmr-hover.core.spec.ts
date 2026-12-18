@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { closeApps, controlNativeNmrWindow, isNativeNmrSurface, launchApp, nativeNmrWindowId, nativeNmrWindowSnapshots, openNmr, setNativeNmrBounds, closeNmrSurface } from './helpers'
+import { closeApps, controlNativeNmrWindow, isNativeNmrSurface, launchApp, nativeNmrWindowId, nativeNmrWindowSnapshots, openNmr, setNativeNmrBounds, closeNmrSurface, selectEnglishForNextLaunch } from './helpers'
 
 test.afterEach(closeApps)
 
@@ -157,7 +157,9 @@ for (const nucleus of ['1H', '13C'] as const) {
       await expect(group).toHaveCount(signal.atoms.length)
       expect(await group.locator('.nmr-shift-label').evaluate(label => label.childNodes[0]?.textContent))
         .toBe(signal.delta.toFixed(nucleus === '1H' ? 2 : 1))
-      await expect(group.locator('title')).toContainText(`δ ${signal.delta} ppm`)
+      const title = await group.locator('title').textContent()
+      expect(title).toMatch(/^δ -?\d+\.\d{3} ppm · [高中低]可信$/)
+      expect(title).toContain(`δ ${signal.delta.toFixed(3)} ppm`)
     }
     for (const signal of sample[nucleus]) {
       for (const atomIndex of signal.atoms) {
@@ -169,6 +171,8 @@ for (const nucleus of ['1H', '13C'] as const) {
     }
     for (const signal of sample[nucleus]) {
       const point = await moveToPeak(nmrPage, modal, signal.id)
+      const expected = await modal.locator(`[data-nmr-signal="${signal.id}"] title`).textContent()
+      await expect(modal.locator('.nmr-peak-tooltip')).toHaveText(expected!)
       await record(`peak-${signal.id}-observed`, { point, state: await highlightState(modal), atoms: await activeAtoms(modal) })
       await screenshot(nmrPage, `${nucleus}-peak-${signal.id}`)
       await expectHighlight(modal, signal.id, signal.atoms)
@@ -288,6 +292,44 @@ for (const nucleus of ['1H', '13C'] as const) {
   })
 }
 
+test('¹H 悬停隐藏浮点尾差、匹配层数和样本数，结构静态标注仍为两位', async () => {
+  const { page } = await launchApp()
+  await prepare(page, 'COC(=O)Cc1ccccc1')
+  const nmrPage = await openNmr(page, '1H')
+  const modal = nmrPage.getByTestId('nmr-modal')
+  const title = modal.locator('.nmr-shift-label title').filter({ hasText: '3.722' })
+  await expect(title).toHaveText('δ 3.722 ppm · 高可信', { timeout: 60000 })
+  const target = await title.evaluate(node => ({
+    id: node.closest('[data-nmr-signal]')!.getAttribute('data-nmr-signal'),
+    label: node.parentElement!.childNodes[0].textContent,
+  }))
+  expect(target.label).toBe('3.72')
+  await moveToPeak(nmrPage, modal, target.id!)
+  await expect(modal.getByRole('tooltip')).toHaveText('δ 3.722 ppm · 高可信')
+  await screenshot(nmrPage, '1H-hover-three-decimals')
+})
+
+test('English ¹H structure and peak tooltips use the same three decimals and confidence', async () => {
+  const launched = await launchApp()
+  await selectEnglishForNextLaunch(launched.page)
+  if (launched.app) await closeApps()
+  else await launched.page.reload()
+  const { page, app } = launched.app ? await launchApp() : launched
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByTestId('editor-status')).toHaveText(/Molecular structure editor ready/)
+  await prepare(page, 'COC(=O)Cc1ccccc1')
+  const next = app?.waitForEvent('window')
+  await page.getByRole('button', { name: 'NMR prediction', exact: true }).click({ delay: 550 })
+  await page.getByRole('button', { name: '¹H prediction', exact: true }).click()
+  const surface = next ? await next : page
+  const modal = surface.getByTestId('nmr-modal')
+  const title = modal.locator('.nmr-shift-label title').filter({ hasText: '3.722' })
+  await expect(title).toHaveText('δ 3.722 ppm · High confidence', { timeout: 60000 })
+  const id = await title.evaluate(node => node.closest('[data-nmr-signal]')!.getAttribute('data-nmr-signal'))
+  await moveToPeak(surface, modal, id!)
+  await expect(modal.getByRole('tooltip')).toHaveText('δ 3.722 ppm · High confidence')
+})
+
 test('09A-1 coincident proton peaks retain both contributing signal groups', async () => {
   const { page } = await launchApp()
   await prepare(page, 'CCc1ccccc1')
@@ -300,6 +342,7 @@ test('09A-1 coincident proton peaks retain both contributing signal groups', asy
   await moveToAtom(nmrPage, modal, 17)
   await expectHighlight(modal, 's4', [17])
   await moveToPeak(nmrPage, modal, 's4')
+  await expect(modal.locator('.nmr-peak-tooltip > div')).toHaveText([/^δ 7\.350 ppm · [高中低]可信$/, /^δ 7\.350 ppm · [高中低]可信$/])
   await screenshot(nmrPage, '1H-coincident-7.35')
   await record('coincident-observed', { state: await highlightState(modal), atoms: await activeAtoms(modal) })
   await expectHighlight(modal, ['s2', 's4'], [12, 13, 17])

@@ -251,7 +251,7 @@ export function setAtomMark(
   markDirty(true)
 }
 
-export function setHighlight(target: EntityRef, color: string): void {
+export function setHighlight(target: EntityRef, color: string | null): void {
   const before = presentationHistorySnapshot()
   editorService.setHighlight(target, color)
   documentStore.highlightData = editorService.getHighlights()
@@ -261,7 +261,7 @@ export function setHighlight(target: EntityRef, color: string): void {
   markDirty(true)
 }
 
-export function fillRing(target: EntityRef, color: string): void {
+export function fillRing(target: EntityRef, color: string | null): void {
   const before = presentationHistorySnapshot()
   editorService.fillRing(target, color)
   documentStore.highlightData = editorService.getHighlights()

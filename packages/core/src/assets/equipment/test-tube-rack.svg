@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="158" viewBox="0 0 320 158" role="img">
+  <title>试管架</title>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#273f51"/>
+      <stop offset="20%" stop-color="#53758a"/>
+      <stop offset="40%" stop-color="#d7ecf4"/>
+      <stop offset="60%" stop-color="#879eac"/>
+      <stop offset="80%" stop-color="#526b7a"/>
+      <stop offset="100%" stop-color="#293e4e"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop offset="0%" stop-color="#6d9bb1"/>
+      <stop offset="25%" stop-color="#fcffff"/>
+      <stop offset="50%" stop-color="#badce8"/>
+      <stop offset="75%" stop-color="#f4fbfc"/>
+      <stop offset="100%" stop-color="#89b2c5"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#98b5c7"/>
+      <stop offset="33%" stop-color="#526f82"/>
+      <stop offset="67%" stop-color="#304c5d"/>
+      <stop offset="100%" stop-color="#172e41"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="test-tube-rack" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#metal)" d="M8 135L24 106H295L312 135V148H8Z"/>
+    <path fill="url(#base)" d="M8 135H312V148H8Z"/>
+    <rect x="16" y="29" width="14" height="106" fill="url(#metal)"/>
+    <rect x="290" y="29" width="14" height="106" fill="url(#metal)"/>
+    <g transform="translate(0 0)">
+    <path fill="url(#rim)" d="M8 30L23 10H297L312 30V42H8Z"/>
+    <path fill="url(#base)" d="M8 30H312V42H8Z"/>
+    <ellipse cx="50" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="94" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="138" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="182" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="226" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="270" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    </g>
+    <g transform="translate(0 57)">
+    <path fill="url(#rim)" d="M8 30L23 10H297L312 30V42H8Z"/>
+    <path fill="url(#base)" d="M8 30H312V42H8Z"/>
+    <ellipse cx="50" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="94" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="138" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="182" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="226" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    <ellipse cx="270" cy="20" rx="16" ry="6" fill="url(#base)"/>
+    </g>
+  </g>
+</svg>

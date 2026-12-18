@@ -481,8 +481,10 @@ function App() {
       subscribeShellEvent('properties:open', () => {
         disposeProperties()
         propertiesTrigger.current ??= document.activeElement instanceof HTMLElement ? document.activeElement : null
+        const native = getPlatform().propertiesResults
+        // Reserve the native route before the first render, including while its page loads.
         setDialog({ kind: 'properties', state: null })
-        setNativePropertiesOpen(false)
+        setNativePropertiesOpen(Boolean(native))
         let latestState: ChemicalPropertiesState | null = null
         const request = connectPropertiesWindow((state) => {
           if (propertiesRequest.current !== request) return
@@ -492,7 +494,6 @@ function App() {
           if (windowId !== null) void getPlatform().propertiesResults?.update(windowId, state).catch(() => undefined)
         })
         propertiesRequest.current = request
-        const native = getPlatform().propertiesResults
         if (native) {
           const previous = nativePropertiesWindowId.current
           nativePropertiesWindowId.current = null
@@ -504,7 +505,6 @@ function App() {
               return
             }
             nativePropertiesWindowId.current = windowId
-            setNativePropertiesOpen(true)
             if (latestState) void native.update(windowId, latestState)
           }, (error) => {
             if (propertiesRequest.current !== request) return
@@ -1038,29 +1038,22 @@ function App() {
           ))}
           {isReady && <GridLayer enabled={documentState.grid} />}
           {isReady && !dialog && !inlineText && !atomLabelEdit && !documentState.busy && <ChargeControl key={activeTabId} tabId={activeTabId} />}
-          {(inlineText || selectedText || textToolbarOpen || atomLabelEdit) && !dialog && (() => {
-            const canvas = document.querySelector('.canvas-region')?.getBoundingClientRect()
-            const raw = atomLabelEdit
-              ? { left: atomLabelEdit.clientX - (canvas?.left ?? 0), top: atomLabelEdit.clientY - (canvas?.top ?? 0) + 42 }
-              : inlineText
-                ? { left: inlineText.left, top: inlineText.top - 48 }
-                : selectedText
-                  ? { left: selectedText.left, top: selectedText.top }
-                  : { left: 24, top: 12 }
+          {(inlineText || selectedText || textToolbarOpen) && !atomLabelEdit && !dialog && (() => {
+            const raw = inlineText
+              ? { left: inlineText.left, top: inlineText.top - 48 }
+              : selectedText
+                ? { left: selectedText.left, top: selectedText.top }
+                : { left: 24, top: 12 }
             const canvasWidth = document.querySelector('.canvas-region')?.clientWidth ?? window.innerWidth
             const position = { left: Math.max(8, Math.min(raw.left, canvasWidth - 460)), top: Math.max(8, raw.top) }
             return <TextFormatToolbar
               position={position}
               editing={Boolean(inlineText)}
-              symbolsOpen={atomLabelEdit ? false : symbolsOpen}
+              symbolsOpen={symbolsOpen}
               onSymbols={() => setSymbolsOpen((open) => !open)}
-              onRun={atomLabelEdit
-                ? (command) => { try { void command.run() } catch (error) { handleDocumentError(error) } }
-                : (command) => runTextAction(() => executeAction(command))}
-              onStyle={atomLabelEdit
-                ? (property, value) => { try { editorService.applyTextStyle(property, value) } catch (error) { handleDocumentError(error) } }
-                : (property, value) => runTextAction(() => emitShellEvent('text:style', { property, value }))}
-              onDismiss={inlineText || atomLabelEdit ? undefined : () => {
+              onRun={(command) => runTextAction(() => executeAction(command))}
+              onStyle={(property, value) => runTextAction(() => emitShellEvent('text:style', { property, value }))}
+              onDismiss={inlineText ? undefined : () => {
                 editorService.get()?.editor.selection(null)
                 setSelectedText(null)
                 setTextToolbarOpen(false)

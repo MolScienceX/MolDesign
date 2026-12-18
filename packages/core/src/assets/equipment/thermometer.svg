@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="334" viewBox="0 0 46 334" role="img">
+  <title>温度计</title>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#6794aa" stop-opacity="0.8"/>
+      <stop offset="14%" stop-color="#d9edf5" stop-opacity="0.85"/>
+      <stop offset="29%" stop-color="#a7d2e0" stop-opacity="0.66"/>
+      <stop offset="43%" stop-color="#f4fbfc" stop-opacity="0.55"/>
+      <stop offset="57%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="71%" stop-color="#c2e1ec" stop-opacity="0.63"/>
+      <stop offset="86%" stop-color="#77a9bd" stop-opacity="0.79"/>
+      <stop offset="100%" stop-color="#e7f8fb" stop-opacity="0.87"/>
+    </linearGradient>
+    <linearGradient id="rubber">
+      <stop offset="0%" stop-color="#7a2432"/>
+      <stop offset="25%" stop-color="#bb414a"/>
+      <stop offset="50%" stop-color="#f4837e"/>
+      <stop offset="75%" stop-color="#c04a51"/>
+      <stop offset="100%" stop-color="#852635"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="thermometer" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#glass)" d="M12 294V20C12 6 34 6 34 20V294C50 333 -4 333 12 294Z"/>
+    <path stroke="#9cbacb" stroke-width="6" d="M21 30V299"/>
+    <path stroke="#ba3441" stroke-width="4.3" d="M21 104V307"/>
+    <ellipse cx="22" cy="306" rx="9" ry="12" fill="url(#rubber)" stroke="#983f4c"/>
+    <path stroke-width="1.45" d="M32 30H23M32 36H28M32 42H28M32 48H28M32 54H28M32 60H23M32 66H28M32 72H28M32 78H28M32 84H28M32 90H23M32 96H28M32 102H28M32 108H28M32 114H28M32 120H23M32 126H28M32 132H28M32 138H28M32 144H28M32 150H23M32 156H28M32 162H28M32 168H28M32 174H28M32 180H23M32 186H28M32 192H28M32 198H28M32 204H28M32 210H23M32 216H28M32 222H28M32 228H28M32 234H28M32 240H23M32 246H28M32 252H28M32 258H28M32 264H28M32 270H23"/>
+  </g>
+</svg>

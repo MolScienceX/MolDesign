@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="202" height="205" viewBox="0 0 202 205" role="img">
+  <title>三脚架</title>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#273f51"/>
+      <stop offset="20%" stop-color="#53758a"/>
+      <stop offset="40%" stop-color="#d7ecf4"/>
+      <stop offset="60%" stop-color="#879eac"/>
+      <stop offset="80%" stop-color="#526b7a"/>
+      <stop offset="100%" stop-color="#293e4e"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#98b5c7"/>
+      <stop offset="33%" stop-color="#526f82"/>
+      <stop offset="67%" stop-color="#304c5d"/>
+      <stop offset="100%" stop-color="#172e41"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="tripod" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#metal)" d="M98 26H104L109 163H93Z"/>
+    <path fill="url(#metal)" d="M44 40L11 193H25L57 40ZM145 40H158L191 193H177Z"/>
+    <path fill="url(#base)" fill-rule="evenodd" d="M21 33C21 2 181 2 181 33V43C181 73 21 73 21 43ZM34 33C34 52 168 52 168 33C168 14 34 14 34 33Z"/>
+    <path stroke="#c4dce6" d="M22 35C25 62 175 62 180 35"/>
+  </g>
+</svg>

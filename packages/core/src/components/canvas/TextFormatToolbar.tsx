@@ -25,7 +25,8 @@ function readAppearance(): typeof fallbackAppearance {
   }
 }
 
-export function TextFormatToolbar({ position, variant = 'float', editing, symbolsOpen = false, onSymbols, onRun, onStyle, onDismiss }: {
+export function TextFormatToolbar({ atomLabel, position, variant = 'float', editing, symbolsOpen = false, onSymbols, onRun, onStyle, onDismiss }: {
+  atomLabel?: { font?: string; underline?: boolean; actions: React.ReactNode }
   position?: { left: number; top: number }
   /** float：画布上的浮动横框；inline：固定在顶部导航栏里的整条横框。 */
   variant?: 'float' | 'inline'
@@ -69,7 +70,9 @@ export function TextFormatToolbar({ position, variant = 'float', editing, symbol
       style={variant === 'float' ? position : undefined}
       onPointerDownCapture={saveInlineTextSelection}
     >
-      <select aria-label={message('settings.font')} title={message('settings.font')} defaultValue={appearance.font} onFocus={saveInlineTextSelection} onChange={(event) => onStyle('font-family', event.target.value)}>
+      <select aria-label={message('settings.font')} title={message('settings.font')} data-testid={atomLabel ? 'atom-label-font' : undefined} defaultValue={atomLabel ? atomLabel.font ?? '' : appearance.font} onFocus={saveInlineTextSelection} onChange={(event) => onStyle('font-family', event.target.value)}>
+        {atomLabel && <option value="">{message('label.inherit')}</option>}
+        {atomLabel && <option value="Calibri">Calibri</option>}
         {FONT_CHOICES.map((font) => <option key={font.value} value={font.value}>{font.label}</option>)}
       </select>
       <input aria-label={message('settings.fontSize')} title={message('settings.fontSize')} type="number" min="6" max="96" defaultValue={appearance.size} onFocus={saveInlineTextSelection} onInput={(event) => {
@@ -77,12 +80,14 @@ export function TextFormatToolbar({ position, variant = 'float', editing, symbol
         if (size >= 6 && size <= 96) onStyle('font-size', `${size}px`)
       }} />
       {['text.bold', 'text.italic', 'text.underline', 'text.subscript', 'text.superscript', 'text.symbols'].map((id) => {
+        if (atomLabel && id === 'text.symbols') return null
         const command = commandById(id)
-        const active = format[id.replace('text.', '') as keyof typeof format] ?? false
+        const active = (id === 'text.underline' && atomLabel?.underline) || format[id.replace('text.', '') as keyof typeof format] || false
         return (
           <button
             type="button"
             key={id}
+            data-testid={atomLabel && id === 'text.underline' ? 'atom-label-underline' : undefined}
             title={id === 'text.symbols' && !editing ? message('shell.editTextFirst') : command.title}
             aria-label={command.title}
             aria-pressed={active}
@@ -95,7 +100,7 @@ export function TextFormatToolbar({ position, variant = 'float', editing, symbol
           </button>
         )
       })}
-      {(['left', 'center', 'right', 'justify'] as const).map(value => {
+      {atomLabel ? atomLabel.actions : (['left', 'center', 'right', 'justify'] as const).map(value => {
         const command = commandById(`text.align${value.charAt(0).toUpperCase()}${value.slice(1)}`)
         return <button type="button" className="text-format-button" key={value} title={command.title} aria-label={command.title} aria-pressed={editing && alignment === value}
           onMouseDown={preserve} onClick={() => onRun(command)}>

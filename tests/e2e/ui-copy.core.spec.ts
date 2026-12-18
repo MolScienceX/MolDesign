@@ -50,7 +50,7 @@ test('关于页按产品、引擎、第三方依赖与数据许可分组，并�
   const product = dialog.getByTestId('about-product')
   await expect(product).toContainText('产品版本')
   await expect(product).toContainText('构建号')
-  await expect(product).toContainText('1.12.4')
+  await expect(product).toContainText('1.12.5')
   const engine = dialog.getByTestId('about-engine')
   await expect(engine).toContainText('Ketcher')
   await expect(engine).toContainText('3.21.0')
@@ -64,13 +64,15 @@ test('关于页按产品、引擎、第三方依赖与数据许可分组，并�
   await expect(data).toContainText('NMRShiftDB-DATA-LICENSE.txt')
   await expect(dialog.getByTestId('about-product-license')).toContainText('Apache-2.0')
   await expect(dialog.getByTestId('about-product-license')).toContainText('licenses/NOTICE.txt')
+  const brand = '分子设计(MolDesign)名称与LOGO作为品牌标识使用时，需获得合法权利人许可。'
+  await expect(dialog.getByText(brand, { exact: true })).toBeVisible()
   const copy = dialog.getByRole('button', { name: '复制版本信息' })
   await copy.click()
   await expect(dialog.getByRole('button', { name: '已复制' })).toBeVisible()
   const text = app
     ? await app.evaluate(({ clipboard }) => clipboard.readText())
     : await page.evaluate(() => navigator.clipboard.readText())
-  for (const part of ['Ketcher 3.21.0', 'Apache-2.0', 'licenses/NOTICE.txt', 'licenses/APACHE-2.0.txt', 'openchemlib-extended', 'nmrshiftdb2', '构建号']) {
+  for (const part of [brand, 'Ketcher 3.21.0', 'Apache-2.0', 'licenses/NOTICE.txt', 'licenses/APACHE-2.0.txt', 'openchemlib-extended', 'nmrshiftdb2', '构建号']) {
     expect(text).toContain(part)
   }
   // 窄窗内整页可滚动，分组标题与长说明仍可读（桌面窗最小 1024×700）。

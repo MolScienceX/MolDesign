@@ -8,7 +8,7 @@ import { openDocument, openDocumentReference, saveAllAndCloseCore } from './docu
 import { createMoldContainer, createOleDocumentContainer, exportCopy, exportPlainMold, removePluginData, saveDocument, saveDocumentAs } from './documentPersistence'
 import { adoptDefaultStyleForStartupDocument, setDocumentPresentation, setDocumentStyle, getDocumentStyle, getColorOverrides, getHighlights, setColorOverrides, setHighlight, fillRing, toggleBoldBonds, setAtomMark, setChargeAppearance, recordPerspectiveChange } from './documentPresentation'
 import { addBracket, deleteBracket, getBrackets, updateBracket, addPlate, deletePlate, getPlates, updatePlate, addPlateSpot, movePlateSpot, deletePlateSpot, addEquipment, deleteEquipment, getEquipment, updateEquipment } from './documentGraphics'
-import { PLATE_ASPECT_PRESETS, PLATE_MIN_DIMENSION, newPlateLanes, plateColumnsForAspect, type PlateAspectPreset, type PlateDragGeometry, type PlateObject, type EquipmentKind, type EquipmentObject } from './graphics'
+import { NEW_EQUIPMENT_SCALE, PLATE_ASPECT_PRESETS, PLATE_MIN_DIMENSION, newPlateLanes, plateColumnsForAspect, type PlateAspectPreset, type PlateDragGeometry, type PlateObject, type EquipmentKind, type EquipmentObject } from './graphics'
 import { EQUIPMENT_BY_KIND } from './equipmentCatalog'
 import { runDocumentHistory } from './documentHistoryCoordinator'
 import { clearCanvas } from './documentClear'
@@ -218,9 +218,9 @@ export const documentService = {
     const equipment: EquipmentObject = {
       id: crypto.randomUUID(),
       kind,
-      x: point.x - definition.modelWidth / 2,
-      y: point.y - definition.modelHeight / 2,
-      scale: 1,
+      x: point.x - definition.modelWidth * NEW_EQUIPMENT_SCALE / 2,
+      y: point.y - definition.modelHeight * NEW_EQUIPMENT_SCALE / 2,
+      scale: NEW_EQUIPMENT_SCALE,
       angle: 0,
     }
     addEquipment(equipment)

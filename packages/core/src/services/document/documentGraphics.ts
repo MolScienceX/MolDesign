@@ -97,12 +97,22 @@ export function deletePlateSpot(plateId: string, laneId: string, spotId: string)
   updatePlate({ ...normalized, lanes }, '删除斑点')
 }
 
-export function deletePlate(id: string): void {
-  if (!documentStore.plateObjects.some((item) => item.id === id)) return
+export function deletePlate(id: string | ReadonlySet<string>, equipmentIds?: ReadonlySet<string>): void {
+  const ids = typeof id === 'string' ? new Set([id]) : id
+  if (!documentStore.plateObjects.some((plate) => ids.has(plate.id))) return
   const before = clonePlates()
-  documentStore.plateObjects = documentStore.plateObjects.filter((item) => item.id !== id)
+  const mixed = equipmentIds?.size ? { plates: before, equipment: cloneEquipment(), brackets: cloneBrackets() } : null
+  documentStore.plateObjects = documentStore.plateObjects.filter((plate) => !ids.has(plate.id))
+  if (mixed && equipmentIds) {
+    documentStore.equipmentObjects = documentStore.equipmentObjects.filter((item) => !equipmentIds.has(item.id))
+  }
   if (!documentStore.performingHistory) {
-    documentStore.history.record('plates', '删除薄层色谱板', before, clonePlates())
+    if (mixed) {
+      documentStore.history.record('composite', '删除色谱板与器材', mixed,
+        { plates: clonePlates(), equipment: cloneEquipment(), brackets: cloneBrackets() })
+    } else {
+      documentStore.history.record('plates', '删除薄层色谱板', before, clonePlates())
+    }
   }
   markDirty(true)
   emit()
@@ -135,10 +145,11 @@ export function updateEquipment(equipment: EquipmentObject, description = '变�
   emit()
 }
 
-export function deleteEquipment(id: string): void {
-  if (!documentStore.equipmentObjects.some((item) => item.id === id)) return
+export function deleteEquipment(id: string | ReadonlySet<string>): void {
+  const ids = typeof id === 'string' ? new Set([id]) : id
+  if (!documentStore.equipmentObjects.some((item) => ids.has(item.id))) return
   const before = cloneEquipment()
-  documentStore.equipmentObjects = documentStore.equipmentObjects.filter((item) => item.id !== id)
+  documentStore.equipmentObjects = documentStore.equipmentObjects.filter((item) => !ids.has(item.id))
   if (!documentStore.performingHistory) {
     documentStore.history.record('equipment', '删除化学器材', before, cloneEquipment())
   }

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="245" viewBox="0 0 200 245" role="img">
+  <title>平底烧瓶</title>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#6794aa" stop-opacity="0.8"/>
+      <stop offset="14%" stop-color="#d9edf5" stop-opacity="0.85"/>
+      <stop offset="29%" stop-color="#a7d2e0" stop-opacity="0.66"/>
+      <stop offset="43%" stop-color="#f4fbfc" stop-opacity="0.55"/>
+      <stop offset="57%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="71%" stop-color="#c2e1ec" stop-opacity="0.63"/>
+      <stop offset="86%" stop-color="#77a9bd" stop-opacity="0.79"/>
+      <stop offset="100%" stop-color="#e7f8fb" stop-opacity="0.87"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop offset="0%" stop-color="#6d9bb1"/>
+      <stop offset="25%" stop-color="#fcffff"/>
+      <stop offset="50%" stop-color="#badce8"/>
+      <stop offset="75%" stop-color="#f4fbfc"/>
+      <stop offset="100%" stop-color="#89b2c5"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="flat-bottom-flask" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#glass)" d="M86 63V92C86 109 26 113 25 174Q25 219 59 232Q100 238 141 232Q175 219 175 174C174 113 114 109 114 92V63Z"/>
+    <path stroke="#83aaba" d="M54 229Q100 220 146 229M86 75Q100 80 114 75"/>
+    <path stroke="white" stroke-width="7" d="M41 175Q42 150 66 132"/>
+    <path stroke="#94bdcc" stroke-width="4" d="M151 209Q170 174 148 145"/>
+    <g id="joint-24-40-neck" data-joint-type="24/40" data-joint-gender="female" data-joint-center="100 26" data-joint-direction="0 -1" data-joint-accept-radius="18" data-joint-accept-angle-deg="15" data-joint-mates="distillation-head:joint-24-40-bottom" transform="translate(100 26)">
+    <path fill="url(#rim)" d="M-17 0H17L14 38Q0 42 -14 38Z"/>
+    <path stroke="#6694a7" stroke-width="1.4" d="M-11 5L-9 33M11 5L9 33M-12 30L12 21M-12 23L12 14M-12 16L12 7"/>
+    <ellipse fill="url(#rim)" rx="20" ry="5"/>
+    <ellipse fill="#effafb" rx="14" ry="2.5" stroke-width="1.3"/>
+    </g>
+  </g>
+</svg>

@@ -23,6 +23,7 @@ async function openEquipment(page: Page): Promise<void> {
 async function beginEquipmentDrag(page: Page, kind: string, x: number, y: number): Promise<void> {
   await openEquipment(page)
   const tile = page.getByTestId(`experimental-equipment-${kind}`)
+  await tile.scrollIntoViewIfNeeded()
   const box = (await tile.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
@@ -32,6 +33,7 @@ async function beginEquipmentDrag(page: Page, kind: string, x: number, y: number
 async function dropEquipment(page: Page, kind: string, x: number, y: number): Promise<void> {
   await openEquipment(page)
   const tile = page.getByTestId(`experimental-equipment-${kind}`)
+  await tile.scrollIntoViewIfNeeded()
   const box = (await tile.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
@@ -65,7 +67,7 @@ test('T08.1: place, select, move, scale, rotate and reopen two equipment items',
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   const canvas = (await page.locator('[data-ketcher-editor]:visible').getByTestId('ketcher-canvas').boundingBox())!
   await openEquipment(page)
-  await expect(page.locator('[data-testid^="experimental-equipment-"]')).toHaveCount(13) // 12 items + grid container
+  await expect(page.locator('[data-testid^="experimental-equipment-"]')).toHaveCount(31) // 30 items + grid container
   await page.keyboard.press('Escape')
   await dropEquipment(page, 'round-bottom-flask', canvas.x + 420, canvas.y + 360)
   await dropEquipment(page, 'distillation-head', canvas.x + 540, canvas.y + 360)
@@ -115,11 +117,11 @@ test('T08.1: place, select, move, scale, rotate and reopen two equipment items',
   await page.waitForTimeout(250)
   const transformed = await state(page)
   expect(transformed.angle).toBe(15)
-  expect(transformed.scale).toBeGreaterThan(1)
+  expect(transformed.scale).toBeGreaterThan(1.25)
   await page.keyboard.press('Control+z')
   await page.keyboard.press('Control+z')
   await page.waitForTimeout(300)
-  expect((await state(page)).scale).toBeCloseTo(1, 5)
+  expect((await state(page)).scale).toBeCloseTo(1.25, 5)
   expect((await state(page)).angle).toBe(0)
   await page.keyboard.press('Control+y')
   await page.keyboard.press('Control+y')
@@ -167,7 +169,7 @@ test('T08.1: all twelve equipment kinds can be placed and reopened', async ({}, 
   const canvas = (await page.locator('[data-ketcher-editor]:visible').getByTestId('ketcher-canvas').boundingBox())!
   let index = 0
   for (const kind of ALL_KINDS) {
-    await dropEquipment(page, kind, canvas.x + 260 + (index % 4) * 140, canvas.y + 260 + Math.floor(index / 4) * 150)
+    await dropEquipment(page, kind, canvas.x + 365 + (index % 4) * 140, canvas.y + 260 + Math.floor(index / 4) * 150)
     index += 1
   }
   expect((await state(page)).count).toBe(12)
@@ -189,7 +191,7 @@ test('T08.1: all twelve equipment kinds can be placed and reopened', async ({}, 
   await page.waitForTimeout(300)
   for (const item of await page.locator('[data-equipment-id]').all()) {
     expect(await item.getAttribute('data-equipment-angle')).toBe('15')
-    expect(Number(await item.getAttribute('data-equipment-scale'))).toBeGreaterThan(1)
+    expect(Number(await item.getAttribute('data-equipment-scale'))).toBeGreaterThan(1.25)
   }
   await page.screenshot({ path: info.outputPath('all-equipment.png') })
   const file = info.outputPath('all-equipment.mold')
@@ -267,11 +269,11 @@ test('T08.1: equipment placement and transforms work on desktop and production W
   await page.keyboard.press('+')
   await page.waitForTimeout(200)
   expect(Number(await item.getAttribute('data-equipment-angle'))).toBe(15)
-  expect(Number(await item.getAttribute('data-equipment-scale'))).toBeGreaterThan(1)
+  expect(Number(await item.getAttribute('data-equipment-scale'))).toBeGreaterThan(1.25)
   await page.keyboard.press('[')
   await page.keyboard.press('-')
   expect(Number(await item.getAttribute('data-equipment-angle'))).toBe(0)
-  expect(Number(await item.getAttribute('data-equipment-scale'))).toBeCloseTo(0.99, 5)
+  expect(Number(await item.getAttribute('data-equipment-scale'))).toBeCloseTo(1.25 * 0.99, 5)
   expect(await page.evaluate(() => window.ketcher!.editor.struct().atoms.size)).toBe(3)
 })
 
@@ -322,4 +324,73 @@ test('T08.1: switching tabs during an equipment drag cancels A and never writes 
   expect(await page.locator('[data-equipment-id]').count()).toBe(0)
   expect((await readGraphics(savedA))?.equipment ?? []).toHaveLength(0)
   expect((await readGraphics(savedB))?.equipment ?? []).toHaveLength(0)
+})
+
+test('click places once, touch selection exports and deletes whole equipment in one step', async ({}, info) => {
+  test.setTimeout(150_000)
+  const { page, app } = await launchApp()
+  const canvas = (await page.locator('[data-ketcher-editor]:visible').getByTestId('ketcher-canvas').boundingBox())!
+  const items = page.locator('[data-equipment-id]')
+  const selected = page.locator('[data-equipment-selected="true"]')
+  const arm = async (kind: string) => {
+    await openEquipment(page)
+    await page.getByTestId('experimental-equipment-' + kind).click()
+    await expect(page.getByTestId('equipment-preview')).toBeVisible()
+  }
+  await arm('volumetric-flask')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('equipment-preview')).toHaveCount(0)
+  await expect(items).toHaveCount(0)
+  const kinds = ['volumetric-flask', 'retort-stand', 'watch-glass']
+  const y = canvas.y + 310
+  const x = canvas.x + 340
+  for (const [i, kind] of kinds.entries()) {
+    await arm(kind)
+    await page.mouse.move(x + i * 165, y)
+    const preview = (await page.getByTestId('equipment-preview').boundingBox())!
+    await page.mouse.click(x + i * 165, y)
+    await expect(page.getByTestId('equipment-preview')).toHaveCount(0)
+    await expect(items).toHaveCount(i + 1)
+    const node = items.nth(i)
+    await expect(node).toHaveAttribute('data-equipment-scale', '1.25')
+    const box = (await node.locator('.equipment-body').boundingBox())!
+    expect(box.x + box.width / 2).toBeCloseTo(x + i * 165, 0)
+    expect(box.width).toBeCloseTo(preview.width, 0)
+    await page.mouse.click(canvas.x + 70, y)
+    await expect(items).toHaveCount(i + 1)
+  }
+  const rectangle = page.locator('.left-tool-panel').getByTestId('mold-select-rectangle')
+  await expect(rectangle).toHaveClass(/tool-active/)
+  const ids = await items.evaluateAll(nodes => nodes.map(n => n.getAttribute('data-equipment-id')))
+  await page.mouse.click(x, y)
+  await expect(items.first()).toHaveAttribute('data-equipment-selected', 'true')
+  await page.keyboard.press(']')
+  await expect(items.first()).toHaveAttribute('data-equipment-angle', '15')
+  await page.mouse.move(x - 70, y - 100)
+  await page.mouse.down()
+  await page.mouse.move(x + 150, y - 4, { steps: 10 })
+  await page.mouse.up()
+  await expect(selected).toHaveCount(2)
+  await expect(selected.nth(1)).toHaveAttribute('data-equipment-kind', 'retort-stand')
+  await page.screenshot({ path: info.outputPath('touch-select.png') })
+  const svg = await exportSvg(page, app, info.outputPath('two.svg'))
+  expect(svg).toContain('volumetric-flask')
+  expect(svg).toContain('retort-stand')
+  expect(svg).not.toContain('watch-glass')
+  await page.keyboard.press('Delete')
+  await expect(items).toHaveCount(1)
+  await expect(items).toHaveAttribute('data-equipment-kind', 'watch-glass')
+  await page.keyboard.press('Control+z')
+  await expect(items).toHaveCount(3)
+  expect(await items.evaluateAll(nodes => nodes.map(n => n.getAttribute('data-equipment-id')))).toEqual(ids)
+  await page.keyboard.press('Control+y')
+  await expect(items).toHaveCount(1)
+  await page.keyboard.press('Control+z')
+  await expect(items).toHaveCount(3)
+  const file = info.outputPath('new-equipment.mold')
+  await saveMold(page, app, file)
+  await page.locator('.document-tab.active .document-tab-close').click()
+  await openFile(page, app, file)
+  await expect(items).toHaveCount(3)
+  expect(await items.evaluateAll(nodes => nodes.map(n => n.getAttribute('data-equipment-id')))).toEqual(ids)
 })

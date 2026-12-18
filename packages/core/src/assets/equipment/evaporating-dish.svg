@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="110" viewBox="0 0 216 110" role="img">
+  <title>蒸发皿</title>
+  <defs>
+    <linearGradient id="rim">
+      <stop offset="0%" stop-color="#6d9bb1"/>
+      <stop offset="25%" stop-color="#fcffff"/>
+      <stop offset="50%" stop-color="#badce8"/>
+      <stop offset="75%" stop-color="#f4fbfc"/>
+      <stop offset="100%" stop-color="#89b2c5"/>
+    </linearGradient>
+    <linearGradient id="ceramic">
+      <stop offset="0%" stop-color="#aec5d3"/>
+      <stop offset="25%" stop-color="#fafcfe"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#bacfda"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="evaporating-dish" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#ceramic)" d="M9 29L32 20Q112 1 199 25Q186 85 143 96Q106 105 76 96Q40 82 26 41Z"/>
+    <path fill="url(#rim)" d="M9 29L31 21C62 3 202 8 201 29C200 51 58 51 28 34Z"/>
+    <path fill="url(#ceramic)" stroke="#97adb8" d="M33 29C38 13 187 12 193 28C188 45 53 44 33 29Z"/>
+    <path stroke="#9bb6c7" stroke-width="2.8" d="M144 89Q168 81 181 56"/>
+    <path stroke="white" stroke-width="5" d="M43 49Q57 77 76 82"/>
+  </g>
+</svg>

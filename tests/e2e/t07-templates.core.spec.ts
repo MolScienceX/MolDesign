@@ -27,7 +27,7 @@ test('实验模板与结构模板相邻，实验分类可进入返回并切回�
   await panel.getByTitle('返回分类').click()
   await panel.getByTestId('experimental-category-equipment').click()
   await expect(panel.locator('header strong')).toHaveText('化学器材')
-  await expect(panel.locator('.experimental-equipment-tile')).toHaveCount(12)
+  await expect(panel.locator('.experimental-equipment-tile')).toHaveCount(30)
   await panel.getByTitle('收起实验模板').click()
   await expect(panel).toHaveCount(0)
   await expect(experimental).toBeFocused()
@@ -104,4 +104,40 @@ test('结构模板双列面板收紧外侧留白且卡片宽度与预览不变',
   expect(metrics.justify).toBe('center')
   expect(metrics.cardImageHeights.length).toBeGreaterThan(0)
   expect(metrics.cardImageHeights.every((height) => Math.abs(height - 72) < 1)).toBe(true)
+})
+
+test('化学器材从首帧开始稳定三列，返回分类重进不跳宽', async () => {
+  const { page, app } = await launchApp()
+  if (app) await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1024, 700))
+  else await page.setViewportSize({ width: 1024, height: 700 })
+  await page.locator('.left-tool-panel').getByTestId('mold-template-exp').click({ delay: 600 })
+  const panel = page.getByTestId('experimental-template-panel')
+  const base = (await panel.boundingBox())!
+  for (let i = 0; i < 2; i++) {
+    // Start sampling before dispatch so a one-frame layout cannot pass by settling.
+    const monitor = await page.evaluateHandle(() => {
+      const frames: number[][] = []
+      let frame = 0
+      const read = () => {
+        const grid = document.querySelector<HTMLElement>('.experimental-equipment-grid')
+        if (grid) {
+          const columns = new Set(Array.from(grid.children, el => (el as HTMLElement).offsetLeft)).size
+          frames.push([columns, grid.closest('aside')!.getBoundingClientRect().width, grid.scrollWidth - grid.clientWidth])
+        }
+        frame = requestAnimationFrame(read)
+      }
+      read()
+      return { frames, stop: () => cancelAnimationFrame(frame) }
+    })
+    await panel.getByTestId('experimental-category-equipment').click()
+    await expect(panel.locator('.experimental-equipment-tile')).toHaveCount(30)
+    await expect.poll(() => monitor.evaluate(({ frames }) => frames.length)).toBeGreaterThanOrEqual(6)
+    const frames = await monitor.evaluate(({ frames, stop }) => { stop(); return frames })
+    await monitor.dispose()
+    for (const frame of frames) expect(frame).toEqual([3, base.width, 0])
+    await panel.locator('.experimental-equipment-tile').last().scrollIntoViewIfNeeded()
+    await expect(panel.locator('.experimental-equipment-tile').last()).toBeInViewport()
+    await panel.getByTitle('返回分类').click()
+    await expect(panel.getByTestId('experimental-category-list')).toBeVisible()
+  }
 })

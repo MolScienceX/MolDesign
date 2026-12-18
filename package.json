@@ -1,8 +1,8 @@
 {
   "name": "moldesign",
   "productName": "分子设计",
-  "version": "1.12.4",
-  "productVersion": "1.12.4",
+  "version": "1.12.5",
+  "productVersion": "1.12.5",
   "private": true,
   "description": "Desktop molecular structure drawing application based on Ketcher",
   "author": "He-man (https://github.com/hemanruc)",

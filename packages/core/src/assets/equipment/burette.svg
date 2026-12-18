@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="83" height="495" viewBox="0 0 83 495" role="img">
+  <title>滴定管</title>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#6794aa" stop-opacity="0.8"/>
+      <stop offset="14%" stop-color="#d9edf5" stop-opacity="0.85"/>
+      <stop offset="29%" stop-color="#a7d2e0" stop-opacity="0.66"/>
+      <stop offset="43%" stop-color="#f4fbfc" stop-opacity="0.55"/>
+      <stop offset="57%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="71%" stop-color="#c2e1ec" stop-opacity="0.63"/>
+      <stop offset="86%" stop-color="#77a9bd" stop-opacity="0.79"/>
+      <stop offset="100%" stop-color="#e7f8fb" stop-opacity="0.87"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#273f51"/>
+      <stop offset="20%" stop-color="#53758a"/>
+      <stop offset="40%" stop-color="#d7ecf4"/>
+      <stop offset="60%" stop-color="#879eac"/>
+      <stop offset="80%" stop-color="#526b7a"/>
+      <stop offset="100%" stop-color="#293e4e"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop offset="0%" stop-color="#6d9bb1"/>
+      <stop offset="25%" stop-color="#fcffff"/>
+      <stop offset="50%" stop-color="#badce8"/>
+      <stop offset="75%" stop-color="#f4fbfc"/>
+      <stop offset="100%" stop-color="#89b2c5"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#98b5c7"/>
+      <stop offset="33%" stop-color="#526f82"/>
+      <stop offset="67%" stop-color="#304c5d"/>
+      <stop offset="100%" stop-color="#172e41"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="burette" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#glass)" d="M23 17H49V361L42 379V441L38 484H34L30 441V379L23 361Z"/>
+    <ellipse cx="36" cy="17" rx="17" ry="5" fill="url(#rim)"/>
+    <path stroke-width="1.6" d="M48 38H32M48 44H40M48 50H40M48 56H40M48 62H40M48 68H32M48 74H40M48 80H40M48 86H40M48 92H40M48 98H32M48 104H40M48 110H40M48 116H40M48 122H40M48 128H32M48 134H40M48 140H40M48 146H40M48 152H40M48 158H32M48 164H40M48 170H40M48 176H40M48 182H40M48 188H32M48 194H40M48 200H40M48 206H40M48 212H40M48 218H32M48 224H40M48 230H40M48 236H40M48 242H40M48 248H32M48 254H40M48 260H40M48 266H40M48 272H40M48 278H32M48 284H40M48 290H40M48 296H40M48 302H40M48 308H32M48 314H40M48 320H40M48 326H40M48 332H40M48 338H32"/>
+    <path stroke="white" stroke-width="3" d="M29 26V355"/>
+    <rect x="13" y="392" width="51" height="23" rx="5" fill="url(#rim)"/>
+    <rect x="57" y="380" width="13" height="46" rx="5" fill="url(#metal)"/>
+    <circle cx="36" cy="403" r="14" fill="url(#base)"/>
+    <path stroke="white" stroke-width="4" d="M36 396V410"/>
+  </g>
+</svg>

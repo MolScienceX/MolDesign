@@ -158,7 +158,7 @@ for (const nucleus of ['1H', '13C'] as const) {
           expect.soft(observed.atoms.map(atom => atom.id).sort((a, b) => a - b)).toEqual([...signal.atoms].sort((a, b) => a - b))
           expect.soft(observed.atoms.every(atom => atom.distance < 1 && atom.stroke > 0)).toBe(true)
           if (kind === 'peak') {
-            expect.soft(observed.tooltip ?? observed.nativeTitle, 'tooltip agrees with active peak').toContain(`δ ${signal.delta} ppm`)
+            expect.soft(observed.tooltip ?? observed.nativeTitle, 'tooltip agrees with active peak').toContain(`δ ${signal.delta.toFixed(3)} ppm`)
             await screenshot(nmrPage, `peak-${signal.id}`)
           }
           if (kind === 'label') {
@@ -251,10 +251,9 @@ for (const nucleus of ['1H', '13C'] as const) {
       expect(await label.evaluate(element => element.childNodes[0]?.textContent)).toBe(row[1])
       const title = await label.locator('title').textContent()
       // 位移来自该信号自身的预测值，而不是只比对排序后的数字集合。
-      expect(title).toContain(`δ ${signal.delta} ppm`)
-      expect(title).toContain(`${row[2]}可信`)
-      expect(title).toContain(`${row[3]} 层环境匹配`)
-      expect(title).toContain(`样本 n=${row[4]}`)
+      expect(title).toBe(`δ ${signal.delta.toFixed(3)} ppm · ${row[2]}可信`)
+      expect(row[3]).toMatch(/^\d+$/)
+      expect(row[4]).toMatch(/^\d+$/)
       expect(row[5]).toBe('')
     }
     expect([...seen].sort()).toEqual(ordered.map(signal => signal.id).sort())

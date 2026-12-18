@@ -165,7 +165,7 @@ test('F-047 TLC 短点到画布绘制、图标直接拖入、长按只开分类�
   await hold(entry)
   await expect(panel).toBeVisible()
   await page.getByTestId('experimental-category-equipment').click()
-  await expect(panel.locator('.experimental-equipment-tile')).toHaveCount(12)
+  await expect(panel.locator('.experimental-equipment-tile')).toHaveCount(30)
   await page.screenshot({ path: info.outputPath('tlc-equipment.png') })
   await page.keyboard.press('Escape')
   await expect(panel).toHaveCount(0)

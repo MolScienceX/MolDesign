@@ -20,6 +20,17 @@ test('样式设计打开即图稿样式单页：六组分区可辨，无通用/�
   for (const name of ['化学键', '箭头', '立体标记', '文本', '基础图形', '预设']) {
     await expect(dialog.getByRole('heading', { name, exact: true })).toBeVisible()
   }
+  const sections = dialog.locator('.settings-section')
+  await expect(sections).toHaveCount(6)
+  const edges = await sections.evaluateAll(nodes => nodes.map(node => {
+    const box = node.getBoundingClientRect()
+    return { top: box.top, bottom: box.bottom, line: getComputedStyle(node).borderTopWidth, overflow: node.scrollWidth - node.clientWidth }
+  }))
+  for (const [index, section] of edges.entries()) {
+    expect(section.line).toBe('1px')
+    expect(section.overflow).toBeLessThanOrEqual(1)
+    if (index) expect(section.top - edges[index - 1].bottom).toBeGreaterThanOrEqual(12)
+  }
   const geometry = await dialog.evaluate((node) => {
     const form = node.querySelector('.settings-form')!.getBoundingClientRect()
     const preview = node.querySelector('.settings-preview')!.getBoundingClientRect()

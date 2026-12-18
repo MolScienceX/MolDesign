@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="290" viewBox="0 0 160 290" role="img">
+  <title>容量瓶</title>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#6794aa" stop-opacity="0.8"/>
+      <stop offset="14%" stop-color="#d9edf5" stop-opacity="0.85"/>
+      <stop offset="29%" stop-color="#a7d2e0" stop-opacity="0.66"/>
+      <stop offset="43%" stop-color="#f4fbfc" stop-opacity="0.55"/>
+      <stop offset="57%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="71%" stop-color="#c2e1ec" stop-opacity="0.63"/>
+      <stop offset="86%" stop-color="#77a9bd" stop-opacity="0.79"/>
+      <stop offset="100%" stop-color="#e7f8fb" stop-opacity="0.87"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop offset="0%" stop-color="#6d9bb1"/>
+      <stop offset="25%" stop-color="#fcffff"/>
+      <stop offset="50%" stop-color="#badce8"/>
+      <stop offset="75%" stop-color="#f4fbfc"/>
+      <stop offset="100%" stop-color="#89b2c5"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="volumetric-flask" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#glass)" d="M67 47H93V123C93 171 145 197 145 248Q145 274 126 275Q80 282 34 275Q15 274 15 248C15 197 67 171 67 123Z"/>
+    <path fill="url(#rim)" d="M64 40H96L92 70Q80 74 68 70Z"/>
+    <path fill="url(#glass)" d="M57 12Q80 5 103 12L99 29L91 31V39H69V31L61 29Z"/>
+    <ellipse cx="80" cy="12" rx="23" ry="4" fill="url(#rim)"/>
+    <ellipse cx="80" cy="40" rx="19" ry="4" fill="url(#rim)"/>
+    <path stroke="#b53f43" stroke-width="3" d="M65 99Q80 103 95 99"/>
+    <path stroke="#7199a8" stroke-width="1.7" d="M24 268Q80 255 136 268M77 46V66"/>
+    <path stroke="white" stroke-width="6" d="M34 245Q35 221 52 197M74 107V128"/>
+  </g>
+</svg>

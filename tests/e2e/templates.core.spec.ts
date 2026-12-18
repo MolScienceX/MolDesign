@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { openFile, saveMold } from './helpers/documentStyle'
 import { closeApps, launchApp, mockSaveDialog, saveThroughToolbar } from './helpers'
 
 test.afterEach(closeApps)
@@ -427,4 +428,46 @@ test('预览横放不改变放入画布的葡萄糖结构、方向与尺寸，�
   expect(reopened).toMatchObject({ atoms: 12, bonds: 11, stereoBonds: 4, doubleBonds: 1 })
   expect(reopened.height).toBeGreaterThan(reopened.width)
   expect(Math.abs(reopened.aspect - placed.aspect)).toBeLessThan(0.05)
+})
+
+test('结构模板落图保留连接和价态检查，鸟嘌呤和冠醚使用等长标准键', async ({}, info) => {
+  const { page, app } = await launchApp()
+  for (const [index, [query, id, count]] of ([
+    ['Guanine', '208-guanine', 11], ['14-Crown-4', '106-14-crown-4', 25], ['12-Crown-4', '104-12-crown-4', 37],
+  ] as const).entries()) {
+    if (!(await page.getByTestId('template-panel').isVisible())) await openTemplateLibrary(page)
+    await page.getByTestId('template-search').fill(query)
+    const card = page.getByTestId('template-select-official-' + id)
+    await card.click()
+    await expect(card).toHaveAttribute('data-template-selected', 'true')
+    await page.locator('[data-ketcher-editor]:visible').getByTestId('ketcher-canvas').click({ position: { x: 620 + index * 205, y: 310 } })
+    await expect.poll(() => page.evaluate(() => window.ketcher!.editor.struct().atoms.size)).toBe(count)
+  }
+  const measure = () => page.evaluate(() => {
+    const { atoms, bonds } = window.ketcher!.editor.struct()
+    return {
+      invalid: Array.from(atoms.values()).filter(atom => atom.badConn).length,
+      lengths: Array.from(bonds.values(), bond => {
+        const a = atoms.get(bond.begin)!.pp
+        const b = atoms.get(bond.end)!.pp
+        return Math.hypot(a.x - b.x, a.y - b.y)
+      }),
+    }
+  })
+  const verify = async () => {
+    const mol = await measure()
+    expect(mol.invalid).toBe(0)
+    expect(mol.lengths).toHaveLength(38)
+    for (const length of mol.lengths) expect(length).toBeCloseTo(1, 3)
+  }
+  await verify()
+  await page.keyboard.press('Escape')
+  await page.locator('.left-tool-panel').getByTestId('mold-select-rectangle').click()
+  await page.mouse.click(545, 240)
+  await page.screenshot({ path: info.outputPath('templates-unit-bonds.png') })
+  const file = info.outputPath('templates-unit-bonds.mold')
+  await saveMold(page, app, file)
+  await page.locator('.document-tab.active .document-tab-close').click()
+  await openFile(page, app, file)
+  await verify()
 })

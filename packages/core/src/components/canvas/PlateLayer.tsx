@@ -15,9 +15,10 @@ import {
   plateSpotY,
   type PlateObject,
 } from '../../services/document/graphics'
-import { getSelectedPlate, setSelectedPlate, subscribeToPlateSelection } from '../../services/canvas/plateSelection'
+import { getSelectedPlates, setSelectedPlate, subscribeToPlateSelection } from '../../services/canvas/plateSelection'
 import { clearSelectedBrackets } from '../../services/canvas/bracketSelection'
-import { setSelectedEquipment } from '../../services/canvas/equipmentSelection'
+import { isComposingKeyboardEvent, shouldBlockCanvasCommand } from '../../services/input/keyboardFocus'
+import { getSelectedEquipment, setSelectedEquipment } from '../../services/canvas/equipmentSelection'
 import { useRenderViewport } from '../../hooks/useRenderViewport'
 import { documentStore } from '../../services/document/documentStore'
 import { message } from '../../../../../shared/i18n'
@@ -47,7 +48,8 @@ interface SelectedSpot {
 /** 最小薄层色谱板：独立于分子结构的画布图形，模型坐标、可选中、移动、调列和斑点。 */
 export function PlateLayer({ plates, activeToolId }: { plates: PlateObject[]; activeToolId: string }) {
   useRenderViewport()
-  const selectedId = useSyncExternalStore(subscribeToPlateSelection, getSelectedPlate)
+  const selection = useSyncExternalStore(subscribeToPlateSelection, getSelectedPlates)
+  const selectedIds = selection?.ownerTabId === documentStore.activeTabId ? selection.ids : undefined
   const [editing, setEditing] = useState<{
     tab: string; plate: string; index: number; value: string; x: number; y: number
   } | null>(null)
@@ -98,7 +100,7 @@ export function PlateLayer({ plates, activeToolId }: { plates: PlateObject[]; ac
     }
     const editor = ketcher?.editor
     const subscription = editor?.subscribe('selectionChange', () => {
-      if (getSelectedPlate() && editorService.hasSelection()) {
+      if (getSelectedPlates() && editorService.hasSelection()) {
         setSelectedPlate(null)
         setSelectedSpot(null)
       }
@@ -114,21 +116,29 @@ export function PlateLayer({ plates, activeToolId }: { plates: PlateObject[]; ac
 
   useEffect(() => {
     const remove = (event: KeyboardEvent) => {
-      if (event.key !== 'Delete' || !selectedId) return
-      if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable="true"]')) return
+      if (event.key !== 'Delete' || event.defaultPrevented || isComposingKeyboardEvent(event)) return
+      const current = getSelectedPlates()
+      if (!current || current.ownerTabId !== documentStore.activeTabId) return
+      const target = event.target instanceof Element ? event.target : null
+      if (shouldBlockCanvasCommand(target, document) || target?.closest('.template-experimental-panel')) return
       event.preventDefault()
+      event.stopImmediatePropagation()
+      if (event.repeat) return
       cancelDraft()
-      if (selectedSpot) {
-        documentService.deletePlateSpot(selectedId, selectedSpot.laneId, selectedSpot.spotId)
+      if (selectedSpot && current.ids.size === 1) {
+        const [plateId] = current.ids
+        documentService.deletePlateSpot(plateId, selectedSpot.laneId, selectedSpot.spotId)
         setSelectedSpot(null)
       } else {
-        documentService.deletePlate(selectedId)
+        const equipment = getSelectedEquipment()
+        documentService.deletePlate(current.ids, equipment?.ownerTabId === current.ownerTabId ? equipment.ids : undefined)
         setSelectedPlate(null)
+        setSelectedEquipment(null)
       }
     }
     window.addEventListener('keydown', remove, true)
     return () => window.removeEventListener('keydown', remove, true)
-  }, [cancelDraft, selectedId, selectedSpot])
+  }, [cancelDraft, selectedSpot])
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') cancelDraft() }
@@ -170,7 +180,7 @@ export function PlateLayer({ plates, activeToolId }: { plates: PlateObject[]; ac
     event.stopPropagation()
     ketcher?.editor.selection(null)
     clearSelectedBrackets()
-    setSelectedPlate(plate.id)
+    setSelectedPlate(plate.id, documentStore.activeTabId)
     setSelectedSpot({ laneId, spotId })
     spotDraftRef.current = { plateId: plate.id, laneId, spotId, startRf: rf, pointerId: event.pointerId, ownerTabId: documentStore.activeTabId }
     setPreview(normalizePlate(plate))
@@ -191,7 +201,7 @@ export function PlateLayer({ plates, activeToolId }: { plates: PlateObject[]; ac
     if (!spot) return
     const updated = documentService.getPlates().find((item) => item.id === plate.id)
     const lane = updated?.lanes?.find((item) => item.spots.some((candidate) => candidate.id === spot.id))
-    setSelectedPlate(plate.id)
+    setSelectedPlate(plate.id, documentStore.activeTabId)
     if (lane) setSelectedSpot({ laneId: lane.id, spotId: spot.id })
   }
 
@@ -306,7 +316,7 @@ export function PlateLayer({ plates, activeToolId }: { plates: PlateObject[]; ac
           ketcher?.editor.selection(null)
           clearSelectedBrackets()
           setSelectedEquipment(null)
-          setSelectedPlate(plate.id)
+          setSelectedPlate(plate.id, documentStore.activeTabId)
           setSelectedSpot(null)
           try {
             draftRef.current = { start: toModel(event), original: normalized, pointerId: event.pointerId, ownerTabId: documentStore.activeTabId, plateId: normalized.id }
@@ -338,7 +348,7 @@ export function PlateLayer({ plates, activeToolId }: { plates: PlateObject[]; ac
               height={height}
               rx={2}
               className="tlc-plate"
-              data-plate-selected={selectedId === plate.id ? 'true' : undefined}
+              data-plate-selected={selectedIds?.has(plate.id) ? 'true' : undefined}
               onPointerDown={startMove}
             />
             <rect
@@ -347,7 +357,7 @@ export function PlateLayer({ plates, activeToolId }: { plates: PlateObject[]; ac
               width={width}
               height={height}
               rx={2}
-              className={`tlc-plate-frame${selectedId === plate.id ? ' selected' : ''}`}
+              className={`tlc-plate-frame${selectedIds?.has(plate.id) ? ' selected' : ''}`}
               pointerEvents="none"
             />
             {columns > 1 && Array.from({ length: columns - 1 }, (_, index) => {
@@ -376,7 +386,7 @@ export function PlateLayer({ plates, activeToolId }: { plates: PlateObject[]; ac
                 ketcher?.editor.selection(null)
                 clearSelectedBrackets()
                 setSelectedEquipment(null)
-                setSelectedPlate(plate.id)
+                setSelectedPlate(plate.id, documentStore.activeTabId)
                 setSelectedSpot(null)
                 setEditing({ tab: documentStore.activeTabId, plate: plate.id, index, value: lane.name ?? '', x, y })
               }

@@ -12,10 +12,8 @@ function label(signal: NmrSignal, nucleus: '1H' | '13C'): string {
 
 function tooltip(signal: NmrSignal): string {
   const tier = signal.tier === 1 ? message('nmr.tierHigh', '高可信') : signal.tier === 2 ? message('nmr.tierMid', '中可信') : message('nmr.tierLow', '低可信')
-  const delta = signal.delta === null ? message('nmr.noHit', '未命中') : `δ ${signal.delta} ppm`
-  const layers = message('nmr.matchLayers', '{sphere} 层环境匹配').replace('{sphere}', String(signal.sphere))
-  const samples = message('nmr.samples', '样本 n={n}').replace('{n}', String(signal.stat?.ncs ?? 0))
-  return `${delta} · ${tier} · ${layers} · ${samples}${signal.labile ? ` · ${message('nmr.labile', '活泼氢，仅供参考')}` : ''}`
+  const delta = signal.delta === null ? message('nmr.noHit', '未命中') : `δ ${signal.delta.toFixed(3)} ppm`
+  return `${delta} · ${tier}${signal.labile ? ` · ${message('nmr.labile', '活泼氢，仅供参考')}` : ''}`
 }
 
 /** 只渲染结构、谱图与许可页脚；不负责窗口外框、标题栏、焦点、Esc 或导出。 */

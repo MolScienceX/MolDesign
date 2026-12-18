@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="112" viewBox="0 0 110 112" role="img">
+  <title>十字夹头</title>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#273f51"/>
+      <stop offset="20%" stop-color="#53758a"/>
+      <stop offset="40%" stop-color="#d7ecf4"/>
+      <stop offset="60%" stop-color="#879eac"/>
+      <stop offset="80%" stop-color="#526b7a"/>
+      <stop offset="100%" stop-color="#293e4e"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#98b5c7"/>
+      <stop offset="33%" stop-color="#526f82"/>
+      <stop offset="67%" stop-color="#304c5d"/>
+      <stop offset="100%" stop-color="#172e41"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="bosshead" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#metal)" d="M19 18H48L48 39L39 48V66L48 75V94H19Q11 94 11 86V26Q11 18 19 18Z"/>
+    <rect fill="url(#base)" x="44" y="30" width="46" height="54" rx="9"/>
+    <rect x="62" y="11" width="11" height="34" fill="url(#metal)"/>
+    <rect x="44" y="8" width="48" height="12" rx="5" fill="url(#metal)"/>
+    <rect x="27" y="52" width="69" height="11" rx="2" fill="url(#metal)"/>
+    <rect x="88" y="33" width="12" height="49" rx="4" fill="url(#metal)"/>
+    <circle cx="49" cy="58" r="17" fill="url(#base)"/>
+    <circle cx="49" cy="58" r="10" fill="url(#metal)"/>
+    <path stroke="#133348" d="M43 58H55"/>
+  </g>
+</svg>

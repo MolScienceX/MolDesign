@@ -20,7 +20,7 @@ import {
   type Atom,
   type Ketcher,
 } from 'ketcher-core'
-import { getSelectedPlate } from '../services/canvas/plateSelection'
+import { getSelectedPlates } from '../services/canvas/plateSelection'
 import { getSelectedEquipment } from '../services/canvas/equipmentSelection'
 import { $getSelection, $isRangeSelection, FORMAT_ELEMENT_COMMAND, FORMAT_TEXT_COMMAND, type LexicalEditor } from 'lexical'
 import { $patchStyleText } from '@lexical/selection'
@@ -123,6 +123,13 @@ export function saveInlineTextSelection(): void {
   const element = node instanceof Element ? node : node.parentElement
   const editor = element?.closest<InlineTextElement>(RICH_TEXT_EDITOR_SELECTOR)
   if (editor) editor.__moldTextRange = selection.getRangeAt(0).cloneRange()
+}
+
+/** Selection survives focus moving to a toolbar input, including a native colour picker. */
+export function selectedLabelRange(editor: HTMLElement): Range | null {
+  saveInlineTextSelection()
+  const range = (editor as InlineTextElement).__moldTextRange
+  return range && !range.collapsed && editor.contains(range.commonAncestorContainer) ? range : null
 }
 
 function inlineTextEditor(): InlineTextElement | null {
@@ -498,11 +505,11 @@ export const editorService = {
     return requireAdapter().selection()
   },
 
-  setHighlight(target: EntityRef, color: string) {
+  setHighlight(target: EntityRef, color: string | null) {
     requireAdapter().setHighlight(target, color)
   },
 
-  fillRing(target: EntityRef, color: string) {
+  fillRing(target: EntityRef, color: string | null) {
     requireAdapter().fillRing(target, color)
   },
 
@@ -578,24 +585,19 @@ export const editorService = {
     const plates = documentAccess?.getPlates?.() ?? []
     const equipment = documentAccess?.getEquipment?.() ?? []
     const target = clipboardTarget(this, brackets, scope)
-    const selectedPlate = scope === 'document' ? undefined : plates.find(({ id }) => id === getSelectedPlate())
+    const plateSelection = scope === 'document' ? null : getSelectedPlates()
+    const selectedPlates = plateSelection && plateSelection.ownerTabId === documentAccess?.getActiveTabId?.()
+      ? plates.filter(({ id }) => plateSelection.ids.has(id))
+      : []
     const selected = scope === 'document' ? null : getSelectedEquipment()
     const selectedEquipment = selected && selected.ownerTabId === documentAccess?.getActiveTabId?.()
-      ? equipment.find(({ id }) => id === selected.id)
-      : undefined
-    if (selectedEquipment && !target.selection) {
+      ? equipment.filter(({ id }) => selected.ids.has(id))
+      : []
+    if (target.bracketsOnly || ((selectedPlates.length || selectedEquipment.length) && !target.selection)) {
       return {
         scope: 'selection',
         ket: new KetSerializer().serialize(new Struct()),
-        presentation: { overrides: { mol: overrides.mol, atoms: {}, bonds: {} }, highlights: [], brackets: [], plates: [], equipment: [selectedEquipment] },
-        dropped: 0,
-      }
-    }
-    if (target.bracketsOnly || (selectedPlate && !target.selection)) {
-      return {
-        scope: 'selection',
-        ket: new KetSerializer().serialize(new Struct()),
-        presentation: { overrides: { mol: overrides.mol, atoms: {}, bonds: {} }, highlights: [], brackets: target.bracketsOnly ? target.brackets : [], plates: selectedPlate ? [selectedPlate] : [], equipment: [] },
+        presentation: { overrides: { mol: overrides.mol, atoms: {}, bonds: {} }, highlights: [], brackets: target.bracketsOnly ? target.brackets : [], plates: selectedPlates, equipment: selectedEquipment },
         dropped: 0,
       }
     }
@@ -609,7 +611,7 @@ export const editorService = {
       return {
         scope: 'selection',
         ket,
-        presentation: { overrides: aligned.overrides, highlights: aligned.highlights, brackets: target.brackets, plates: [], equipment: [] },
+        presentation: { overrides: aligned.overrides, highlights: aligned.highlights, brackets: target.brackets, plates: selectedPlates, equipment: selectedEquipment },
         dropped: aligned.dropped,
       }
     }
@@ -1226,7 +1228,7 @@ export const editorService = {
     editor.update(fromTextUpdating(editor.render.ctab, textId, htmlTextContent(value.html, value.text)))
   },
 
-  applyTextStyle(property: 'font-family' | 'font-size', value: string) {
+  applyTextStyle(property: 'font-family' | 'font-size' | 'color', value: string) {
     const inline = inlineTextEditor()
     const nextValue = property === 'font-family' ? fontWithFallback(value) : value
     if (inline) {
@@ -1236,9 +1238,10 @@ export const editorService = {
         const range = inline.__moldTextRange
         if (range && !range.collapsed && inline.contains(range.commonAncestorContainer)) {
           const span = document.createElement('span')
-          if (property === 'font-family') span.style.fontFamily = nextValue
-          else span.style.fontSize = nextValue
-          span.append(range.extractContents())
+          span.style.setProperty(property, nextValue)
+          const fragment = range.extractContents()
+          fragment.querySelectorAll<HTMLElement>('[style]').forEach(node => node.style.removeProperty(property))
+          span.append(fragment)
           range.insertNode(span)
           const after = document.createRange()
           after.selectNodeContents(span)
@@ -1250,7 +1253,9 @@ export const editorService = {
           return
         }
       }
-      if (property === 'font-family') {
+      if (property === 'color') {
+        document.execCommand('foreColor', false, value)
+      } else if (property === 'font-family') {
         document.execCommand('fontName', false, nextValue)
       } else {
         document.execCommand('fontSize', false, '7')

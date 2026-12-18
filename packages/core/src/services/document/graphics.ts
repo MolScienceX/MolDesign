@@ -290,13 +290,10 @@ export function rotatedAabb(bracket: BracketObject): { minX: number; minY: numbe
 }
 
 /** 旋转矩形与任意凸多边形（选择框）的 SAT 相交检测，全部使用模型坐标。 */
-export function rotatedRectIntersectsPolygon(bracket: BracketObject, polygon: Array<{ x: number; y: number }>): boolean {
+export function rotatedRectIntersectsPolygon(normalized: Omit<BracketObject, 'kind' | 'id'>, polygon: Array<{ x: number; y: number }>): boolean {
   if (polygon.length < 3) return false
-  const normalized = normalizeBracket(bracket)
-  const center = bracketCenter(normalized)
+  const center = { x: (normalized.x1 + normalized.x2) / 2, y: (normalized.y1 + normalized.y2) / 2 }
   const radians = normalizeAngle(normalized.angle) * Math.PI / 180
-  const halfWidth = (normalized.x2 - normalized.x1) / 2
-  const halfHeight = (normalized.y2 - normalized.y1) / 2
   const axes = [
     { x: Math.cos(radians), y: Math.sin(radians) },
     { x: -Math.sin(radians), y: Math.cos(radians) },
@@ -384,19 +381,41 @@ export function segmentHitsRect(
   })
 }
 
-export type EquipmentKind =
-  | 'beaker'
-  | 'erlenmeyer-flask'
-  | 'round-bottom-flask'
-  | 'test-tube'
-  | 'graduated-cylinder'
-  | 'funnel'
-  | 'condenser'
-  | 'hotplate'
-  | 'separatory-funnel'
-  | 'dropping-funnel'
-  | 'three-neck-flask'
-  | 'distillation-head'
+export const EQUIPMENT_KINDS = [
+  'beaker',
+  'erlenmeyer-flask',
+  'round-bottom-flask',
+  'test-tube',
+  'graduated-cylinder',
+  'funnel',
+  'condenser',
+  'hotplate',
+  'separatory-funnel',
+  'dropping-funnel',
+  'three-neck-flask',
+  'distillation-head',
+  'volumetric-flask',
+  'flat-bottom-flask',
+  'two-neck-flask',
+  'dropper',
+  'watch-glass',
+  'evaporating-dish',
+  'retort-stand',
+  'utility-clamp',
+  'ring-clamp',
+  'bosshead',
+  'test-tube-rack',
+  'tripod',
+  'spirit-lamp',
+  'wire-gauze',
+  'thermometer',
+  'glass-rod',
+  'burette',
+  'burette-clamp',
+] as const
+
+export type EquipmentKind = typeof EQUIPMENT_KINDS[number]
+export const NEW_EQUIPMENT_SCALE = 1.25
 
 /** 实验器材：x/y 为模型坐标中的局部原点（素材 viewBox 左上角），scale/angle 为对象自身变换。 */
 export interface EquipmentObject {

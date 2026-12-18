@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="110" viewBox="0 0 280 110" role="img">
+  <title>滴定管夹</title>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#273f51"/>
+      <stop offset="20%" stop-color="#53758a"/>
+      <stop offset="40%" stop-color="#d7ecf4"/>
+      <stop offset="60%" stop-color="#879eac"/>
+      <stop offset="80%" stop-color="#526b7a"/>
+      <stop offset="100%" stop-color="#293e4e"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#98b5c7"/>
+      <stop offset="33%" stop-color="#526f82"/>
+      <stop offset="67%" stop-color="#304c5d"/>
+      <stop offset="100%" stop-color="#172e41"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="burette-clamp" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="100" y="43" width="80" height="14" rx="4" fill="url(#metal)"/>
+    <path fill="url(#base)" d="M112 49L52 33L16 22L17 11L60 23L112 32ZM112 51L52 67L16 78L17 89L60 77L112 68Z"/>
+    <path stroke="#973533" stroke-width="10" d="M14 16L49 25M14 84L49 75"/>
+    <rect x="80" y="12" width="7" height="76" rx="3" fill="url(#metal)"/>
+    <rect x="73" y="15" width="21" height="8" rx="3" fill="url(#base)"/>
+    <path fill="url(#metal)" d="M104 31H123V69H104Z"/>
+    <g transform="translate(280 0) scale(-1 1)">
+    <path fill="url(#base)" d="M112 49L52 33L16 22L17 11L60 23L112 32ZM112 51L52 67L16 78L17 89L60 77L112 68Z"/>
+    <path stroke="#973533" stroke-width="10" d="M14 16L49 25M14 84L49 75"/>
+    <rect x="80" y="12" width="7" height="76" rx="3" fill="url(#metal)"/>
+    <rect x="73" y="15" width="21" height="8" rx="3" fill="url(#base)"/>
+    <path fill="url(#metal)" d="M104 31H123V69H104Z"/>
+    </g>
+    <rect x="119" y="29" width="42" height="42" rx="6" fill="url(#base)"/>
+    <circle cx="140" cy="50" r="15" fill="url(#metal)"/>
+    <path stroke="#143549" stroke-width="5" d="M132 50H148M140 42V58"/>
+  </g>
+</svg>

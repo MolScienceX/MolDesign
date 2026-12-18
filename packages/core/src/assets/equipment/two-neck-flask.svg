@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="265" viewBox="0 0 230 265" role="img">
+  <title>双口烧瓶</title>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#6794aa" stop-opacity="0.8"/>
+      <stop offset="14%" stop-color="#d9edf5" stop-opacity="0.85"/>
+      <stop offset="29%" stop-color="#a7d2e0" stop-opacity="0.66"/>
+      <stop offset="43%" stop-color="#f4fbfc" stop-opacity="0.55"/>
+      <stop offset="57%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="71%" stop-color="#c2e1ec" stop-opacity="0.63"/>
+      <stop offset="86%" stop-color="#77a9bd" stop-opacity="0.79"/>
+      <stop offset="100%" stop-color="#e7f8fb" stop-opacity="0.87"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop offset="0%" stop-color="#6d9bb1"/>
+      <stop offset="25%" stop-color="#fcffff"/>
+      <stop offset="50%" stop-color="#badce8"/>
+      <stop offset="75%" stop-color="#f4fbfc"/>
+      <stop offset="100%" stop-color="#89b2c5"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="two-neck-flask" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#glass)" d="M101 62V95Q101 106 86 110C4 139 33 254 115 254C181 254 214 186 177 136Q172 129 179 117L211 68L187 53L152 105Q148 111 139 107Q129 104 129 94V62Z"/>
+    <path fill="url(#rim)" d="M183 51L213 70L194 96L166 79Z"/>
+    <ellipse cx="198" cy="60" rx="21" ry="5" transform="rotate(32 198 60)" fill="url(#rim)"/>
+    <path stroke="#6995a9" stroke-width="1.6" d="M175 76L200 78M179 70L205 72M101 78Q115 83 129 78"/>
+    <path stroke="white" stroke-width="7" d="M55 188Q53 142 91 127M161 109L173 91"/>
+    <path stroke="#94bdcc" stroke-width="4" d="M134 240Q165 232 178 203"/>
+    <g id="joint-24-40-neck" data-joint-type="24/40" data-joint-gender="female" data-joint-center="115 26" data-joint-direction="0 -1" data-joint-accept-radius="18" data-joint-accept-angle-deg="15" data-joint-mates="distillation-head:joint-24-40-bottom" transform="translate(115 26)">
+    <path fill="url(#rim)" d="M-17 0H17L14 38Q0 42 -14 38Z"/>
+    <path stroke="#6694a7" stroke-width="1.4" d="M-11 5L-9 33M11 5L9 33M-12 30L12 21M-12 23L12 14M-12 16L12 7"/>
+    <ellipse fill="url(#rim)" rx="20" ry="5"/>
+    <ellipse fill="#effafb" rx="14" ry="2.5" stroke-width="1.3"/>
+    </g>
+  </g>
+</svg>

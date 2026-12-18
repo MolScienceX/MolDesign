@@ -12,10 +12,22 @@ test.afterEach(closeApps)
 const NATIVE = { nativePropertiesWindow: true as const }
 
 async function openProperties(app: ElectronApplication, page: Page) {
+  const flashes = await page.evaluateHandle(() => {
+    const seen: string[] = []
+    const observer = new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (node instanceof Element && (node.matches('.chemical-properties-dialog') || node.querySelector('.chemical-properties-dialog'))) seen.push(node.nodeName)
+      }
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    return { seen, observer }
+  })
   const next = app.waitForEvent('window', { timeout: 30_000 })
   await page.getByRole('button', { name: '基本属性', exact: true }).click()
   const result = await next
   await expect(result.getByTestId('properties-native-result')).toBeVisible({ timeout: 30_000 })
+  expect(await flashes.evaluate(({ seen, observer }) => { observer.disconnect(); return seen })).toEqual([])
+  await flashes.dispose()
   return result
 }
 

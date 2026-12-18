@@ -6,7 +6,7 @@ import type { Ketcher } from 'ketcher-core'
 
 beforeEach(() => {
   vi.stubGlobal('window', {})
-  vi.stubGlobal('document', { createElement: () => ({}) })
+  vi.stubGlobal('document', { createElement: () => ({ querySelectorAll: () => [] }) })
   vi.stubGlobal('requestAnimationFrame', () => 1)
   vi.stubGlobal('cancelAnimationFrame', vi.fn())
   editorService.init({
@@ -40,6 +40,20 @@ function benzeneAdapter(): EditorAdapter {
 }
 
 describe('refinement services', () => {
+  it('removes all rotations and reversals of an old layered fill, preserving adjacent rings and highlights', () => {
+    const adapter = benzeneAdapter()
+    const other = { kind: 'ring' as const, atoms: [3, 4, 6, 7], color: '#008800' }
+    const glow = { kind: 'glow' as const, atoms: [3], color: '#ff00ff' }
+    adapter.setHighlights([
+      { kind: 'ring', atoms: [0, 1, 2, 3, 4, 5], color: '#ff0000' },
+      other, glow,
+      { kind: 'ring', atoms: [4, 3, 2, 1, 0, 5], color: '#0000ff' },
+    ])
+    adapter.fillRing({ atoms: [3, 4, 5, 0, 1, 2] }, null)
+    expect(adapter.getHighlights()).toEqual([other, glow])
+    adapter.dispose()
+  })
+
   it('closes a ring through a different neighbor path', () => {
     expect(benzeneAdapter().ringSelection()).toEqual({
       atoms: [0, 1, 2, 3, 4, 5],

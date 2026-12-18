@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { CoordinateTransformation, Vec2 } from '../../ketcher'
+import { isComposingKeyboardEvent, shouldBlockCanvasCommand } from '../../services/input/keyboardFocus'
 import { editorService } from '../../ketcher/editorService'
 import { documentService } from '../../services/document/documentService'
 import { documentStore } from '../../services/document/documentStore'
@@ -8,8 +9,8 @@ import { EQUIPMENT_BY_KIND, type EquipmentDefinition } from '../../services/docu
 import { equipmentJointWorld, findEquipmentSnap, type EquipmentSnapResult } from '../../services/document/equipmentGeometry'
 import { useRenderViewport } from '../../hooks/useRenderViewport'
 import { EquipmentArtwork } from '../EquipmentArtwork'
-import { setSelectedPlate } from '../../services/canvas/plateSelection'
-import { getSelectedEquipmentId, setSelectedEquipment, subscribeToEquipmentSelection } from '../../services/canvas/equipmentSelection'
+import { getSelectedPlates, setSelectedPlate } from '../../services/canvas/plateSelection'
+import { getSelectedEquipment, setSelectedEquipment, subscribeToEquipmentSelection } from '../../services/canvas/equipmentSelection'
 
 interface Draft {
   mode: 'move' | 'scale'
@@ -41,7 +42,8 @@ function rotatePoint(point: ScreenPoint, radians: number): ScreenPoint {
 
 export function EquipmentLayer({ equipment, activeToolId }: { equipment: EquipmentObject[]; activeToolId: string }) {
   useRenderViewport()
-  const selectedId = useSyncExternalStore(subscribeToEquipmentSelection, getSelectedEquipmentId)
+  const selection = useSyncExternalStore(subscribeToEquipmentSelection, getSelectedEquipment)
+  const selectedIds = selection?.ownerTabId === documentStore.activeTabId ? selection.ids : undefined
   const [preview, setPreview] = useState<EquipmentObject | null>(null)
   const [snap, setSnap] = useState<EquipmentSnapResult | null>(null)
   const draftRef = useRef<Draft | null>(null)
@@ -90,26 +92,34 @@ export function EquipmentLayer({ equipment, activeToolId }: { equipment: Equipme
     }
     const editor = ketcher?.editor
     const subscription = editor?.subscribe('selectionChange', () => {
-      if (selectedId && editorService.hasSelection()) setSelectedEquipment(null)
+      if (selectedIds && editorService.hasSelection()) setSelectedEquipment(null)
     })
     document.addEventListener('pointerdown', clearOutside, true)
     return () => {
       document.removeEventListener('pointerdown', clearOutside, true)
       if (subscription) editor?.unsubscribe('selectionChange', subscription)
     }
-  }, [ketcher, selectedId])
+  }, [ketcher, selectedIds])
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
-      if (!selectedId) return
-      if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable="true"], .template-experimental-panel')) return
+      const currentSelection = getSelectedEquipment()
+      if (!currentSelection || currentSelection.ownerTabId !== documentStore.activeTabId) return
+      const selectedIds = currentSelection.ids
+      const target = event.target instanceof Element ? event.target : null
+      if (isComposingKeyboardEvent(event) || shouldBlockCanvasCommand(target, document) || target?.closest('.template-experimental-panel')) return
       if (event.key === 'Delete') {
+        // The plate layer commits a mixed selection as one undoable edit.
+        if (getSelectedPlates()?.ownerTabId === currentSelection.ownerTabId) return
         event.preventDefault()
-        documentService.deleteEquipment(selectedId)
+        event.stopImmediatePropagation()
+        cancelDraft()
+        documentService.deleteEquipment(selectedIds)
         setSelectedEquipment(null)
         return
       }
-      const current = equipment.find((item) => item.id === selectedId)
+      if (selectedIds.size !== 1) return
+      const current = documentStore.equipmentObjects.find((item) => selectedIds.has(item.id))
       if (!current) return
       if (event.key === '[' || event.key === ']') {
         event.preventDefault()
@@ -122,7 +132,7 @@ export function EquipmentLayer({ equipment, activeToolId }: { equipment: Equipme
     }
     window.addEventListener('keydown', handleKey, true)
     return () => window.removeEventListener('keydown', handleKey, true)
-  }, [selectedId, equipment])
+  }, [cancelDraft])
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') cancelDraft() }
@@ -243,7 +253,7 @@ export function EquipmentLayer({ equipment, activeToolId }: { equipment: Equipme
         if (k <= 0) return null
         const center = { x: topLeft.x + definition.viewWidth / 2 * k, y: topLeft.y + definition.viewHeight / 2 * k }
         const radians = normalizeAngle(normalized.angle) * Math.PI / 180
-        const selected = selectedId === normalized.id
+        const selected = selectedIds?.has(normalized.id)
         const corners = [
           { x: 0, y: 0 }, { x: definition.viewWidth, y: 0 },
           { x: definition.viewWidth, y: definition.viewHeight }, { x: 0, y: definition.viewHeight },
@@ -365,9 +375,11 @@ export function EquipmentLayer({ equipment, activeToolId }: { equipment: Equipme
             {selected && (
               <g className="equipment-selection" data-equipment-handles={normalized.id}>
                 <polygon points={corners.map((corner) => `${corner.x},${corner.y}`).join(' ')} fill="none" pointerEvents="none" />
-                <line x1={center.x} y1={center.y} x2={rotateHandle.x} y2={rotateHandle.y} />
-                <circle data-equipment-handle="rotate" cx={rotateHandle.x} cy={rotateHandle.y} r="6" onPointerDown={startHandle('rotate')} />
-                <circle data-equipment-handle="scale" cx={scaleHandle.x} cy={scaleHandle.y} r="6" onPointerDown={startHandle('scale')} />
+                {selectedIds?.size === 1 && <>
+                  <line x1={center.x} y1={center.y} x2={rotateHandle.x} y2={rotateHandle.y} />
+                  <circle data-equipment-handle="rotate" cx={rotateHandle.x} cy={rotateHandle.y} r="6" onPointerDown={startHandle('rotate')} />
+                  <circle data-equipment-handle="scale" cx={scaleHandle.x} cy={scaleHandle.y} r="6" onPointerDown={startHandle('scale')} />
+                </>}
               </g>
             )}
             <g className="equipment-joint-sensors" pointerEvents="none">

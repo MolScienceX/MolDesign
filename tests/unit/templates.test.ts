@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { builtInTemplates } from '../../shared/templates'
+import sourceTemplates from '../../shared/templatesBuiltin.json'
 import { templateNamesZh } from '../../shared/templateNamesZh'
 import { setSessionLocale } from '../../shared/i18n'
 import { templateGroupLabel, templateGroupSearchNames } from '../../shared/templateGroups'
@@ -17,6 +18,34 @@ function memoryStorage(): Storage {
     setItem: (key, value) => { data.set(key, value) },
   } as Storage
 }
+
+describe('模板坐标校正', () => {
+  it.each(['official-208-guanine', 'official-104-12-crown-4', 'official-106-14-crown-4'])('%s 仅改变二维坐标，原子、键及接入点逐项保持', id => {
+    const source = sourceTemplates.find(template => template.id === id)!.content.split('\n')
+    const result = builtInTemplates.find(template => template.id === id)!.content.split('\n')
+    const n = Number(source[3].slice(0, 3))
+    expect(result.slice(0, 4)).toEqual(source.slice(0, 4))
+    expect(result.slice(4 + n)).toEqual(source.slice(4 + n))
+    expect(result.slice(4, 4 + n).map(row => row.slice(20))).toEqual(source.slice(4, 4 + n).map(row => row.slice(20)))
+    const points = result.slice(4, 4 + n).map(row => [Number(row.slice(0, 10)), Number(row.slice(10, 20))])
+    for (const row of result.slice(4 + n, 4 + n + Number(result[3].slice(3, 6)))) {
+      const i = Number(row.slice(0, 3)) - 1
+      const j = Number(row.slice(3, 6)) - 1
+      const a = points[i]
+      const b = points[j]
+      if (id === 'official-208-guanine') {
+        // Atoms 1 and 9 are ring NH. Leave the right-hand sector clear for H on both.
+        for (const [from, to] of [[i, j], [j, i]]) {
+          if (from !== 0 && from !== 8) continue
+          const dx = points[to][0] - points[from][0]
+          const dy = points[to][1] - points[from][1]
+          expect(Math.abs(Math.atan2(dy, dx))).toBeGreaterThan(Math.PI / 4)
+        }
+      }
+      expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeCloseTo(1, 3)
+    }
+  })
+})
 
 describe('模板中文名与搜索', () => {
   it('279 个内置模板全部有中文名', () => {

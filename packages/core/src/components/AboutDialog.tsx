@@ -43,6 +43,7 @@ export function AboutDialog() {
     `${message('about.productLicense')}：${message('about.licenseValue')}（${message('about.licenseFile')}）`,
     `${message('about.thirdParty')}：${thirdPartyComponents}（${message('about.thirdPartyFile')}）`,
     `${message('about.dataLicense')}：${message('about.nmrData')}`,
+    message('about.brandNote'),
   ].join('\n')
 
   const copyVersion = async () => {

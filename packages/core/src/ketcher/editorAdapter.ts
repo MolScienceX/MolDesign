@@ -309,7 +309,10 @@ export class EditorAdapter {
       },
     )
     if (typeof MutationObserver !== 'undefined') {
-      this.canvasObserver = new MutationObserver(() => {
+      this.canvasObserver = new MutationObserver((changes) => {
+        // Drawing our own overlays must not schedule another redraw indefinitely.
+        if (changes.every(change => [...change.addedNodes, ...change.removedNodes].every(node =>
+          node instanceof SVGElement && node.matches('.mold-visual-glow, .mold-ring-fill')))) return
         const { render } = this.ketcher.editor
         layoutParagraphs(this.container, this.ketcher.editor.struct().texts, render.options)
         this.applyColorOverrides(this.overrides)
@@ -537,25 +540,36 @@ export class EditorAdapter {
     return selection ?? {}
   }
 
-  setHighlight(target: EntityRef, color: string): void {
-    const signature = (ids?: number[]) => ids?.join(',') ?? ''
-    this.visualHighlights = color
-      ? [...this.visualHighlights.filter((highlight) => highlight.kind !== 'glow' ||
-          signature(highlight.atoms) !== signature(target.atoms) || signature(highlight.bonds) !== signature(target.bonds)),
-        { ...target, color, kind: 'glow' }]
-      : []
+  setHighlight(target: EntityRef, color: string | null): void {
+    const atoms = new Set(target.atoms)
+    const bonds = new Set(target.bonds)
+    if (!atoms.size && !bonds.size) return
+    // A previous stroke may cover more than this selection. Keep the rest of it.
+    this.visualHighlights = this.visualHighlights.flatMap((item) => {
+      if (item.kind === 'ring') return [item]
+      const remainingAtoms = item.atoms?.filter(id => !atoms.has(id))
+      const remainingBonds = item.bonds?.filter(id => !bonds.has(id))
+      if (!remainingAtoms?.length && !remainingBonds?.length) return []
+      return [{ ...item, atoms: remainingAtoms?.length ? remainingAtoms : undefined, bonds: remainingBonds?.length ? remainingBonds : undefined }]
+    })
+    if (color) this.visualHighlights.push({
+      atoms: atoms.size ? [...atoms] : undefined,
+      bonds: bonds.size ? [...bonds] : undefined,
+      color, kind: 'glow',
+    })
     this.applyVisualStyles()
   }
 
-  fillRing(target: EntityRef, color: string): void {
+  fillRing(target: EntityRef, color: string | null): void {
     if (!target.atoms || target.atoms.length < 3) {
       throw new Error('请先选择环上的原子。')
     }
-    const signature = target.atoms?.join(',')
-    this.visualHighlights = [
-      ...this.visualHighlights.filter((highlight) => highlight.kind !== 'ring' || highlight.atoms?.join(',') !== signature),
-      { ...target, color, kind: 'ring' },
-    ]
+    // Compare membership independently of starting point and traversal direction.
+    // Keep the original perimeter order for the polygon, even in old layered files.
+    const members = new Set(target.atoms)
+    this.visualHighlights = this.visualHighlights.filter(item =>
+      item.kind !== 'ring' || item.atoms?.length !== members.size || !item.atoms.every(id => members.has(id)))
+    if (color) this.visualHighlights.push({ ...target, color, kind: 'ring' })
     this.applyVisualStyles()
   }
 
@@ -579,11 +593,31 @@ export class EditorAdapter {
   }
 
   ringSelection(): EntityRef {
-    const start = this.selection().atoms?.[0]
+    const selection = this.selection()
+    const struct = this.ketcher.editor.struct()
+    const atomsInSelection = new Set(selection.atoms)
+    const bondsInSelection = new Set(selection.bonds)
+    // Use the rendered ring boundaries, not a walk around the outside of fused rings.
+    // A selected shared vertex alone is ambiguous. Prefer the most selected ring.
+    let best: { atoms: number[]; bonds: number[]; score: number } | undefined
+    for (const loop of struct.loops?.values() ?? []) {
+      if (loop.hbs.length < 3 || loop.hbs.length > 64) continue
+      const edges = loop.hbs.flatMap(id => struct.halfBonds.get(id) ?? [])
+      if (edges.length !== loop.hbs.length) continue
+      const score = edges.reduce((count, edge) =>
+        count + Number(atomsInSelection.has(edge.begin)) + Number(bondsInSelection.has(edge.bid)), 0)
+      if (!score || (best && (score < best.score || (score === best.score && edges.length >= best.atoms.length)))) continue
+      const atoms = edges.map(edge => edge.begin)
+      if (new Set(atoms).size === atoms.length) best = { atoms, bonds: edges.map(edge => edge.bid), score }
+    }
+    if (best) return { atoms: best.atoms, bonds: best.bonds }
+    // Imported or not-yet-rendered structures may not have a loop table.
+    const selectedBond = !selection.atoms?.length ? selection.bonds?.[0] : undefined
+    const start = selection.atoms?.[0] ?? (selectedBond === undefined ? undefined : struct.bonds.get(selectedBond)?.begin)
     if (start === undefined) {
       throw new Error('请先选择一个环上的原子。')
     }
-    const bonds = [...this.ketcher.editor.struct().bonds.entries()]
+    const bonds = [...struct.bonds.entries()]
     const adjacency = new Map<number, Array<{ to: number; bond: number }>>()
     for (const [id, bond] of bonds) {
       adjacency.set(bond.begin, [...(adjacency.get(bond.begin) ?? []), { to: bond.end, bond: id }])
@@ -600,6 +634,7 @@ export class EditorAdapter {
       bondIds: number[],
     ): EntityRef | null => {
       for (const edge of adjacency.get(atom) ?? []) {
+        if (atom === start && selectedBond !== undefined && edge.bond !== selectedBond) continue
         steps += 1
         if (steps > MAX_STEPS) return null
         if (edge.to === start && atoms.length >= 3) {
@@ -946,7 +981,7 @@ export class EditorAdapter {
     const hidden = this.applyImplicitCarbonMask(container, render)
     // The element, implicit hydrogens, subscripts and charge are sibling SVG text nodes.
     // The renderer records all of them on their owning atom's visual object.
-    const labelIds = new Set(Object.keys(map.atomLabels ?? {}).map(Number))
+    const labelIds = new Set([...Object.keys(map.atomLabels ?? {}), ...Object.keys(map.atoms)].map(Number))
     const affected = container === this.container ? new Set([...this.liveStyledAtomIds, ...labelIds]) : labelIds
     if (container === this.container) this.liveStyledAtomIds = labelIds
     const labelNodes = new Map<number, SVGElement[]>()
@@ -974,13 +1009,12 @@ export class EditorAdapter {
     const atoms = container.querySelectorAll<SVGElement>('[data-atom-id]')
     atoms.forEach((element) => {
       const index = Number(element.getAttribute('data-atom-id'))
-      const labelColor = element.localName === 'text' ? map.atomLabels?.[index]?.color : undefined
-      const color = labelColor ?? map.atoms[index] ?? ''
+      const color = map.atoms[index] ?? ''
       element.style.color = color
       element.style.fill = color
       element.querySelectorAll<SVGElement>('text, tspan, path, rect, circle, ellipse').forEach((part) => {
         part.style.fill = color
-        part.style.stroke = color
+        if (part.localName !== 'tspan' && part.localName !== 'text') part.style.stroke = color
       })
     })
     const bonds = container.querySelectorAll<SVGElement>('[data-bondid]')
@@ -990,6 +1024,7 @@ export class EditorAdapter {
       const width = map.bondWidths?.[index]
       element.style.stroke = color
       element.style.strokeWidth = width ? String(width) : ''
+      if (element.localName === 'path' && element.getAttribute('fill') !== 'none') element.style.fill = color
       element.querySelectorAll<SVGElement>('path, line, polyline, polygon').forEach((part) => {
         part.style.stroke = color
         part.style.strokeWidth = width ? String(width) : ''
@@ -998,7 +1033,8 @@ export class EditorAdapter {
       })
     })
     for (const [id, nodes] of labelNodes) {
-      const style = map.atomLabels?.[id]
+      const label = map.atomLabels?.[id]
+      const style = map.atoms[id] ? { ...label, color: map.atoms[id] } : label
       if (!style || nodes.length === 0 || !(style.runs?.length || style.fontFamily || style.color || style.underline)) continue
       for (const node of nodes) {
         this.originalLabelStyles.set(node, {
@@ -1127,7 +1163,9 @@ export class EditorAdapter {
         if (!matrix) throw new Error('无法计算颜色辅助层坐标')
         return point.matrixTransform(matrix)
       }
-      for (const highlight of highlights) {
+      // Draw the fill under every highlight, independent of application order.
+      const firstStructure = canvas.querySelector('[data-atom-id], [data-bondid]')
+      for (const highlight of [...highlights.filter(item => item.kind === 'ring'), ...highlights.filter(item => item.kind !== 'ring')]) {
         if (highlight.kind === 'ring') {
           const points = (highlight.atoms ?? []).map((id) => {
             const atom = canvas.querySelector(`[data-atom-id="${id}"]`)
@@ -1138,11 +1176,10 @@ export class EditorAdapter {
           polygon.setAttribute('class', 'mold-ring-fill')
           polygon.setAttribute('points', points.map((point) => `${point.x},${point.y}`).join(' '))
           polygon.setAttribute('fill', highlight.color)
-          polygon.setAttribute('fill-opacity', '0.32')
+          polygon.setAttribute('fill-opacity', highlight.color.toUpperCase() === '#FFFFFF' ? '1' : '0.32')
           polygon.setAttribute('stroke', highlight.color)
           polygon.setAttribute('stroke-opacity', '0.65')
           polygon.setAttribute('pointer-events', 'none')
-          const firstStructure = canvas.querySelector('[data-atom-id], [data-bondid]')
           canvas.insertBefore(polygon, firstStructure)
           continue
         }
@@ -1150,6 +1187,9 @@ export class EditorAdapter {
           const bond = canvas.querySelector(`[data-bondid="${bondId}"]`)
           if (!(bond instanceof SVGElement)) continue
           const glow = bond.cloneNode(true) as SVGElement
+          glow.style.removeProperty('stroke')
+          glow.style.removeProperty('stroke-width')
+          glow.style.removeProperty('fill')
           glow.setAttribute('class', 'mold-visual-glow')
           glow.setAttribute('fill', 'none')
           glow.setAttribute('stroke', highlight.color)
@@ -1211,6 +1251,7 @@ export class EditorAdapter {
       }
       const nominalFont = markNominalFont(host, options)
       const needsStyledRender = Object.keys(presentation.overrides.atomLabels ?? {}).length > 0 ||
+        Object.keys(presentation.overrides.atoms).length > 0 ||
         [...struct.atoms.values()].some((atom) => (atom.charge ?? 0) !== 0 || (atom.radical ?? 0) !== 0)
       if (needsStyledRender) {
         // Keep access to the rendered atom groups so implicit H and charge follow the label.

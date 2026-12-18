@@ -309,7 +309,7 @@ test('T08.4: palette, canvas and export use the same twelve local vector illustr
   await page.locator('.left-tool-panel').getByTestId('mold-template-exp').click({ delay: 550 })
   await page.getByTestId('experimental-category-equipment').click()
   const grid = page.getByTestId('experimental-equipment-grid')
-  await expect(grid.locator('.experimental-equipment-glyph')).toHaveCount(12)
+  await expect(grid.locator('.experimental-equipment-glyph')).toHaveCount(30)
   await grid.screenshot({ path: info.outputPath('illustration-palette.png') })
 
   const reading = await page.evaluate((xml) => {

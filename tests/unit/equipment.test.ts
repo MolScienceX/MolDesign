@@ -4,9 +4,9 @@ import { normalizeEquipment } from '../../packages/core/src/services/document/gr
 import { EQUIPMENT_BY_KIND, EQUIPMENT_CATALOG } from '../../packages/core/src/services/document/equipmentCatalog'
 
 describe('T08.1 equipment catalog', () => {
-  it('lists the twelve unique kinds with stable dimensions', () => {
-    expect(EQUIPMENT_CATALOG).toHaveLength(12)
-    expect(new Set(EQUIPMENT_CATALOG.map((item) => item.kind)).size).toBe(12)
+  it('lists the thirty unique kinds with stable dimensions', () => {
+    expect(EQUIPMENT_CATALOG).toHaveLength(30)
+    expect(new Set(EQUIPMENT_CATALOG.map((item) => item.kind)).size).toBe(30)
     for (const item of EQUIPMENT_CATALOG) {
       expect(EQUIPMENT_BY_KIND.get(item.kind)).toBe(item)
       expect(item.viewWidth).toBeGreaterThan(0)
@@ -17,7 +17,7 @@ describe('T08.1 equipment catalog', () => {
     }
   })
 
-  it('registers the real interfaces for all twelve approved definitions', () => {
+  it('registers the real interfaces and preserves original definitions', () => {
     const joints = Object.fromEntries(EQUIPMENT_CATALOG.map((item) => [item.kind, item.joints]))
     expect(joints['beaker']).toHaveLength(0)
     expect(joints['test-tube']).toHaveLength(0)

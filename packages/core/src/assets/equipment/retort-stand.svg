@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="480" viewBox="0 0 250 480" role="img">
+  <title>铁架台</title>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#273f51"/>
+      <stop offset="20%" stop-color="#53758a"/>
+      <stop offset="40%" stop-color="#d7ecf4"/>
+      <stop offset="60%" stop-color="#879eac"/>
+      <stop offset="80%" stop-color="#526b7a"/>
+      <stop offset="100%" stop-color="#293e4e"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#98b5c7"/>
+      <stop offset="33%" stop-color="#526f82"/>
+      <stop offset="67%" stop-color="#304c5d"/>
+      <stop offset="100%" stop-color="#172e41"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="retort-stand" fill="none" stroke="#315467" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#base)" d="M9 445L34 392H206L240 445V462Q240 468 231 468H18Q9 468 9 462Z"/>
+    <path fill="url(#metal)" d="M9 445L34 392H206L240 445Z"/>
+    <path fill="#57798c" d="M24 437L41 400H199L224 437Z"/>
+    <path stroke="#bcd8e4" d="M12 447H236"/>
+    <ellipse cx="57" cy="417" rx="23" ry="8" fill="url(#base)"/>
+    <rect x="44" y="381" width="26" height="36" rx="5" fill="url(#metal)"/>
+    <rect x="50" y="8" width="14" height="384" rx="5" fill="url(#metal)"/>
+    <circle cx="57" cy="403" r="7" fill="url(#base)"/>
+    <path stroke="#add2e2" d="M54 403H60M26 456H213"/>
+  </g>
+</svg>

@@ -110,6 +110,78 @@ const definitions: Omit<EquipmentDefinition, 'sourceMarkup'>[] = [
     kind: 'distillation-head', labelKey: 'equipment.distillationHead', viewWidth: 280, viewHeight: 380, modelWidth: 2.8, modelHeight: 3.8,
     joints: [JOINT_24_40_BOTTOM, JOINT_14_20_TOP, JOINT_24_40_SIDE],
   },
+  {
+    kind: 'volumetric-flask', labelKey: 'equipment.volumetricFlask', viewWidth: 160, viewHeight: 290, modelWidth: 1.6, modelHeight: 2.9,
+    joints: [],
+  },
+  {
+    kind: 'flat-bottom-flask', labelKey: 'equipment.flatBottomFlask', viewWidth: 200, viewHeight: 245, modelWidth: 2, modelHeight: 2.45,
+    joints: [{ ...JOINT_24_40_NECK, x: 100, y: 26 }],
+  },
+  {
+    kind: 'two-neck-flask', labelKey: 'equipment.twoNeckFlask', viewWidth: 230, viewHeight: 265, modelWidth: 2.3, modelHeight: 2.65,
+    joints: [{ ...JOINT_24_40_NECK, x: 115, y: 26 }],
+  },
+  {
+    kind: 'dropper', labelKey: 'equipment.dropper', viewWidth: 66, viewHeight: 242, modelWidth: 0.66, modelHeight: 2.42,
+    joints: [],
+  },
+  {
+    kind: 'watch-glass', labelKey: 'equipment.watchGlass', viewWidth: 224, viewHeight: 66, modelWidth: 2.24, modelHeight: 0.66,
+    joints: [],
+  },
+  {
+    kind: 'evaporating-dish', labelKey: 'equipment.evaporatingDish', viewWidth: 216, viewHeight: 110, modelWidth: 2.16, modelHeight: 1.1,
+    joints: [],
+  },
+  {
+    kind: 'retort-stand', labelKey: 'equipment.retortStand', viewWidth: 250, viewHeight: 480, modelWidth: 2.5, modelHeight: 4.8,
+    joints: [],
+  },
+  {
+    kind: 'utility-clamp', labelKey: 'equipment.utilityClamp', viewWidth: 240, viewHeight: 102, modelWidth: 2.4, modelHeight: 1.02,
+    joints: [],
+  },
+  {
+    kind: 'ring-clamp', labelKey: 'equipment.ringClamp', viewWidth: 240, viewHeight: 80, modelWidth: 2.4, modelHeight: 0.8,
+    joints: [],
+  },
+  {
+    kind: 'bosshead', labelKey: 'equipment.bosshead', viewWidth: 110, viewHeight: 112, modelWidth: 1.1, modelHeight: 1.12,
+    joints: [],
+  },
+  {
+    kind: 'test-tube-rack', labelKey: 'equipment.testTubeRack', viewWidth: 320, viewHeight: 158, modelWidth: 3.2, modelHeight: 1.58,
+    joints: [],
+  },
+  {
+    kind: 'tripod', labelKey: 'equipment.tripod', viewWidth: 202, viewHeight: 205, modelWidth: 2.02, modelHeight: 2.05,
+    joints: [],
+  },
+  {
+    kind: 'spirit-lamp', labelKey: 'equipment.spiritLamp', viewWidth: 165, viewHeight: 166, modelWidth: 1.65, modelHeight: 1.66,
+    joints: [],
+  },
+  {
+    kind: 'wire-gauze', labelKey: 'equipment.wireGauze', viewWidth: 200, viewHeight: 78, modelWidth: 2, modelHeight: 0.78,
+    joints: [],
+  },
+  {
+    kind: 'thermometer', labelKey: 'equipment.thermometer', viewWidth: 46, viewHeight: 334, modelWidth: 0.46, modelHeight: 3.34,
+    joints: [],
+  },
+  {
+    kind: 'glass-rod', labelKey: 'equipment.glassRod', viewWidth: 38, viewHeight: 263, modelWidth: 0.38, modelHeight: 2.63,
+    joints: [],
+  },
+  {
+    kind: 'burette', labelKey: 'equipment.burette', viewWidth: 83, viewHeight: 495, modelWidth: 0.83, modelHeight: 4.95,
+    joints: [],
+  },
+  {
+    kind: 'burette-clamp', labelKey: 'equipment.buretteClamp', viewWidth: 280, viewHeight: 110, modelWidth: 2.8, modelHeight: 1.1,
+    joints: [],
+  },
 ]
 
 export const EQUIPMENT_CATALOG: EquipmentDefinition[] = definitions.map((item) => ({

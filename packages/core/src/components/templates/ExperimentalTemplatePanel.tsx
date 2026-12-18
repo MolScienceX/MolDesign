@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { message } from '../../../../../shared/i18n'
+import { editorService } from '../../ketcher/editorService'
 import { documentService } from '../../services/document/documentService'
 import { documentStore } from '../../services/document/documentStore'
-import { PLATE_ASPECT_PRESETS, type PlateDragGeometry, type EquipmentKind } from '../../services/document/graphics'
+import { NEW_EQUIPMENT_SCALE, PLATE_ASPECT_PRESETS, type PlateDragGeometry, type EquipmentKind } from '../../services/document/graphics'
 import { EquipmentArtwork } from '../EquipmentArtwork'
 import { EQUIPMENT_BY_KIND, EQUIPMENT_CATALOG } from '../../services/document/equipmentCatalog'
 
@@ -18,6 +19,7 @@ interface ExperimentalDrag {
   geometry?: PlateDragGeometry
   presetIndex: number
   presetMode: boolean
+  armed?: boolean
   equipmentKind?: EquipmentKind
 }
 
@@ -91,7 +93,7 @@ export function useExperimentalDrag(onClose: () => void) {
       setDrag(next)
     }
     const move = (pointerEvent: PointerEvent) => {
-      if (!dragRef.current || pointerEvent.pointerId !== pointerId) return
+      if (!dragRef.current || pointerEvent.pointerId !== dragRef.current.pointerId) return
       const current = dragRef.current
       const next = { ...current, x: pointerEvent.clientX, y: pointerEvent.clientY }
       if (!equipmentKind && inCanvas(document.elementFromPoint(pointerEvent.clientX, pointerEvent.clientY))) {
@@ -126,15 +128,40 @@ export function useExperimentalDrag(onClose: () => void) {
     // 画布按下时立即记录起点；从栏内拖入则取第一次进入画布的点。
     move(event)
     const cancel = () => cancelDrag()
-    const cancelPointer = (ev: PointerEvent) => { if (ev.pointerId === pointerId) cancel() }
+    const cancelPointer = (ev: PointerEvent) => { if (ev.pointerId === dragRef.current?.pointerId) cancel() }
+    // A click on a tile arms one placement. Until then keep the original drag gesture.
+    let placing = false
+    const press = (ev: PointerEvent) => {
+      if (!dragRef.current?.armed || !ev.isPrimary) return
+      if (ev.button !== 0 || !inCanvas(ev.target)) {
+        cancel()
+        onClose()
+        return
+      }
+      ev.preventDefault()
+      ev.stopPropagation()
+      placing = true
+      dragRef.current.pointerId = ev.pointerId
+    }
     const up = (pointerEvent: PointerEvent) => {
-      if (!dragRef.current || pointerEvent.pointerId !== pointerId) return
+      if (!dragRef.current || pointerEvent.pointerId !== dragRef.current.pointerId) return
       const current = dragRef.current
       if (documentStore.activeTabId !== current.ownerTabId) {
         finishDrag()
         return
       }
-      if (inCanvas(document.elementFromPoint(pointerEvent.clientX, pointerEvent.clientY))) {
+      const target = document.elementFromPoint(pointerEvent.clientX, pointerEvent.clientY)
+      if (current.armed) {
+        if (!placing) return
+        pointerEvent.preventDefault()
+        pointerEvent.stopPropagation()
+      } else if (current.equipmentKind && target?.closest('.experimental-equipment-tile') &&
+        Math.hypot(event.clientX - pointerEvent.clientX, event.clientY - pointerEvent.clientY) < 5) {
+        dragRef.current = { ...current, armed: true }
+        setDrag(dragRef.current)
+        return
+      }
+      if (inCanvas(target)) {
         const geometry = current.equipmentKind ? null : current.geometry ?? documentService.plateDragGeometry(
           pointerEvent.clientX,
           pointerEvent.clientY,
@@ -183,6 +210,7 @@ export function useExperimentalDrag(onClose: () => void) {
     const documentChanged = () => {
       if (dragRef.current && documentStore.activeTabId !== dragRef.current.ownerTabId) cancel()
     }
+    window.addEventListener('pointerdown', press, true)
     window.addEventListener('pointermove', move, true)
     window.addEventListener('pointerup', up, true)
     window.addEventListener('pointercancel', cancelPointer, true)
@@ -192,6 +220,7 @@ export function useExperimentalDrag(onClose: () => void) {
     document.addEventListener('visibilitychange', visibility)
     documentStore.listeners.add(documentChanged)
     releaseRef.current = () => {
+      window.removeEventListener('pointerdown', press, true)
       window.removeEventListener('pointermove', move, true)
       window.removeEventListener('pointerup', up, true)
       window.removeEventListener('pointercancel', cancelPointer, true)
@@ -205,15 +234,20 @@ export function useExperimentalDrag(onClose: () => void) {
 
   useEffect(() => () => finishDrag(), [])
 
-  return { beginDrag, preview: drag ? <DragPreview drag={drag} /> : null }
+  return { beginDrag, armed: drag?.armed, preview: drag ? <DragPreview drag={drag} /> : null }
 }
 
 function DragPreview({ drag }: { drag: ExperimentalDrag }) {
   if (drag.equipmentKind) {
+    const item = EQUIPMENT_BY_KIND.get(drag.equipmentKind)
+    if (!item) return null
+    const scale = editorService.modelToClientScale() * NEW_EQUIPMENT_SCALE
     return (
-      <div className="tlc-drag-ghost equipment-drag-ghost" style={{ left: drag.x + 12, top: drag.y + 12 }} aria-hidden>
-        <EquipmentThumbnail kind={drag.equipmentKind} />
-      </div>
+      <svg className="equipment-drag-ghost" data-testid="equipment-preview" aria-hidden
+        viewBox={`0 0 ${item.viewWidth} ${item.viewHeight}`} width={item.modelWidth * scale} height={item.modelHeight * scale}
+        style={{ left: drag.x, top: drag.y }}>
+        <EquipmentArtwork markup={item.sourceMarkup} />
+      </svg>
     )
   }
   const preset = PLATE_ASPECT_PRESETS[drag.presetIndex]
@@ -249,7 +283,7 @@ export function ExperimentalTemplatePanel({ onClose }: { onClose: () => void }) 
   const panelRef = useRef<HTMLElement>(null)
   const [position, setPosition] = useState({ left: 0, top: 0 })
   const [category, setCategory] = useState<ExperimentalCategory | null>(null)
-  const { beginDrag, preview } = useExperimentalDrag(onClose)
+  const { beginDrag, armed, preview } = useExperimentalDrag(onClose)
 
   const start = (event: React.PointerEvent<HTMLButtonElement>, kind?: EquipmentKind) => {
     if (event.button !== 0 || !event.isPrimary) return
@@ -264,7 +298,7 @@ export function ExperimentalTemplatePanel({ onClose }: { onClose: () => void }) 
       left: Math.max(8, Math.min(anchor.right + 6, window.innerWidth - panel.width - 8)),
       top: Math.max(8, Math.min(anchor.top, window.innerHeight - panel.height - 8)),
     })
-  }, [category])
+  }, [category, armed])
 
   useEffect(() => {
     const close = (event: PointerEvent) => {
@@ -282,11 +316,13 @@ export function ExperimentalTemplatePanel({ onClose }: { onClose: () => void }) 
     }
   }, [onClose])
 
+  if (armed) return preview
   const active = categories.find((entry) => entry.id === category)
   return (
     <aside
       ref={panelRef}
       className="template-panel template-experimental-panel"
+      data-category={category ?? 'categories'}
       data-testid="experimental-template-panel"
       aria-label={message('experimental.categories')}
       style={position}

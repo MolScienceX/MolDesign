@@ -7,7 +7,7 @@ export { sha256Hex } from './sha256'
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { isChargeScale, type DocumentStyle, type DocumentStyleKey } from '../../../../../../shared/preferences'
 import type { AtomLabelRun, ColorOverrideMap, HighlightData } from '../../../ketcher/editorAdapter'
-import { normalizeAngle, type BracketObject, type PlateLane, type PlateObject, type PlateSpot, normalizeEquipment, type EquipmentKind, type EquipmentObject } from '../graphics'
+import { EQUIPMENT_KINDS, normalizeAngle, type BracketObject, type PlateLane, type PlateObject, type PlateSpot, normalizeEquipment, type EquipmentKind, type EquipmentObject } from '../graphics'
 
 const FIXED_MTIME = new Date(1980, 0, 1, 0, 0, 0)
 const README = `MolDesign 分子结构文档（.mold）/ MolDesign Molecular Document (.mold)
@@ -234,7 +234,7 @@ function readGraphics(
         }
         return plate
       })
-    const kinds = new Set(['beaker', 'erlenmeyer-flask', 'round-bottom-flask', 'test-tube', 'graduated-cylinder', 'funnel', 'condenser', 'hotplate', 'separatory-funnel', 'dropping-funnel', 'three-neck-flask', 'distillation-head'])
+    const kinds = new Set<string>(EQUIPMENT_KINDS)
     const equipment = (Array.isArray(value.equipment) ? value.equipment : [])
       .filter((item): item is EquipmentObject => isRecord(item) &&
         typeof item.id === 'string' && kinds.has(String(item.kind)) &&
