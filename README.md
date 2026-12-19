@@ -1,24 +1,69 @@
-# MolDesign 分子设计
+[![分子设计 MolDesign · 让分子设计触手可及。Molecular Design at Your Fingertips.](.github/readme/moldesign.png)](https://des.molscience.org/)
 
-**MolDesign 1.12.6** 是一个二维分子结构编辑器，提供 Windows 桌面版和浏览器版。你可以绘制结构式、整理反应图、计算分子属性，并用本地数据预测 ¹H 和 ¹³C NMR 谱。
+<p align="center">
+  <strong>与 Office、WPS 兼容、能本地预测核磁图谱的桌面版开源化学绘图软件</strong><br>
+  Open-source chemical drawing with Office/WPS integration and offline NMR prediction.
+</p>
 
-MolDesign is a 2D chemical structure editor for Windows and the web. It supports reaction drawings, molecular properties, offline NMR prediction, TLC plates and laboratory glassware.
+<p align="center">
+  <strong><a href="https://github.com/MolScienceX/MolDesign/releases/download/v1.12.6/MolDesign-1.12.6-x64.exe">下载 MolDesign 1.12.6</a></strong> · Windows x64<br>
+  <a href="https://des.molscience.org/">官网</a> · <a href="https://des.molscience.org/features">七段操作实录</a> · <a href="https://github.com/MolScienceX/MolDesign/releases">所有版本</a> · <a href="https://github.com/MolScienceX/MolDesign/issues">反馈</a> · <a href="https://des.molscience.org/en/">English</a>
+</p>
 
-**项目作者** [He-man (@hemanruc)](https://github.com/hemanruc) · **项目组织** [MolScienceX](https://github.com/MolScienceX) · [问题反馈](https://github.com/MolScienceX/MolDesign/issues)
+## 课件里的结构式，还能改吗？
 
-## 下载 Windows 版
+在 PowerPoint 里双击非那西丁的结构式，删掉乙氧基末端的一个碳，就能把 **–OCH₂CH₃** 改成 **–OCH₃**。保存后，幻灯片会显示修改后的结构。
 
-[下载 MolDesign 1.12.6 安装程序（Windows x64）](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.6/MolDesign-1.12.6-x64.exe) · [SHA-256 校验文件](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.6/MolDesign-1.12.6-x64.exe.sha256) · [所有版本](https://github.com/MolScienceX/MolDesign/releases)
+<p align="center">
+  <a href="https://des.molscience.org/media/zh/office.mp4"><img src=".github/readme/powerpoint.gif" width="660" alt="PowerPoint 实录：双击非那西丁，去掉乙氧基末端的碳，保存并重开课件"></a>
+</p>
 
-下载后可在文件所在目录打开 PowerShell，运行以下命令，将结果与同一版本的校验文件对照。
+1. 在 MolDesign 桌面版中选中结构式，复制到 **Word、PowerPoint、WPS 文字或 WPS 演示**。
+2. 粘贴时保留 **MolDesign 嵌入对象**。粘贴成图片后就无法双击编辑。
+3. 双击对象，修改后关闭编辑窗口，选择「保存全部」。保存文档，重新打开后仍可继续编辑。
+
+## 一个峰，对应哪些氢？
+
+在本机预测 **¹H 和 ¹³C 核磁共振谱**，无需上传结构。鼠标指向谱峰，对应的原子就会高亮。
+
+<p align="center">
+  <a href="https://des.molscience.org/media/zh/nmr.mp4"><img src=".github/readme/nmr.gif" width="600" alt="苯乙醚的预测氢谱：指向不同谱峰，甲基、亚甲基和芳环上的氢依次高亮"></a>
+</p>
+
+苯乙醚的预测氢谱中，**1.280 ppm** 对应末端甲基，**4.050 ppm** 对应邻氧亚甲基。请结合实验谱图确认归属。
+
+## 再试五个例子
+
+| 操作实录 | 在 MolDesign 里试一试 |
+| --- | --- |
+| [反应式填色](https://des.molscience.org/features#color) | 画出苯甲醇氧化为苯甲醛的反应，给两侧保留的苯环填色，对照侧链的变化。 |
+| [薄层色谱](https://des.molscience.org/features#tlc) | 拖出一块 TLC 板，给泳道写上样品名。上下移动斑点，查看比移值 Rf 随之变化。 |
+| [同位素分布](https://des.molscience.org/features#isotopes) | 在「基本属性」里比较氯苯和溴苯。把氯换成溴，两根主峰的强度比从约 3∶1 变为接近 1∶1。 |
+| [ChemDraw](https://des.molscience.org/features#chemdraw) | 打开 CDX 或 CDXML 文件，给阿司匹林的苯环加上氟取代基，再另存。转换后请核对复杂排版和特殊标记。 |
+| [结构透视](https://des.molscience.org/features#perspective) | 选中蒽的三个稠合环，调整 X、Y 轴倾角，观察二维投影的变化。 |
+
+还可以长按左侧 TLC 图标，选取烧瓶、冷凝管等器材，拼出实验装置。保存为 [`.mold`](FORMAT-MOLD.md) 后，分子、斑点和器材都能继续编辑。需要插图时可导出 SVG 或 PNG。
+
+<sub>操作实录录制于 1.12.5。<a href="https://github.com/MolScienceX/MolDesign/releases/tag/v1.12.6">1.12.6</a> 已修复 PowerPoint 重开后再次编辑时预览未更新的问题。</sub>
+
+## 下载与安装
+
+在 Windows 10 / 11（64 位）电脑上，从[官网](https://des.molscience.org/)或 [GitHub Releases](https://github.com/MolScienceX/MolDesign/releases/latest) 下载安装程序。保存工作并关闭 Office 和 WPS，再运行安装程序。
+
+<details>
+<summary>核对 GitHub 安装包的 SHA-256</summary>
+
+下载 [1.12.6 校验文件](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.6/MolDesign-1.12.6-x64.exe.sha256)，在安装包所在目录打开 PowerShell，将以下命令的结果与校验文件对照。
 
 ```powershell
 Get-FileHash .\MolDesign-1.12.6-x64.exe -Algorithm SHA256
 ```
 
+</details>
+
 ## 从源码运行
 
-在已安装 Git、Node.js 24.20.0 或更高版本和 npm 的环境中执行以下命令。首次安装依赖需要访问 npm 和 Electron 下载源。
+准备 Git、Node.js 24.20.0 或更高版本和 npm。首次安装依赖需要访问 npm 和 Electron 下载源。
 
 ```sh
 git clone https://github.com/MolScienceX/MolDesign.git
@@ -27,15 +72,10 @@ npm ci
 npm run dev:web
 ```
 
-用浏览器打开终端打印的本机地址。要启动桌面开发版，运行 `npm run dev`。Windows 桌面版提供 Office 嵌入对象编辑，浏览器版使用本地文件选择和下载。
+用浏览器打开终端打印的本机地址。要启动桌面开发版，运行 `npm run dev`。浏览器版使用本地文件选择和下载，Office 嵌入编辑由 Windows 桌面版提供。
 
-## 试一张图
-
-1. 用苯环模板在空白画布上放置一个苯环。框选整个环，在“分析”菜单查看基本属性，分子式应为 C₆H₆。
-2. 点击薄层色谱板图标，在空白处拖出一块板。上下拖动一列的黑点可读取 Rf。长按图标可打开实验器材选项。
-3. 保存为 [`.mold`](FORMAT-MOLD.md) 后重新打开，继续编辑分子、斑点和器材。要把图放入文档，可导出 SVG 或 PNG。
-
-## 构建和检查
+<details>
+<summary><strong>构建、测试与 Windows 原生组件</strong></summary>
 
 | 命令 | 用途 |
 | --- | --- |
@@ -50,7 +90,16 @@ npm run dev:web
 
 运行浏览器端回归前先执行 `npx playwright install chromium`，再运行 `npm run test:e2e:web:prod`。部分桌面用例会调用系统剪贴板或 Office。请使用独立测试会话和空白文档。
 
-## 源码导航
+### Windows 原生组件
+
+仓库包含可从源码构建的 C# Office 助手、Win32 和 x64 OLE 服务、配套原生测试工具及其预编译文件。安装包使用其中三个运行组件。执行 `npm run native:verify` 可检查源码记录、文件架构与 SHA-256。重新构建需要 Visual Studio 2022 的 MSVC、ATL、Windows SDK 及 .NET Framework C# 编译器。
+
+`npm run native:rebuild-verify` 在临时目录重建并比较文件。编译工具链不同可能导致二进制哈希不同。`npm run native:rebuild` 会写入工作区的 `resources/`。原生代码修改后请同时核对源码、产物与运行行为。
+
+</details>
+
+<details>
+<summary><strong>源码导航</strong></summary>
 
 | 目录 | 内容 |
 | --- | --- |
@@ -61,15 +110,13 @@ npm run dev:web
 | [native](native) · [resources](resources) | Windows Office 助手及 OLE 源码、构建脚本和校验资源 |
 | [tests](tests) | 单元、契约、端到端及原生测试 |
 
-### Windows 原生组件
+</details>
 
-仓库包含可从源码构建的 C# Office 助手、Win32 和 x64 OLE 服务、配套原生测试工具及其预编译文件。安装包使用其中三个运行组件。执行 `npm run native:verify` 可检查源码记录、文件架构与 SHA-256。重新构建需要 Visual Studio 2022 的 MSVC、ATL、Windows SDK 及 .NET Framework C# 编译器。
+## 贡献与反馈
 
-`npm run native:rebuild-verify` 在临时目录重建并比较文件。编译工具链不同可能导致二进制哈希不同。`npm run native:rebuild` 会写入工作区的 `resources/`。原生代码修改后请同时核对源码、产物与运行行为。
+**项目作者** [He-man (@hemanruc)](https://github.com/hemanruc) · **项目组织** [MolScienceX](https://github.com/MolScienceX)
 
-## 贡献
-
-欢迎通过 [Issues](https://github.com/MolScienceX/MolDesign/issues) 或 Pull Request 参与。请说明运行平台、重现步骤与预期结果，附上最小合成样本及相应测试。请勿上传未公开分子、私人文档、签名密钥或账户信息。
+欢迎在 [Issues](https://github.com/MolScienceX/MolDesign/issues) 或[反馈表单](https://f.kdocs.cn/g/KlGYnPPI/)提出建议，也欢迎提交 Pull Request。报告问题时，请注明软件版本、操作系统、复现步骤和预期结果。涉及文档嵌入时，请附上 Office 或 WPS 版本。请用公开的分子结构制作最小样本，保护未发表的研究数据。
 
 ## 许可与署名
 
