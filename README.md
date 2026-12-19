@@ -1,6 +1,6 @@
 # MolDesign 分子设计
 
-**MolDesign 1.12.5** 是一个二维分子结构编辑器，提供 Windows 桌面版和浏览器版。你可以绘制结构式、整理反应图、计算分子属性，并用本地数据预测 ¹H 和 ¹³C NMR 谱。
+**MolDesign 1.12.6** 是一个二维分子结构编辑器，提供 Windows 桌面版和浏览器版。你可以绘制结构式、整理反应图、计算分子属性，并用本地数据预测 ¹H 和 ¹³C NMR 谱。
 
 MolDesign is a 2D chemical structure editor for Windows and the web. It supports reaction drawings, molecular properties, offline NMR prediction, TLC plates and laboratory glassware.
 
@@ -8,12 +8,12 @@ MolDesign is a 2D chemical structure editor for Windows and the web. It supports
 
 ## 下载 Windows 版
 
-[下载 MolDesign 1.12.5 安装程序（Windows x64）](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.5/MolDesign-1.12.5-x64.exe) · [SHA-256 校验文件](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.5/MolDesign-1.12.5-x64.exe.sha256) · [所有版本](https://github.com/MolScienceX/MolDesign/releases)
+[下载 MolDesign 1.12.6 安装程序（Windows x64）](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.6/MolDesign-1.12.6-x64.exe) · [SHA-256 校验文件](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.6/MolDesign-1.12.6-x64.exe.sha256) · [所有版本](https://github.com/MolScienceX/MolDesign/releases)
 
 下载后可在文件所在目录打开 PowerShell，运行以下命令，将结果与同一版本的校验文件对照。
 
 ```powershell
-Get-FileHash .\MolDesign-1.12.5-x64.exe -Algorithm SHA256
+Get-FileHash .\MolDesign-1.12.6-x64.exe -Algorithm SHA256
 ```
 
 ## 从源码运行

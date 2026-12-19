@@ -25,9 +25,25 @@ describe('installer language for first launch', () => {
       readFile('build/ole-registration.nsh', 'utf8'),
     ])
     expect(config).toContain('include: build/ole-registration.nsh')
-    expect(config).toMatch(/installerLanguages:\s+- zh_CN\s+- en_US\s+displayLanguageSelector: true/)
+    expect(config).toMatch(/installerLanguages:\s+- zh_CN\s+- en_US/)
     expect(header).toMatch(/^!define MUI_LANGDLL_WINDOWTITLE "安装语言 \/ Installer Language"/m)
     expect(header).toMatch(/^!define MUI_LANGDLL_INFO "请选择安装语言。\$\\r\$\\nPlease select a language\."/m)
+  })
+
+  it('asks once and inherits the original selection only in the UAC child', async () => {
+    const [config, header] = await Promise.all([
+      readFile('shells/electron/electron-builder.yml', 'utf8'),
+      readFile('build/ole-registration.nsh', 'utf8'),
+    ])
+    expect(config).toContain('displayLanguageSelector: false')
+    const init = header.match(/^!macro preInit\s+([\s\S]*?)^!macroend/m)?.[1] ?? ''
+    expect(init).toContain('${IfNot} ${Silent}')
+    const [elevated, initial] = init.split('${Else}')
+    expect(elevated).toContain('${If} ${UAC_IsInnerInstance}')
+    expect(elevated).toContain('!insertmacro UAC_AsUser_GetGlobal $0 $LANGUAGE')
+    expect(elevated).toContain('StrCpy $LANGUAGE $0')
+    expect(initial).toContain('!insertmacro MUI_LANGDLL_DISPLAY')
+    expect(header.match(/!insertmacro MUI_LANGDLL_DISPLAY/g)).toHaveLength(1)
   })
 
   it('keeps a valid existing user preference even when the installer language differs', () => {

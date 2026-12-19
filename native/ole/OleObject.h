@@ -154,6 +154,7 @@ private:
     std::string ket_;
     std::string clipboardRtf_;
     std::vector<BYTE> emf_;
+    int metafileMapMode_ = MM_HIMETRIC;
     bool dirty_ = false;
     bool containerClosed_ = false;
     DWORD runningCookie_ = 0;

@@ -13,6 +13,24 @@
 Var /GLOBAL moldesignInstallerLanguage
 Var /GLOBAL moldesignInstallLanguage
 
+; “所有用户”会由 UAC 再启动一次安装器。只在外层询问，包括直接以管理员身份启动。
+; 用 UAC 的进程间调用读取本次选择，避免在取消安装前写入任何持久偏好。
+!macro preInit
+  ${IfNot} ${Silent}
+    ${If} ${UAC_IsInnerInstance}
+      Push $0
+      !insertmacro UAC_AsUser_GetGlobal $0 $LANGUAGE
+      ${If} $0 == ${LANG_SIMPCHINESE}
+      ${OrIf} $0 == ${LANG_ENGLISH}
+        StrCpy $LANGUAGE $0
+      ${EndIf}
+      Pop $0
+    ${Else}
+      !insertmacro MUI_LANGDLL_DISPLAY
+    ${EndIf}
+  ${EndIf}
+!macroend
+
 Function MoldesignReadInstallerLanguage
   StrCpy $moldesignInstallerLanguage ""
   IfFileExists "$INSTDIR\resources\installer-language.txt" 0 moldesign_language_done

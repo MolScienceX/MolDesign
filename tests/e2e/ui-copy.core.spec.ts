@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { closeApps, launchApp, openNmr } from './helpers'
 
@@ -50,7 +51,8 @@ test('关于页按产品、引擎、第三方依赖与数据许可分组，并�
   const product = dialog.getByTestId('about-product')
   await expect(product).toContainText('产品版本')
   await expect(product).toContainText('构建号')
-  await expect(product).toContainText('1.12.5')
+  const { productVersion } = JSON.parse(readFileSync('package.json', 'utf8')) as { productVersion: string }
+  await expect(product).toContainText(productVersion)
   const engine = dialog.getByTestId('about-engine')
   await expect(engine).toContainText('Ketcher')
   await expect(engine).toContainText('3.21.0')

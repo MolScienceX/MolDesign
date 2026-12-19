@@ -129,14 +129,14 @@ HENHMETAFILE CreateEmfFromBytes(const std::vector<BYTE>& bytes) {
     return SetEnhMetaFileBits(static_cast<UINT>(bytes.size()), bytes.data());
 }
 
-HMETAFILE CreateWmfFromBytes(const std::vector<BYTE>& bytes) {
+HMETAFILE CreateWmfFromBytes(const std::vector<BYTE>& bytes, int mapMode) {
     HENHMETAFILE emf = CreateEmfFromBytes(bytes);
     if (!emf) return nullptr;
     HDC reference = GetDC(nullptr);
-    UINT size = GetWinMetaFileBits(emf, 0, nullptr, MM_HIMETRIC, reference);
+    UINT size = GetWinMetaFileBits(emf, 0, nullptr, mapMode, reference);
     std::vector<BYTE> bits(size);
     HMETAFILE wmf = nullptr;
-    if (size > 0 && GetWinMetaFileBits(emf, size, bits.data(), MM_HIMETRIC, reference) == size) {
+    if (size > 0 && GetWinMetaFileBits(emf, size, bits.data(), mapMode, reference) == size) {
         wmf = SetMetaFileBitsEx(size, bits.data());
     }
     if (reference) ReleaseDC(nullptr, reference);
@@ -154,7 +154,8 @@ HRESULT SetEmfMedium(STGMEDIUM* medium, const std::vector<BYTE>& bytes) {
     return S_OK;
 }
 
-HRESULT SetMetafilePictMedium(STGMEDIUM* medium, const SIZEL& extent, const std::vector<BYTE>& bytes) {
+HRESULT SetMetafilePictMedium(STGMEDIUM* medium, const SIZEL& extent, const std::vector<BYTE>& bytes,
+                              int mapMode = MM_HIMETRIC) {
     HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, sizeof(METAFILEPICT));
     if (!memory) return E_OUTOFMEMORY;
     auto* picture = static_cast<METAFILEPICT*>(GlobalLock(memory));
@@ -162,10 +163,10 @@ HRESULT SetMetafilePictMedium(STGMEDIUM* medium, const SIZEL& extent, const std:
         GlobalFree(memory);
         return E_OUTOFMEMORY;
     }
-    picture->mm = MM_HIMETRIC;
+    picture->mm = mapMode;
     picture->xExt = extent.cx;
     picture->yExt = extent.cy;
-    picture->hMF = CreateWmfFromBytes(bytes);
+    picture->hMF = CreateWmfFromBytes(bytes, mapMode);
     bool created = picture->hMF != nullptr;
     GlobalUnlock(memory);
     if (!created) {
@@ -595,6 +596,7 @@ HRESULT COleObject::SetEmfClipboard() {
 
 STDMETHODIMP COleObject::SetClientSite(IOleClientSite* clientSite) {
     LogObject(L"set-client-site");
+    if (!clientSite || (clientSite_ && clientSite_ != clientSite)) metafileMapMode_ = MM_HIMETRIC;
     if (!clientSite && clientSite_) {
         RevokeRunningObject();
         clientSite_->OnShowWindow(FALSE);
@@ -612,8 +614,13 @@ STDMETHODIMP COleObject::GetClientSite(IOleClientSite** clientSite) {
     return S_OK;
 }
 
-STDMETHODIMP COleObject::SetHostNames(LPCOLESTR, LPCOLESTR) {
+STDMETHODIMP COleObject::SetHostNames(LPCOLESTR containerApp, LPCOLESTR) {
     LogObject(L"set-host-names");
+    // Reopened slides can request only WMF. PowerPoint rejects a fixed-scale
+    // picture during layout and keeps the old slide image despite saving the data.
+    // Use the same scalable mapping for the WMF records and METAFILEPICT header.
+    metafileMapMode_ = containerApp && _wcsicmp(containerApp, L"Microsoft PowerPoint") == 0
+        ? MM_ANISOTROPIC : MM_HIMETRIC;
     return S_OK;
 }
 
@@ -846,7 +853,7 @@ STDMETHODIMP COleObject::GetData(FORMATETC* format, STGMEDIUM* medium) {
     if (!format || !medium) return E_POINTER;
     if (FAILED(QueryGetData(format))) return DV_E_FORMATETC;
     if (format->cfFormat == CF_ENHMETAFILE) return SetEmfMedium(medium, emf_);
-    if (format->cfFormat == CF_METAFILEPICT) return SetMetafilePictMedium(medium, extent_, emf_);
+    if (format->cfFormat == CF_METAFILEPICT) return SetMetafilePictMedium(medium, extent_, emf_, metafileMapMode_);
     if (format->cfFormat == RegisterClipboardFormatW(L"KET")) {
         return SetStringMedium(medium, ket_);
     }

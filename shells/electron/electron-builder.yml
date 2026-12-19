@@ -57,7 +57,8 @@ nsis:
   installerLanguages:
     - zh_CN
     - en_US
-  displayLanguageSelector: true
+  # preInit in ole-registration.nsh shows this once, before any UAC relaunch.
+  displayLanguageSelector: false
   oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true

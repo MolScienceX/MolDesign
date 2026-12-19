@@ -165,7 +165,8 @@ InkBounds ReplayPreview(HENHMETAFILE emf, const RECT& target) {
     return ink;
 }
 
-void RequirePreview(IDataObject* object, const std::vector<BYTE>& naturalEmf, const SIZEL& display) {
+void RequirePreview(IDataObject* object, const std::vector<BYTE>& naturalEmf, const SIZEL& display,
+                    LONG mapMode = MM_HIMETRIC) {
     FORMATETC format = { CF_ENHMETAFILE, nullptr, DVASPECT_CONTENT, -1, TYMED_ENHMF };
     STGMEDIUM medium = {};
     Require(SUCCEEDED(object->GetData(&format, &medium)), "CF_ENHMETAFILE unavailable");
@@ -189,9 +190,11 @@ void RequirePreview(IDataObject* object, const std::vector<BYTE>& naturalEmf, co
     Require(SUCCEEDED(object->GetData(&format, &medium)), "CF_METAFILEPICT unavailable");
     const auto* picture = static_cast<const METAFILEPICT*>(GlobalLock(medium.hMetaFilePict));
     const bool matchesDisplay = picture && picture->xExt == display.cx && picture->yExt == display.cy;
+    const bool matchesMode = picture && picture->mm == mapMode && picture->hMF;
     if (picture) GlobalUnlock(medium.hMetaFilePict);
     ReleaseStgMedium(&medium);
     Require(matchesDisplay, "METAFILEPICT does not carry the display extent");
+    Require(matchesMode, "Wrong WMF mapping mode for the active host");
 }
 
 void RequireCachedEmf(IOleCache* cache, FORMATETC& format, const std::vector<BYTE>& expected) {
@@ -417,6 +420,22 @@ void TestWriteback(const char* name, int oldWidth, int oldHeight, int newWidth, 
     Require(implementation->GetKet() == "new-ket", "Reopened object has old KET");
     RequireExtent(object, expected, "Reopened object has old display extent");
     RequirePreview(implementation, newEmf, expected);
+
+    // After reopening a PPTX, PowerPoint can subscribe to CF_METAFILEPICT alone.
+    site.persist = implementation;
+    site.storage = storage;
+    Require(SUCCEEDED(object->SetClientSite(&site)) &&
+        SUCCEEDED(object->SetHostNames(L"Microsoft PowerPoint", L"Slide 1")), "PowerPoint activation failed");
+    RequirePreview(implementation, newEmf, expected, MM_ANISOTROPIC);
+    Require(SUCCEEDED(implementation->CommitOleContent("second-edit", oldEmf)), "Second edit failed");
+    RequirePreview(implementation, oldEmf, oldDisplay, MM_ANISOTROPIC);
+    RequireStored(storage, "second-edit", oldEmf, oldDisplay);
+    Require(SUCCEEDED(object->SetClientSite(nullptr)), "Could not detach PowerPoint");
+    RequirePreview(implementation, oldEmf, oldDisplay);
+    for (auto host : { L"Microsoft Word", L"WPS Presentation", L"WPS Writer" }) {
+        Require(SUCCEEDED(object->SetHostNames(host, L"Microsoft PowerPoint")), "Host switch failed");
+        RequirePreview(implementation, oldEmf, oldDisplay);
+    }
 }
 
 std::vector<BYTE> PreviewWithFrame(SIZEL extent) {

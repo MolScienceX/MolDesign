@@ -1,13 +1,13 @@
 {
   "resources/office/MolDesign.Office.exe": "98edc640a302f4743b028eee9f2be5c2447f919694da7910aa3763bc59a0eae3",
-  "resources/ole/Win32/MolDesign.Ole.exe": "4adc3c9466af3b6aa0e425a79fd1f7d57cec00e5eebb678ecff0c3a1f12a9836",
-  "resources/ole/Win32/MolDesign.OleObjectLifecycleTests.exe": "6688ec946b0d92638190d132a2b722e8ae32de21dfe5edef6e69c3c1a2a4f600",
-  "resources/ole/Win32/MolDesign.OleSmokeTests.exe": "422dbf47da11bd4b1e703da97191d0ecb5bbe5a65c1d612639a68cd7790df946",
-  "resources/ole/Win32/MolDesign.OleStorageInspect.exe": "e697e03e0a8e12ac135ff550cc272a30333d5afe2129c180c7cb1a2e073388f4",
-  "resources/ole/Win32/MolDesign.OleStorageTransactionTests.exe": "d8d10886bb8f07e353a8427373aad8a6136b9f0730a41e01e603bbce74c3f0ab",
-  "resources/ole/x64/MolDesign.Ole.exe": "1d3e9977df44d70fbe05d2cba7593baff3ea12ca2a0e3e77158e12ee43284e64",
-  "resources/ole/x64/MolDesign.OleObjectLifecycleTests.exe": "88c3f9880623c40f70d615b2f8fad07f2be4549b4aaf0f68201ed76a600ca4b5",
-  "resources/ole/x64/MolDesign.OleSmokeTests.exe": "d29567f3a9a86ee640d9069867eee0a2af67e80cf22cc38ff48a51d9b556bd5e",
-  "resources/ole/x64/MolDesign.OleStorageInspect.exe": "f7e2975c0e110062b0c1fe7f032734beef3e1c3c75c1b1c5d953447c6cc55fc8",
-  "resources/ole/x64/MolDesign.OleStorageTransactionTests.exe": "29fb54c74e195ce056982794b78320355f64ae8a7ca6f0c15c341c3d0d112dbf"
+  "resources/ole/Win32/MolDesign.Ole.exe": "83a487f7cce75c8d4494091bc020051b7e30c8adca3219ab3620cc9da982c805",
+  "resources/ole/Win32/MolDesign.OleObjectLifecycleTests.exe": "e73495038fb705e84d03fba7dbd35b3a3da682946e0afbc2da46a9ff898988d5",
+  "resources/ole/Win32/MolDesign.OleSmokeTests.exe": "5ba3a8327b2cbb660d4cbce4ddb46193db66be9f56d5ac98e8183162b945c175",
+  "resources/ole/Win32/MolDesign.OleStorageInspect.exe": "5733d4473de8601c2d843885e6c91a6d044810e59c32fa4610044577b7ea60ff",
+  "resources/ole/Win32/MolDesign.OleStorageTransactionTests.exe": "e563b1000a76db067b85a9b04f98b82d66b1df1b80e2e49e14f196074259d745",
+  "resources/ole/x64/MolDesign.Ole.exe": "aa864e317bb23434a47aa35c6ac0a6eee22871581566c6d7afde4b07ef5affba",
+  "resources/ole/x64/MolDesign.OleObjectLifecycleTests.exe": "f01fa1767089e1203243a3309cae0aadb6e252108ad81d5b0ce22223273e1691",
+  "resources/ole/x64/MolDesign.OleSmokeTests.exe": "9a3f8489af85f93002ef544abcca806b1be5ad8ae6f90fd798772c87aaae39c8",
+  "resources/ole/x64/MolDesign.OleStorageInspect.exe": "706c609121bc4e4e40b8000b2cbee6f2ecc092a214651ae5f4d1b6610970723a",
+  "resources/ole/x64/MolDesign.OleStorageTransactionTests.exe": "ba36fd5464bbd2483189eecec7dbff740aee4f450d20f4d4119d9f45b0e22d9f"
 }
