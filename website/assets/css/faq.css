@@ -1,0 +1,83 @@
+.faq {
+  width: 100%; align-self: center; display: grid;
+  grid-template-columns: minmax(0, 29%) minmax(0, 62%);
+  justify-content: space-between; align-items: start;
+  padding-block: clamp(34px,5vh,76px);
+  --num: clamp(40px,3.65vw,62px);
+  --body: clamp(16px,1.14vw,19px);
+}
+.faq h1 { font-size: clamp(41px,4.3vw,78px); line-height: 1.12; letter-spacing: -.025em; }
+.faq h1:lang(en) { font-size: clamp(45px,4.7vw,84px); letter-spacing: -.045em; }
+.faq-intro { padding-top: 10px; }
+.faq-intro p { color: var(--muted); line-height: 1.75; margin-block: 1.42em .55em; font-size: var(--body); }
+.faq a { color: var(--ruc-red); font-weight: 600; }
+.faq-intro a { display: inline-flex; align-items: center; gap: .45em; font-size: var(--body); min-height: 40px; }
+.faq-intro .molecule { width: 86%; margin-top: clamp(36px,6.5vh,90px); }
+.faq-intro .molecule::before { background-size: 17px 17px; inset: -12% -10%; }
+.faq-questions { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); scroll-margin-top: 24vh; }
+.faq summary {
+  list-style: none; cursor: pointer; display: grid;
+  grid-template-columns: var(--num) 1fr 26px; align-items: center; column-gap: 0;
+  padding-block: clamp(19px,2.75vh,34px); line-height: 1.5;
+  font-size: clamp(19px,1.52vw,26px); font-weight: 650; text-wrap: pretty;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary span { padding-right: .85em; }
+.faq summary b {
+  font: 550 .72em "Segoe UI",sans-serif; letter-spacing: .05em;
+  font-variant-numeric: tabular-nums; color: var(--ruc-red);
+}
+.faq summary i { width: 20px; height: 20px; position: relative; justify-self: end; }
+.faq summary i::before, .faq summary i::after {
+  content: ""; position: absolute; top: calc(50% - 1px); left: 0; width: 100%; height: 2px; background: currentColor;
+}
+.faq summary i::after { transform: rotate(90deg); }
+.faq details[open] summary i::after { display: none; }
+.faq details[open] summary, .faq summary:hover { color: var(--ruc-red); }
+.answer { padding: 0 1.7em clamp(19px,2.6vh,33px) var(--num); color: #46464e; line-height: 1.85; font-size: var(--body); overflow-wrap: anywhere; }
+.answer:lang(en) { line-height: 1.67; }
+.answer .filename, .answer .run-admin { white-space: nowrap; color: var(--ink); font-weight: 600; }
+.answer strong { color: var(--ink); font-weight: 650; }
+.answer p + p, .answer li + li { margin-top: .48em; }
+.answer ol { margin: 0; padding-left: 1.42em; }
+.answer li { padding-left: .2em; }
+.answer li::marker { font-variant-numeric: tabular-nums; font-weight: 600; }
+.answer .note { margin-top: 1em; font-size: .92em; color: var(--muted); }
+.answer .further { display: flex; gap: .18em 1.6em; align-items: center; flex-wrap: wrap; margin-top: .95em; }
+.further a { display: inline-flex; align-items: center; gap: .38em; min-height: 32px; font-size: .95em; }
+.answer kbd {
+  font: 600 .89em/1.5 "Segoe UI",sans-serif; white-space: nowrap; display: inline-block;
+  color: #37373f; padding: 1px .45em; border: 1px solid #dbdbe0; border-bottom-width: 2px;
+  border-radius: 5px; background: #fafafa;
+}
+.keylist { display: grid; grid-template-columns: 1fr 1fr; gap: .5em 2.2em; margin: 1em 0 0; }
+.keylist div { display: flex; align-items: center; justify-content: space-between; gap: .75em; }
+.keylist dd { margin: 0; }
+@media(max-width:1100px) { .faq { grid-template-columns: 28% 66%; } .keylist { column-gap: 1.25em; } }
+@media(max-width:880px), (max-aspect-ratio:4/5) {
+  .faq { display: block; max-width: 660px; margin-inline: auto; padding-block: clamp(29px,5vh,58px) 42px; align-self: start; --num: 37px; }
+  .faq-intro { padding: 0 0 1.25em; }
+  .faq h1, .faq h1:lang(en) { font-size: clamp(36px,8.4vw,55px); margin-bottom: .38em; }
+  .faq-intro .molecule { display: none; }
+  .faq-intro p { display: inline; margin: 0 .5em 0 0; font-size: 15px; }
+  .faq-intro a { font-size: 15px; }
+  .faq summary { font-size: 18px; padding-block: 21px; }
+  .answer { padding-right: 0; }
+}
+@media(max-width:610px) {
+  .faq { --num: 32px; }
+  .answer { padding-left: 0; }
+  .faq summary { font-size: 17px; grid-template-columns: var(--num) 1fr 18px; }
+  .faq summary i { height: 16px; width: 16px; }
+  .keylist { grid-template-columns: 1fr; }
+  .keylist div { justify-content: start; }
+  .keylist dt { min-width: 6.5em; }
+  .keylist dt:lang(en) { min-width: 8em; }
+  .answer .further { column-gap: 1.2em; }
+}
+@media print {
+  .faq { display: block; }
+  .faq-intro .molecule, .faq summary i { display: none; }
+  .faq details::details-content { display: block; content-visibility: visible; }
+}

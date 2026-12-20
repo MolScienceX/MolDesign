@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 304" width="740" height="304">
+  <defs>
+    <!-- The hexagon and both side chains use a 74-unit bond and a 30° grid. -->
+    <g id="phenyl" stroke-width="3.6" stroke-linejoin="round">
+      <path d="M0 -74 64.086 -37V37L0 74 -64.086 37V-37Z"/>
+      <path d="M-53 -30 0 -60.6M53 -30V30M0 60.6 -53 30" fill="none"/>
+    </g>
+  </defs>
+
+  <!-- Benzyl alcohol. The oxygen in HO is centered at (55.914, 109). -->
+  <g stroke="#19191d" fill="none" stroke-width="3.6" stroke-linejoin="round">
+    <path d="M73.235 99 120 72 184.086 109"/>
+    <!-- Benzaldehyde. Both C=O lines meet the aryl bond at 120°. -->
+    <path d="M458.735 94.67 503 69.113 572.086 109M463.735 103.33 513 74.887"/>
+  </g>
+  <g fill="#19191d" font-family="Segoe UI, Arial, sans-serif" font-size="32">
+    <text x="68" y="120" text-anchor="end">HO</text>
+    <text x="443.914" y="120" text-anchor="middle">O</text>
+  </g>
+  <use href="#phenyl" x="248.172" y="146" fill="#f9e3e8" stroke="#ae0b2a"/>
+  <use href="#phenyl" x="636.172" y="146" fill="#e0ecf8" stroke="#19191d"/>
+  <path d="M351 146H415M398 137 415 146 398 155" stroke="#19191d" stroke-width="3.2" stroke-linejoin="round" fill="none"/>
+
+  <g fill="#fff" stroke="#ae0b2a" stroke-width="1.7">
+    <rect x="168" y="56" width="160" height="180" fill="#ae0b2a" fill-opacity=".042" stroke-dasharray="6 5"/>
+    <rect x="163" y="51" width="10" height="10"/>
+    <rect x="163" y="231" width="10" height="10"/>
+    <rect x="323" y="51" width="10" height="10"/>
+    <rect x="323" y="231" width="10" height="10"/>
+  </g>
+  <path transform="translate(332 239) scale(.92)" d="M0 0 12 44 20 28 38 22Z" fill="#ae0b2a" stroke="white" stroke-width="2.8" stroke-linejoin="round"/>
+</svg>

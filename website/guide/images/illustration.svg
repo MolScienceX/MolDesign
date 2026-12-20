@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="416" viewBox="0 20 620 408" color="#F7F7F7">
+
+          <g color="#AE0B2A" stroke="currentColor" stroke-width="2.45" fill="white">
+            <rect x="123" y="92" width="224" height="252" fill="currentColor" fill-opacity="0" stroke-dasharray="6 5"/>
+            <rect x="118" y="87" width="10" height="10"/>
+            <rect x="342" y="87" width="10" height="10"/>
+            <rect x="118" y="339" width="10" height="10"/>
+            <rect x="342" y="339" width="10" height="10"/>
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round">
+            <path d="M79 308 148.4 268M321.6 168 389 129M427 129 494.8 168 581.4 118M488 164v84m13.6-84v84"/>
+            <path color="#AE0B2A" d="M235 118 321.6 168V268L235 318 148.4 268V168Z M235 134.2 307.6 176.1M307.6 259.9 235 301.8M162.4 259.9V176.1"/>
+          </g>
+          <g fill="currentColor" font-family="Arial, sans-serif" font-size="36" text-anchor="middle">
+            <text x="49" y="331">HO</text>
+            <text x="408.2" y="94">H</text>
+            <text x="408.2" y="131">N</text>
+            <text x="494.8" y="281">O</text>
+          </g>
+          <path color="#AE0B2A" d="M351 348 362 389 370 374 386 369Z" fill="currentColor" stroke="#fff" stroke-width="2.8" stroke-linejoin="round"/>
+        </svg>

@@ -10,6 +10,10 @@
   <a href="https://des.molscience.org/">官网</a> · <a href="https://des.molscience.org/features">七段操作实录</a> · <a href="https://github.com/MolScienceX/MolDesign/releases">所有版本</a> · <a href="https://github.com/MolScienceX/MolDesign/issues">反馈</a> · <a href="https://des.molscience.org/en/">English</a>
 </p>
 
+<p align="center">
+  <strong><a href="website/guide/pdf/MolDesign-使用手册.pdf">中文使用指南 · PDF</a></strong> · <a href="website/guide/pdf/MolDesign-User-Guide.pdf">English user guide · PDF</a> · <strong><a href="website/FAQ.md">常见问题 / FAQ</a></strong> · <a href="website/README.md">练习文件</a>
+</p>
+
 ## 课件里的结构式，还能改吗？
 
 在 PowerPoint 里双击非那西丁的结构式，删掉乙氧基末端的一个碳，就能把 **–OCH₂CH₃** 改成 **–OCH₃**。保存后，幻灯片会显示修改后的结构。
@@ -61,6 +65,16 @@ Get-FileHash .\MolDesign-1.12.6-x64.exe -Algorithm SHA256
 
 </details>
 
+## 使用指南与常见问题
+
+第一次画结构式，可以先打开[苯酚练习文件](website/guide/examples/01-苯酚.mold)，对照[中文手册](website/guide/pdf/MolDesign-使用手册.pdf)第 8–10 页，试着画出苯环、接上羟基，再保存重开。
+
+| 想了解什么 | 去哪里看 |
+| --- | --- |
+| 安装时权限不足、模板在哪里、常用快捷键、粘贴后无法编辑 | [常见问题 / FAQ](website/FAQ.md) |
+| 在 Word、PowerPoint 或 WPS 里继续编辑分子 | [中文手册](website/guide/pdf/MolDesign-使用手册.pdf)第 18 页起 · [非那西丁示例](website/guide/examples/10-非那西丁.mold) |
+| 跟着手册练习绘图、色谱和文件交换 | [中文练习文件](website/guide/examples) · [English user guide](website/guide/pdf/MolDesign-User-Guide.pdf) · [Practice files](website/guide/en/examples) |
+
 ## 从源码运行
 
 准备 Git、Node.js 24.20.0 或更高版本和 npm。首次安装依赖需要访问 npm 和 Electron 下载源。
@@ -109,6 +123,7 @@ npm run dev:web
 | [shared](shared) | 跨平台类型、模板与中英文文案 |
 | [native](native) · [resources](resources) | Windows Office 助手及 OLE 源码、构建脚本和校验资源 |
 | [tests](tests) | 单元、契约、端到端及原生测试 |
+| [website](website) | 中英文官网、使用指南、练习文件和常见问题 |
 
 </details>
 

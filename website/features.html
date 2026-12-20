@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="了解 MolDesign 的反应式填色、文档内编辑、核磁预测、薄层色谱、同位素分析、文件兼容和结构透视，观看七段实机演示。">
+  <title>功能简介 · 分子设计 MolDesign</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='white'/%3E%3Cpath d='M22 15h19q5 0 2 5l-9 16q-2.5 4-5 0l-10-16q-3-5 3-5M4 44l10-17q2-4 5 0l9 17q2 5-3 5H7q-5 0-3-5M37 44l9-17q2-4 5 0l10 17q2 5-3 5H40q-5 0-3-5' fill='black'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/navigation.css">
+  <link rel="alternate" hreflang="zh-CN" href="features.html">
+  <link rel="alternate" hreflang="en" href="en/features.html">
+  <script src="assets/js/features.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="分子设计首页">
+        <svg viewBox="24 161 685 400" aria-hidden="true">
+          <path d="M475 166l-23-4-20 2-177 4-17 6-13 13-6 17v13l6 17 27 44 11 22 23 37 40 71 11 13 8 5 13 4 19-2 13-7 8-8 84-161 17-36 1-16-4-14-5-8Z"/>
+          <path d="M150 297l-10 7-8 11-72 128-2 1-7 15-10 15-2 6-6 8-7 18v18l7 16 12 11 9 4 11 2 214-1 16-5 15-13 6-14v-20l-6-15-2-1-6-13-96-164-12-12-14-6h-19Z"/>
+          <path d="M531 299l-10 9-8 12-97 177-4 13v13l5 15 12 13 21 8 220 1 6-1 16-8 8-9 6-13 1-17-3-12-113-185-13-14-12-6-12-2-9 1Z"/>
+        </svg>
+        <span>分子设计</span> <span lang="en">MolDesign</span>
+      </a>
+      <nav class="primary-nav" aria-label="主导航">
+        <a class="nav-item home-link" href="index.html">首页</a>
+        <a class="nav-item features-link" href="features.html" aria-current="page">功能简介</a>
+        <a class="nav-item guide-link" href="guide/index.html">使用指南</a>
+        <a class="nav-item faq-link" href="faq.html">常见问题</a>
+      </nav>
+      <div class="tools">
+        <a class="github" href="https://github.com/MolScienceX/MolDesign" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看源代码">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .3a12 12 0 0 0-3.79 23.39c.6.1.82-.26.82-.58l-.02-2.24c-3.34.73-4.04-1.42-4.04-1.42-.54-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.18.78.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22l-.02 3.29c0 .32.22.69.83.58A12 12 0 0 0 12 .3Z"/>
+          </svg>
+          <span>GitHub</span>
+          <svg class="external" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 13 13 3M4 3h9v9"/>
+          </svg>
+        </a>
+        <a class="language" href="en/features.html" hreflang="en" lang="en" aria-label="Switch to English">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/>
+            <ellipse cx="12" cy="12" rx="4.25" ry="9.5"/>
+            <path d="M2.5 12h19"/>
+          </svg>
+          <span>English</span>
+        </a>
+      </div>
+    </header>
+    <main class="catalog">
+      <div class="feature-menu">
+        <h1><span class="accent">功能</span>简介</h1>
+        <nav aria-label="选择功能">
+          <a href="#color" data-section="color"><span>01</span>反应式填色<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#office" data-section="office"><span>02</span>文档内编辑<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#nmr" data-section="nmr"><span>03</span>核磁共振谱预测<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#tlc" data-section="tlc"><span>04</span>薄层色谱绘制<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#isotopes" data-section="isotopes"><span>05</span>同位素分析<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#chemdraw" data-section="chemdraw"><span>06</span>ChemDraw 文件<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#perspective" data-section="perspective"><span>07</span>结构透视<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        </nav>
+        <div class="picker" hidden>
+          <label><select aria-label="选择功能">
+            <option value="color">01　反应式填色</option>
+            <option value="office">02　文档内编辑</option>
+            <option value="nmr">03　核磁共振谱预测</option>
+            <option value="tlc">04　薄层色谱绘制</option>
+            <option value="isotopes">05　同位素分析</option>
+            <option value="chemdraw">06　ChemDraw 文件</option>
+            <option value="perspective">07　结构透视</option>
+          </select><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 6 6 6 6-6"/></svg></label>
+          <button type="button" data-step="-1" aria-label="上一项"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+          <button type="button" data-step="1" aria-label="下一项"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="examples" aria-live="polite">
+        <section class="feature" id="color" aria-labelledby="color-title">
+          <div class="molecule"><img src="images/color.svg" width="740" height="304" alt="从苯甲醇到苯甲醛，反应物与产物的苯环分别以两种颜色标记。"></div>
+          <h2 id="color-title">用颜色标记苯环</h2>
+          <p>苯甲醇氧化为苯甲醛时，苯环保留，侧链发生变化。选中反应物和产物的苯环，分别填色或交换颜色，方便讲解时对照。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/color.mp4" aria-label="观看实录，反应式填色"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:14</span></a>
+            <a class="lesson-link" href="guide/index.html#color">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="feature" id="office" aria-labelledby="office-title">
+          <div class="molecule"><img src="images/office.svg" width="740" height="304" alt="非那西丁的乙氧基被选中，可在文稿中双击编辑。"></div>
+          <h2 id="office-title">在 Office 和 WPS 中编辑</h2>
+          <p>在 Word、PowerPoint、WPS 文字或 WPS 演示中，将结构式粘贴为嵌入对象。双击打开 MolDesign，编辑后关闭窗口并选择「保存全部」。</p>
+          <p class="detail">保存并重开演示文稿后，再次双击同一结构，核对编辑窗口与幻灯片中的显示是否一致。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/office.mp4" aria-label="观看实录，文档内编辑"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:15</span></a>
+            <a class="lesson-link" href="guide/index.html#powerpoint">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="feature" id="nmr" aria-labelledby="nmr-title">
+          <div class="molecule"><img src="images/nmr.svg" width="740" height="304" alt="苯乙醚的预测氢谱，4.050 ppm 处的信号与亚甲基氢同时高亮。"></div>
+          <h2 id="nmr-title">从谱峰找到对应原子</h2>
+          <p>离线预测 ¹H 和 ¹³C 核磁共振谱。在苯乙醚的预测氢谱上，将指针移到 4.050 ppm 处，与氧相邻的亚甲基氢会同步高亮。</p>
+          <p class="detail">预测值仅供参考，信号归属请结合实验谱图判断。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/nmr.mp4" aria-label="观看实录，核磁共振谱预测"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:07</span></a>
+            <a class="lesson-link" href="guide/index.html#nmr">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="feature" id="tlc" aria-labelledby="tlc-title">
+          <div class="molecule"><img src="images/tlc.svg" width="740" height="304" alt="四条泳道的比移值从左到右依次为 0.34、0.51、0.68 和 0.34。"></div>
+          <h2 id="tlc-title">拖动斑点，读取比移值</h2>
+          <p>在画布上绘制薄层色谱板，调整泳道和斑点位置。拖动斑点时，比移值（Rf）随位置更新，方便比较不同样品的迁移距离。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/tlc.mp4" aria-label="观看实录，薄层色谱绘制"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:07</span></a>
+            <a class="lesson-link" href="guide/index.html#tlc">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="feature" id="isotopes" aria-labelledby="isotopes-title">
+          <div class="molecule"><img src="images/isotopes.svg" width="740" height="304" alt="氯苯的两根主要峰约为 3 比 1，溴苯的两根主要峰接近等高。"></div>
+          <h2 id="isotopes-title">比较氯苯与溴苯的峰高</h2>
+          <p>在「基本属性」中查看同位素的质量分布和相对峰强度。把氯苯中的氯换成溴，两根主要峰的强度比从约 3∶1 变为接近 1∶1。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/isotopes.mp4" aria-label="观看实录，同位素分析"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:09</span></a>
+            <a class="lesson-link" href="guide/index.html#isotope">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="feature" id="chemdraw" aria-labelledby="chemdraw-title">
+          <div class="molecule"><img src="images/chemdraw.svg" width="740" height="304" alt="在阿司匹林的苯环上添加氟取代基。"></div>
+          <h2 id="chemdraw-title">继续编辑 CDX 与 CDXML</h2>
+          <p>打开 ChemDraw 格式的文件后，可以继续添加化学键、替换原子，再另存为 CDX 或 CDXML。示例中，阿司匹林的苯环上增加了一个氟取代基。</p>
+          <p class="detail">转换包含复杂排版或特殊标记的文件时，请保留原稿并核对结果。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/chemdraw.mp4" aria-label="观看实录，ChemDraw 文件"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:10</span></a>
+            <a class="lesson-link" href="guide/index.html#chemdraw">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="feature" id="perspective" aria-labelledby="perspective-title">
+          <div class="molecule"><img src="images/perspective.svg" width="740" height="304" alt="蒽的三个稠合环及其倾斜后的二维投影。"></div>
+          <h2 id="perspective-title">调整结构式的二维投影</h2>
+          <p>选中蒽的三个稠合环，沿 X、Y 轴调整倾角，观察结构式在二维画布上的投影变化。</p>
+          <p class="detail">MolDesign 可读取 Molfile 中已有的三维坐标。3D 显示功能正在开发中。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/perspective.mp4" aria-label="观看实录，结构透视"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:09</span></a>
+            <a class="lesson-link" href="guide/index.html#perspective">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <p class="team"><span>分子科学 MolScience</span><span>人工智能化学（ChemAI）团队</span></p>
+      <p class="copyright" lang="en">© 2026 MolScience</p>
+    </footer>
+  </div>
+  <dialog aria-labelledby="demo-title">
+    <div class="video-heading"><strong id="demo-title">功能简介</strong><form method="dialog"><button autofocus aria-label="关闭演示"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form></div>
+    <video playsinline muted controls preload="none" aria-labelledby="demo-title"></video>
+    <p class="credit" data-source="nmr" hidden>核磁预测数据来自 <a href="https://www.nmrshiftdb.org/" target="_blank" rel="noopener noreferrer">nmrshiftdb2</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/MolScienceX/MolDesign/blob/v1.12.5/build/NMRShiftDB-DATA-LICENSE.txt">nmrshiftdb2 Database License</a></p>
+  </dialog>
+</body>
+</html>

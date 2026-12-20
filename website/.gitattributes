@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.pdf binary
+*.gif binary
+*.mp4 binary
+*.png binary
+*.webp binary
+*.mold binary
+*.cdx binary
+*.cdxml -text
+*.smi -text
