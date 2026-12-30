@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { message, setSessionLocale, type UiLocale } from '../../../../../shared/i18n'
+import { ResultTitleBar } from '../shell/TitleBar'
 import { ChemicalPropertiesResult } from './ChemicalPropertiesResult'
 import { chemicalPropertiesText } from './chemicalPropertiesText'
 import type { ChemicalPropertiesResultWindowApi } from './chemicalPropertiesResultWindowApi'
@@ -43,9 +44,7 @@ export function ChemicalPropertiesResultWindowApp({ api }: { api: ChemicalProper
   const text = chemicalPropertiesText[locale]
   return (
     <div className="properties-native-result" data-testid="properties-native-result">
-      <header className="properties-native-toolbar">
-        <strong data-testid="properties-native-title">{text.title}</strong>
-      </header>
+      <ResultTitleBar title={text.title} titleId="properties-native-title" api={api} />
       <main className="properties-native-body" tabIndex={0}>
         {ready
           ? <ChemicalPropertiesResult state={state} locale={locale} />

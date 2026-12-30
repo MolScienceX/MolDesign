@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { closeApps, expectStructure, launchApp, mockSaveDialog, waitForTabEditor } from './helpers'
+import { closeApps, expectStructure, launchApp, mockSaveDialog, waitForTabEditor, closeTab, expectTitleAfterSave } from './helpers'
 import { canvasAtomFill, svgAtomFill } from './helpers/presentation'
 
 test.afterEach(closeApps)
@@ -54,8 +54,8 @@ test('A 删除原子后保存重开，另一分子的颜色仍在', async () => 
   } else {
     await downloadFile(page, fileName, filePath, save)
   }
-  await expect(page).toHaveTitle(`${fileName} - 分子设计（MolDesign）`)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await expectTitleAfterSave(page, fileName)
+  await closeTab(page)
   await expect(page).toHaveTitle('未命名 - 分子设计（MolDesign）')
   await page.getByTestId('new-document-tab').click()
   await waitForTabEditor(page, page.getByRole('tab').nth(1))
@@ -64,10 +64,10 @@ test('A 删除原子后保存重开，另一分子的颜色仍在', async () => 
     await app.evaluate(({ dialog }, source) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [source] })
     }, filePath)
-    await fileCommand(page, /^打开/)
+    await fileCommand(page, /^打开(?:\s|$)/)
   } else {
     const choosing = page.waitForEvent('filechooser')
-    await fileCommand(page, /^打开/)
+    await fileCommand(page, /^打开(?:\s|$)/)
     await (await choosing).setFiles(filePath)
   }
   await expect(page).toHaveTitle(`${fileName} - 分子设计（MolDesign）`)

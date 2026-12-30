@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { composeNmrSvg, formatPeakTable } from '../../packages/core/src/services/nmr/nmrExport'
-import type { NmrPrediction, NmrSignal } from '../../packages/core/src/services/nmr/src'
+import { composeNmrSvg, formatPeakTable } from '../fixtures/nmrImages'
+import type { NmrPrediction, NmrSignal } from '../../packages/MolSpect-NMR-offline/src'
 
 function signal(overrides: Partial<NmrSignal>): NmrSignal {
   return {

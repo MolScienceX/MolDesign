@@ -68,11 +68,7 @@ describe('插件架构边界（P0-04）', () => {
   })
 
   it('core 直连网络调用逐文件逐行登记，只允许既有本地静态资源', () => {
-    const allowed: Record<string, Record<number, string>> = {
-      'packages/core/src/services/nmr/nmrService.ts': { 26: '本地静态谱库 ./nmr-data/*.hose.json' },
-      'packages/core/src/services/nmr/nmr.worker.ts': { 31: 'Worker 内加载本地静态谱库' },
-      'packages/core/src/services/nmr/src/index.ts': { 19: '注释中的平台接口示例，不是实际调用' },
-    }
+    const allowed: Record<string, Record<number, string>> = {}
     const offenders: string[] = []
     for (const file of walk(CORE)) {
       const rel = relative(file)

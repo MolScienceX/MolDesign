@@ -31,3 +31,8 @@ export interface OfficeInsertRequest {
   documentPath: string
   moleculePath: string
 }
+
+/** Host-only temporary output. Keys are namespaced by the sending window. */
+export type TemporaryNmr = (key: string, action: 'keep' | 'take' | 'discard', content?: string, until?: number) => Promise<string | null>
+
+export type OfficialPackage = import('./officialState').PackageService

@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { closeApps, isBrowser, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor } from './helpers'
+import { closeApps, isBrowser, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor, closeTab, expectTitleAfterSave } from './helpers'
 import { binaryPlugin, conformers, sampleKet } from '../fixtures/pluginMold'
 import { buildMoldContainer, parseMoldContainer } from '../../packages/core/src/services/document/mold/moldContainer'
 
@@ -240,13 +240,13 @@ test('Web 保存关闭后重开带 Ph 的图稿，保留附着键和收合状态
   await dialog.getByRole('button', { name: '下载', exact: true }).click()
   const download = await downloadEvent
   const bytes = await readFile((await download.path())!)
-  await expect(page).toHaveTitle('web-attached-ph.mold - 分子设计（MolDesign）')
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await expectTitleAfterSave(page, 'web-attached-ph.mold')
+  await closeTab(page)
   await expect(page).not.toHaveTitle('web-attached-ph.mold - 分子设计（MolDesign）')
   const chooserEvent = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: '≡ 菜单' }).click()
   await page.locator('.menu-primary').getByRole('button', { name: '文件' }).click()
-  await page.locator('.menu-command-list').getByRole('button', { name: /^打开/ }).click()
+  await page.locator('.menu-command-list').getByRole('button', { name: /^打开(?:\s|$)/ }).click()
   await (await chooserEvent).setFiles({ name: 'web-attached-ph.mold', mimeType: 'application/octet-stream', buffer: bytes })
   await expect.poll(() => readGroupDocument(page)).toMatchObject({
     atoms: Array.from({ length: 8 }, () => ({})),
@@ -308,7 +308,7 @@ for (const [id, query, atoms, bonds, label] of [
       await saveAs(page, app!, filePath)
       const wasDirty = (await page.title()).startsWith('*')
       const tabTestId = (await page.locator('.document-tab.active').getAttribute('data-testid'))!
-      await page.locator('.document-tab.active .document-tab-close').click()
+      await closeTab(page)
       if (wasDirty) await page.getByTestId('unsaved-discard').click()
       await expect(page.getByTestId(tabTestId)).toHaveCount(0)
       await expect(page).not.toHaveTitle(`${path.basename(filePath)} - 分子设计（MolDesign）`)
@@ -383,7 +383,7 @@ for (const withPlugins of [false, true]) {
       expect(persisted?.files).toEqual(plugin.files)
     }
 
-    await page.locator('.document-tab.active .document-tab-close').click()
+    await closeTab(page)
     await expect(page).not.toHaveTitle(`${path.basename(filePath)} - 分子设计（MolDesign）`)
     await openFile(page, app!, filePath)
     await expect.poll(() => readGroupDocument(page)).toMatchObject({

@@ -6,8 +6,9 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/MolScienceX/MolDesign/releases/download/v1.12.6/MolDesign-1.12.6-x64.exe">下载 MolDesign 1.12.6</a></strong> · Windows x64<br>
-  <a href="https://des.molscience.org/">官网</a> · <a href="https://des.molscience.org/features">七段操作实录</a> · <a href="https://github.com/MolScienceX/MolDesign/releases">所有版本</a> · <a href="https://github.com/MolScienceX/MolDesign/issues">反馈</a> · <a href="https://des.molscience.org/en/">English</a>
+  <strong><a href="https://github.com/MolScienceX/MolDesign/releases/download/v1.12.8/MolDesign-1.12.8-x64.exe">下载 MolDesign 1.12.8</a></strong> · Windows x64 稳定版<br>
+  Linux x64 试用版 · <a href="https://github.com/MolScienceX/MolDesign/releases/download/v1.12.8/moldesign_1.12.8_amd64.deb">Debian / Ubuntu (.deb)</a> · <a href="https://github.com/MolScienceX/MolDesign/releases/download/v1.12.8/MolDesign-1.12.8-linux-x64.tar.gz">压缩包 (.tar.gz)</a><br>
+  <a href="https://des.molscience.org/">官网</a> · <a href="https://des.molscience.org/features">十一段操作实录</a> · <a href="https://github.com/MolScienceX/MolDesign/releases">所有版本</a> · <a href="https://github.com/MolScienceX/MolDesign/issues">反馈</a> · <a href="https://des.molscience.org/en/">English</a>
 </p>
 
 <p align="center">
@@ -36,7 +37,7 @@
 
 苯乙醚的预测氢谱中，**1.280 ppm** 对应末端甲基，**4.050 ppm** 对应邻氧亚甲基。请结合实验谱图确认归属。
 
-## 再试五个例子
+## 再试九个例子
 
 | 操作实录 | 在 MolDesign 里试一试 |
 | --- | --- |
@@ -45,22 +46,26 @@
 | [同位素分布](https://des.molscience.org/features#isotopes) | 在「基本属性」里比较氯苯和溴苯。把氯换成溴，两根主峰的强度比从约 3∶1 变为接近 1∶1。 |
 | [ChemDraw](https://des.molscience.org/features#chemdraw) | 打开 CDX 或 CDXML 文件，给阿司匹林的苯环加上氟取代基，再另存。转换后请核对复杂排版和特殊标记。 |
 | [结构透视](https://des.molscience.org/features#perspective) | 选中蒽的三个稠合环，调整 X、Y 轴倾角，观察二维投影的变化。 |
+| [实验仪器](https://des.molscience.org/features#equipment) | 长按 TLC 图标，选取烧瓶、冷凝管等器材，拼出实验装置。 |
+| [分子模板](https://des.molscience.org/features#templates) | 单击 SL，从 25 类、399 个内置结构中选取咖啡因，放到画布上继续编辑。 |
+| [快捷键](https://des.molscience.org/features#keys) | 查看和调整常用命令的快捷键。 |
+| [插件管理](https://des.molscience.org/features#plugins) | 管理随附的 MolSpect-NMR-offline 插件，离线预测氢谱和碳谱。 |
 
-还可以长按左侧 TLC 图标，选取烧瓶、冷凝管等器材，拼出实验装置。保存为 [`.mold`](FORMAT-MOLD.md) 后，分子、斑点和器材都能继续编辑。需要插图时可导出 SVG 或 PNG。
-
-<sub>操作实录录制于 1.12.5。<a href="https://github.com/MolScienceX/MolDesign/releases/tag/v1.12.6">1.12.6</a> 已修复 PowerPoint 重开后再次编辑时预览未更新的问题。</sub>
+保存为 [`.mold`](FORMAT-MOLD.md) 后，分子、斑点和器材都能继续编辑。需要插图时可导出 SVG 或 PNG。
 
 ## 下载与安装
 
-在 Windows 10 / 11（64 位）电脑上，从[官网](https://des.molscience.org/)或 [GitHub Releases](https://github.com/MolScienceX/MolDesign/releases/latest) 下载安装程序。保存工作并关闭 Office 和 WPS，再运行安装程序。
+**Windows x64 稳定版**适用于 Windows 10 / 11。下载页首的安装程序，核对 SHA-256，保存工作并关闭 Office 和 WPS 后运行。本版安装程序未签名，Windows 可能提示未知发布者。
+
+**Linux x64 试用版**提供 .deb 和 .tar.gz 两种格式。只需下载其中一种，对照 [SHA256SUMS](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.8/SHA256SUMS) 核验。Linux 不支持 Windows Office 嵌入编辑或 Windows 自动更新。多用户共用安装目录和插件可用性等限制见 [1.12.8 发布说明](https://github.com/MolScienceX/MolDesign/releases/tag/v1.12.8)。
 
 <details>
 <summary>核对 GitHub 安装包的 SHA-256</summary>
 
-下载 [1.12.6 校验文件](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.6/MolDesign-1.12.6-x64.exe.sha256)，在安装包所在目录打开 PowerShell，将以下命令的结果与校验文件对照。
+下载 [1.12.8 校验文件](https://github.com/MolScienceX/MolDesign/releases/download/v1.12.8/MolDesign-1.12.8-x64.exe.sha256)，在安装包所在目录打开 PowerShell，将以下命令的结果与校验文件对照。
 
 ```powershell
-Get-FileHash .\MolDesign-1.12.6-x64.exe -Algorithm SHA256
+Get-FileHash .\MolDesign-1.12.8-x64.exe -Algorithm SHA256
 ```
 
 </details>
@@ -99,6 +104,7 @@ npm run dev:web
 | `npm run build` | 校验原生组件，编译 Electron 桌面程序 |
 | `npm run check:licenses`、`npm run check:package` | 检查许可与安装资源 |
 | `npm run dist` | 在 Windows x64 上生成 NSIS 安装包，位于 `release/` |
+| `npm run dist:linux` | 在 Linux 或带 Ubuntu WSL 的 Windows 上生成 x64 试用包及校验文件，位于 `release/linux/` |
 
 首次在 Windows 打包前，请执行 `node node_modules/electron/install.js`，将锁定版本的 Electron 运行时准备到 `node_modules/electron/dist/`。随后执行 `npm run dist`。
 
@@ -138,5 +144,5 @@ npm run dev:web
 除单独注明的部分外，项目代码采用 [Apache License 2.0](LICENSE)，允许商业使用。再分发请遵守第 4 条，附带许可证，标注修改并保留适用声明。分发衍生作品时可将相关[项目署名](NOTICE)保留在随附的 NOTICE、源代码、文档或符合条件的界面中。名称及标志的使用见[品牌声明](build/BRAND_NOTICE.txt)。
 
 - Ketcher、Indigo 等组件保留原许可。内置结构模板由 [Ketcher 模板提取脚本](scripts/extract-templates.mjs)生成。详见[第三方声明](build/THIRD_PARTY_NOTICES.txt)及 [Noto 字体许可](packages/core/src/assets/fonts/OFL.txt)。
-- NMR 集成模块采用 [MIT](build/NMR-MIT.txt)。[核磁数据及来源](packages/core/src/public/nmr-data/README.md)由 [nmrshiftdb2 Database License](build/NMRShiftDB-DATA-LICENSE.txt) 单独许可，使用数据时请留意第 4.4、4.5 条。Contains information from nmrshiftdb2 (www.nmrshiftdb.org), made available under the nmrshiftdb2 Database License.
+- NMR 集成模块采用 [MIT](build/NMR-MIT.txt)。[核磁数据及来源](packages/MolSpect-NMR-offline/nmr-data/README.md)由 [nmrshiftdb2 Database License](build/NMRShiftDB-DATA-LICENSE.txt) 单独许可，使用数据时请留意第 4.4、4.5 条。Contains information from nmrshiftdb2 (www.nmrshiftdb.org), made available under the nmrshiftdb2 Database License.
 - 同位素数据见 [NIST 来源、修改说明与许可](packages/core/src/public/isotope-data/NIST-ISOTOPE-DATA-NOTICE.txt)。

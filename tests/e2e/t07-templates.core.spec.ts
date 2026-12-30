@@ -27,7 +27,7 @@ test('实验模板与结构模板相邻，实验分类可进入返回并切回�
   await panel.getByTitle('返回分类').click()
   await panel.getByTestId('experimental-category-equipment').click()
   await expect(panel.locator('header strong')).toHaveText('化学器材')
-  await expect(panel.locator('.experimental-equipment-tile')).toHaveCount(30)
+  await expect(panel.locator('.experimental-equipment-tile')).toHaveCount(54)
   await panel.getByTitle('收起实验模板').click()
   await expect(panel).toHaveCount(0)
   await expect(experimental).toBeFocused()
@@ -130,7 +130,7 @@ test('化学器材从首帧开始稳定三列，返回分类重进不跳宽', as
       return { frames, stop: () => cancelAnimationFrame(frame) }
     })
     await panel.getByTestId('experimental-category-equipment').click()
-    await expect(panel.locator('.experimental-equipment-tile')).toHaveCount(30)
+    await expect(panel.locator('.experimental-equipment-tile')).toHaveCount(54)
     await expect.poll(() => monitor.evaluate(({ frames }) => frames.length)).toBeGreaterThanOrEqual(6)
     const frames = await monitor.evaluate(({ frames, stop }) => { stop(); return frames })
     await monitor.dispose()

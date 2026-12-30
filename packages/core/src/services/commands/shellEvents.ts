@@ -1,4 +1,4 @@
-import type { Nucleus } from '../nmr/src'
+import type { Nucleus } from '../nmr/nmrOperation'
 
 /**
  * 应用外壳事件表：每个事件名对应唯一载荷类型。
@@ -7,6 +7,7 @@ import type { Nucleus } from '../nmr/src'
 export interface ShellEventPayloads {
   'settings:open': { page?: 'style' | 'general' | 'presets' } | undefined
   'import:open': undefined
+  'retained:open': undefined
   'color:open': undefined
   'shortcuts:open': undefined
   'check:open': Record<string, string>
@@ -24,6 +25,7 @@ export interface ShellEventPayloads {
   'templates:open': undefined
   'experimental-templates:open': undefined
   'templates:save': undefined
+  'official-nmr:open': undefined
   'template-plugins:open': undefined
   'nmr:open': { nucleus: Nucleus }
   'bracket:rotate': { id: string }

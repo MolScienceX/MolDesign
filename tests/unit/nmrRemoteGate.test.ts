@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { NmrPredictor } from '../../packages/core/src/services/nmr/src'
+import { NmrPredictor } from '../../packages/MolSpect-NMR-offline/src'
 
 /**
  * A06 云端接缝守门员。
@@ -40,8 +40,8 @@ describe('远程 NMR 直连实现已移除（A06）', () => {
   it('NMR 生产服务模块不注册远程 provider', () => {
     for (const file of [
       'packages/core/src/services/nmr/nmrService.ts',
-      'packages/core/src/services/nmr/nmrWorkerClient.ts',
-      'packages/core/src/services/nmr/nmr.worker.ts',
+      'packages/core/src/plugins/officialNmr.ts',
+      'packages/MolSpect-NMR-offline/predict.worker.ts',
     ]) {
       const text = readFileSync(file, 'utf8')
       expect(text).not.toContain('registerProvider')

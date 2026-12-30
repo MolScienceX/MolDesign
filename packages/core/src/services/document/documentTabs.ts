@@ -1,14 +1,19 @@
+import { bindInstance, matchesInstance } from '../../ketcher/sessionOperations'
 import { DocumentHistory } from './documentHistory'
 import { getActiveAutosave } from './autosave'
 import type { Ketcher } from '../../ketcher'
 import { OLE_DOCUMENT_NAME } from '../../../../../shared/branding'
+import { message } from '../../../../../shared/i18n'
 import { editorService } from '../../ketcher/editorService'
 import { applyDocumentPresentation, defaultDocumentStyle, getColorOverrides, setColorOverrides } from './documentPresentation'
 import { confirmUnsaved, detachOleSession } from './documentPersistence'
-import { currentSnapshot, documentStore, emit, markDirty, reportError, resetActiveDocument, restoreSnapshot, syncDirty, type DocumentSnapshot } from './documentStore'
+import { currentSnapshot, documentStore, emit, enqueueCommand, markDirty, reportError, resetActiveDocument, restoreSnapshot, syncDirty, type DocumentSnapshot } from './documentStore'
+import { forgetDraftSaveNotice } from './draftSaveNotice'
 import { DEFAULT_SAVE_FORMAT } from './chemicalFormats'
-import { getDocumentFiles } from '../../platform'
-import { pathReference, type DocumentReference } from '../../platform/documents'
+import { captureDocumentOrigin, findBoundDocumentTab, isActiveDocumentOrigin, isDocumentEditorCurrent, type DocumentOperationOrigin } from './documentFileTargets'
+import { forgetRetainedDraft } from './retainedDrafts'
+import { emitShellEvent } from '../commands/shellEvents'
+import type { DocumentReference } from '../../platform/documents'
 
 /**
  * 把 editorService 单例绑定到指定标签。所有切换绑定的动作都必须走这里，
@@ -18,7 +23,7 @@ function bindEditor(tabId: string, instance: { ketcher: Ketcher; container: HTML
   const prior = documentStore.boundEditorTabId
   if (prior && prior !== tabId && documentStore.editorSessions.get(prior)) documentStore.editorSessions.suspend(prior)
   documentStore.editorSessions.activate(tabId)
-  editorService.init(instance.ketcher, instance.container)
+  bindInstance(instance)
   documentStore.boundEditorTabId = tabId
 }
 
@@ -27,7 +32,7 @@ export { assertEditorBoundToActiveTab } from './documentStore'
 export function registerEditor(tabId: string, ketcher: Ketcher, container: HTMLElement): void {
   if (!documentStore.tabOrder.includes(tabId)) return
   const previous = documentStore.editorSessions.get(tabId)?.adapter
-  const unchanged = previous?.ketcher === ketcher && previous.container === container
+  const unchanged = matchesInstance(previous, ketcher, container)
   if (!unchanged) {
     documentStore.editorChangeCleanups.get(tabId)?.()
     documentStore.editorSessions.dispose(tabId)
@@ -81,19 +86,6 @@ function fallbackSnapshot(id: string): DocumentSnapshot {
   }
 }
 
-async function beginTabOperation(): Promise<boolean> {
-  if (documentStore.busy) return false
-  documentStore.busy = true
-  emit()
-  return true
-}
-
-async function endTabOperation(): Promise<void> {
-  await syncDirty()
-  documentStore.busy = false
-  emit()
-}
-
 async function saveDraftBeforeSwitch(): Promise<void> {
   try {
     await getActiveAutosave()?.flush('tab-switch')
@@ -130,21 +122,18 @@ export function isPristineActiveTab(): boolean {
 
 /** 返回已打开该引用的标签 ID；没有则返回 null。 */
 export function findTabByReference(ref: DocumentReference): string | null {
-  for (const id of documentStore.tabOrder) {
-    const snapshot = id === documentStore.activeTabId ? documentStore : documentStore.snapshots.get(id)
-    const other = snapshot?.documentRef ?? (snapshot?.filePath ? pathReference(snapshot.filePath) : null)
-    if (other && getDocumentFiles().same(ref, other)) return id
-  }
-  return null
+  return findBoundDocumentTab(ref)
 }
 
 export async function createDocumentTab(): Promise<string | null> {
-  if (!await beginTabOperation()) return null
-  try {
-    return await createDocumentTabCore()
-  } finally {
-    await endTabOperation()
-  }
+  if (documentStore.busy) return null
+  let created: string | null = null
+  await enqueueCommand(async () => {
+    created = await createDocumentTabCore()
+    await syncDirty()
+    return created !== null
+  })
+  return created
 }
 
 export async function activateDocumentCore(id: string): Promise<boolean> {
@@ -166,12 +155,25 @@ export async function activateDocumentCore(id: string): Promise<boolean> {
 }
 
 export async function activateDocument(id: string): Promise<boolean> {
-  if (id === documentStore.activeTabId || !documentStore.tabOrder.includes(id) || !await beginTabOperation()) return false
-  try {
-    return await activateDocumentCore(id)
-  } finally {
-    await endTabOperation()
-  }
+  if (documentStore.busy || id === documentStore.activeTabId || !documentStore.tabOrder.includes(id)) return false
+  return enqueueCommand(async () => {
+    const activated = await activateDocumentCore(id)
+    await syncDirty()
+    return activated
+  })
+}
+
+/**
+ * 只处理占用提示里的“切到该标签”。点击时再次从当前标签状态确认目标仍由原持有标签占用；
+ * 排队期间标签关闭、改绑或换了占用者都不会跳到别的标签，也不会重放保存或重新授权写入。
+ */
+export async function activateOccupiedTarget(target: DocumentReference, holderTabId: string): Promise<boolean> {
+  return enqueueCommand(async () => {
+    if (findBoundDocumentTab(target) !== holderTabId) return false
+    const activated = await activateDocumentCore(holderTabId)
+    await syncDirty()
+    return activated
+  })
 }
 
 export async function activateOleSession(sessionId: string): Promise<boolean> {
@@ -183,12 +185,23 @@ export async function activateOleSession(sessionId: string): Promise<boolean> {
   return Boolean(await createDocumentTab())
 }
 
-export async function closeActiveDocumentCore(): Promise<boolean> {
-  if (!await confirmUnsaved()) return false
+export async function closeActiveDocumentCore(expected?: DocumentOperationOrigin): Promise<boolean> {
+  const confirmed = await confirmUnsaved()
+  if (!confirmed || (expected && !isActiveDocumentOrigin(expected))) {
+    await syncDirty()
+    return false
+  }
   await detachOleSession()
   if (documentStore.tabOrder.length === 1) await defaultDocumentStyle()
+  if (confirmed !== true && (!isActiveDocumentOrigin(confirmed) || !isDocumentEditorCurrent(confirmed) ||
+    confirmed.revision !== documentStore.revision || documentStore.boundEditorTabId !== confirmed.tabId)) {
+    emitShellEvent('document:notice', { message: message('retained.draftChanged') })
+    await syncDirty()
+    return false
+  }
   const closingIndex = documentStore.tabOrder.indexOf(documentStore.activeTabId)
-  void getActiveAutosave()?.removeDraft(documentStore.draftId).catch(reportError)
+  const closingDraftId = documentStore.draftId
+  void getActiveAutosave()?.removeDraft(closingDraftId).catch(reportError)
   documentStore.snapshots.delete(documentStore.activeTabId)
   documentStore.editorChangeCleanups.get(documentStore.activeTabId)?.()
   documentStore.editorChangeCleanups.delete(documentStore.activeTabId)
@@ -208,16 +221,23 @@ export async function closeActiveDocumentCore(): Promise<boolean> {
       applyDocumentPresentation()
     }
   }
+  forgetDraftSaveNotice(closingDraftId)
+  forgetRetainedDraft(closingDraftId)
+  await syncDirty()
   return true
 }
 
 export async function closeActiveDocument(): Promise<boolean> {
-  if (!await beginTabOperation()) return false
-  try {
-    return await closeActiveDocumentCore()
-  } finally {
-    await endTabOperation()
-  }
+  if (documentStore.busy) return false
+  const origin = captureDocumentOrigin()
+  return enqueueCommand(async () => {
+    // 连续两次 Ctrl+W 都可能在 busy 置位前入队；第二个任务不得关掉第一份关闭后切换出来的稿。
+    if (!isActiveDocumentOrigin(origin)) {
+      await syncDirty()
+      return false
+    }
+    return closeActiveDocumentCore(origin)
+  })
 }
 
 /** 关闭指定标签；非活动标签先激活再关（不依赖"只能关当前标签"）。 */
@@ -268,15 +288,21 @@ export function getDocumentFilePath(id: string): string | null {
 }
 
 export async function activateAdjacentDocument(offset: number): Promise<boolean> {
-  const index = documentStore.tabOrder.indexOf(documentStore.activeTabId)
-  const nextIndex = (index + offset + documentStore.tabOrder.length) % documentStore.tabOrder.length
-  return activateDocument(documentStore.tabOrder[nextIndex])
+  if (documentStore.busy) return false
+  return enqueueCommand(async () => {
+    const index = documentStore.tabOrder.indexOf(documentStore.activeTabId)
+    const nextIndex = (index + offset + documentStore.tabOrder.length) % documentStore.tabOrder.length
+    const activated = await activateDocumentCore(documentStore.tabOrder[nextIndex])
+    await syncDirty()
+    return activated
+  })
 }
 
-export function setOleSession(sessionId: string): void {
+export function setOleSession(sessionId: string, initialize?: () => void): void {
   resetActiveDocument(documentStore.activeTabId)
   documentStore.oleSessionId = sessionId
   documentStore.documentName = OLE_DOCUMENT_NAME
   documentStore.dirty = false
+  initialize?.()
   void syncDirty().catch(() => undefined)
 }

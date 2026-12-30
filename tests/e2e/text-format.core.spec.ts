@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { closeApps, launchApp } from './helpers'
+import { closeApps, launchApp, continueFromSavedCopy } from './helpers'
 import { exportSvg, newDocumentTab, openFile, saveMold, storedKet } from './helpers/documentStyle'
 
 test.afterEach(closeApps)
@@ -91,6 +91,7 @@ test('普通段落在原位编辑，四种对齐在不同缩放下保持落点�
   await expect.poll(currentAlignment).toBe('justify')
   const file = test.info().outputPath('paragraph.mold')
   await saveMold(page, app, file)
+  await continueFromSavedCopy(page, file)
   expect(await storedKet(file)).toContain('justify')
   await newDocumentTab(page)
   await page.getByRole('tab').first().locator('.document-tab-close').click()

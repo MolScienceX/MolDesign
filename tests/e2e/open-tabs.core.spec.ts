@@ -19,7 +19,7 @@ async function openFile(page: Page, app: ElectronApplication | undefined, filePa
     }, filePath)
   }
   const choosing = app ? undefined : page.waitForEvent('filechooser')
-  await fileCommand(page, /^打开/)
+  await fileCommand(page, /^打开(?:\s|$)/)
   if (choosing) await (await choosing).setFiles(filePath)
   await expect(page).toHaveTitle(`${path.basename(filePath)} - 分子设计（MolDesign）`, { timeout: 30_000 })
   await expect(page.getByTestId('document-state')).not.toHaveText('正在处理文档')

@@ -175,6 +175,7 @@ export function createBrowserPlatform(): PlatformServices {
     return selected
   }
   return {
+    keyPlatform: 'web',
     capabilities,
     dialogs: { openFileDialog, saveFileDialog: chooseDownload },
     documents: {

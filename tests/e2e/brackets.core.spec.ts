@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
-import { closeApps, launchApp, mockSaveDialog, saveThroughToolbar } from './helpers'
+import { closeApps, launchApp, mockSaveDialog, saveThroughToolbar, closeTab, expectTitleAfterSave } from './helpers'
 
 test.afterEach(closeApps)
 
@@ -136,7 +136,7 @@ test('保存的 graphics.json 只记录非 0 角度', async () => {
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     saved = (await (await download!).path())!
   }
-  await expect(page).toHaveTitle('bracket-rotate.mold - 分子设计（MolDesign）')
+  await expectTitleAfterSave(page, 'bracket-rotate.mold')
   const files = unzipSync(await readFile(saved))
   const graphics = JSON.parse(strFromU8(files['graphics.json'])) as { brackets: Array<{ angle?: number }> }
   expect(graphics.brackets).toHaveLength(1)
@@ -387,14 +387,14 @@ test('拖转到非直角后保存重开，框选和橡皮仍按新轮廓命中',
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     saved = (await (await download!).path())!
   }
-  await expect(page).toHaveTitle('bracket-drag-rotate.mold - 分子设计（MolDesign）')
+  await expectTitleAfterSave(page, 'bracket-drag-rotate.mold')
   const savedBytes = await readFile(saved)
   const graphics = JSON.parse(strFromU8(unzipSync(savedBytes)['graphics.json'])) as { brackets: Array<{ angle?: number }> }
   expect(graphics.brackets).toHaveLength(1)
   expect(Math.abs((graphics.brackets[0].angle ?? 0) - 30)).toBeLessThan(2)
 
   // 关闭已保存的标签后重开同一文件，确认角度从磁盘恢复。
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await expect(page).toHaveTitle('未命名 - 分子设计（MolDesign）')
   if (app) {
     await app.evaluate(({ dialog }, source) => {
@@ -402,7 +402,7 @@ test('拖转到非直角后保存重开，框选和橡皮仍按新轮廓命中',
     }, target)
   }
   const chooser = app ? undefined : page.waitForEvent('filechooser')
-  await fileCommand(page, /^打开/)
+  await fileCommand(page, /^打开(?:\s|$)/)
   if (chooser) await (await chooser).setFiles({ name: 'bracket-drag-rotate.mold', mimeType: 'application/octet-stream', buffer: savedBytes })
   await expect(page).toHaveTitle('bracket-drag-rotate.mold - 分子设计（MolDesign）')
   await expect.poll(async () => rotateDegrees((await bracketTransforms(page))[0])).toBeGreaterThan(28)

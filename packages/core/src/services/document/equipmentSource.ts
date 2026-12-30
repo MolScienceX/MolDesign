@@ -29,6 +29,30 @@ import thermometer from '../../assets/equipment/thermometer.svg?raw'
 import glassRod from '../../assets/equipment/glass-rod.svg?raw'
 import burette from '../../assets/equipment/burette.svg?raw'
 import buretteClamp from '../../assets/equipment/burette-clamp.svg?raw'
+import buchnerFunnel from '../../assets/equipment/buchner-funnel.svg?raw'
+import filterFlask from '../../assets/equipment/filter-flask.svg?raw'
+import chromatographyColumn from '../../assets/equipment/chromatography-column.svg?raw'
+import washBottle from '../../assets/equipment/wash-bottle.svg?raw'
+import volumetricPipette from '../../assets/equipment/volumetric-pipette.svg?raw'
+import graduatedPipette from '../../assets/equipment/graduated-pipette.svg?raw'
+import micropipette from '../../assets/equipment/micropipette.svg?raw'
+import nmrTube from '../../assets/equipment/nmr-tube.svg?raw'
+import cuvette from '../../assets/equipment/cuvette.svg?raw'
+import petriDish from '../../assets/equipment/petri-dish.svg?raw'
+import sampleVial from '../../assets/equipment/sample-vial.svg?raw'
+import centrifugeTube from '../../assets/equipment/centrifuge-tube.svg?raw'
+import dryingTube from '../../assets/equipment/drying-tube.svg?raw'
+import gasJar from '../../assets/equipment/gas-jar.svg?raw'
+import gasWashBottle from '../../assets/equipment/gas-wash-bottle.svg?raw'
+import desiccator from '../../assets/equipment/desiccator.svg?raw'
+import crucible from '../../assets/equipment/crucible.svg?raw'
+import mortarPestle from '../../assets/equipment/mortar-pestle.svg?raw'
+import heatingMantle from '../../assets/equipment/heating-mantle.svg?raw'
+import stirBar from '../../assets/equipment/stir-bar.svg?raw'
+import waterBath from '../../assets/equipment/water-bath.svg?raw'
+import electronicBalance from '../../assets/equipment/electronic-balance.svg?raw'
+import syringe from '../../assets/equipment/syringe.svg?raw'
+import spatula from '../../assets/equipment/spatula.svg?raw'
 
 function innerSvg(svg: string): string {
   return svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>'))
@@ -65,6 +89,30 @@ export const SOURCE_EQUIPMENT_MARKUP: Record<EquipmentKind, string> = {
   'glass-rod': innerSvg(glassRod),
   'burette': innerSvg(burette),
   'burette-clamp': innerSvg(buretteClamp),
+  'buchner-funnel': innerSvg(buchnerFunnel),
+  'filter-flask': innerSvg(filterFlask),
+  'chromatography-column': innerSvg(chromatographyColumn),
+  'wash-bottle': innerSvg(washBottle),
+  'volumetric-pipette': innerSvg(volumetricPipette),
+  'graduated-pipette': innerSvg(graduatedPipette),
+  'micropipette': innerSvg(micropipette),
+  'nmr-tube': innerSvg(nmrTube),
+  'cuvette': innerSvg(cuvette),
+  'petri-dish': innerSvg(petriDish),
+  'sample-vial': innerSvg(sampleVial),
+  'centrifuge-tube': innerSvg(centrifugeTube),
+  'drying-tube': innerSvg(dryingTube),
+  'gas-jar': innerSvg(gasJar),
+  'gas-wash-bottle': innerSvg(gasWashBottle),
+  'desiccator': innerSvg(desiccator),
+  'crucible': innerSvg(crucible),
+  'mortar-pestle': innerSvg(mortarPestle),
+  'heating-mantle': innerSvg(heatingMantle),
+  'stir-bar': innerSvg(stirBar),
+  'water-bath': innerSvg(waterBath),
+  'electronic-balance': innerSvg(electronicBalance),
+  'syringe': innerSvg(syringe),
+  'spatula': innerSvg(spatula),
 }
 
 /** A document can contain several copies of an asset with the same local paint-server IDs. */

@@ -1,0 +1,32 @@
+.linux-format {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 22px 24px;
+  text-align: right;
+  font: 14px var(--font-ui);
+}
+.linux-format::backdrop { background: rgb(0 0 0 / 28%); }
+.linux-format label { display: block; text-align: left; font-weight: 600; }
+.linux-format select {
+  display: block;
+  margin: 12px 0 20px;
+  padding: 7px;
+  min-width: 320px;
+  width: 100%;
+  font: 14px var(--font-ui);
+}
+.linux-format button {
+  padding: 7px 18px;
+  margin-left: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+}
+.linux-format button:last-child {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+}

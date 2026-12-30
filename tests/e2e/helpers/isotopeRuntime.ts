@@ -1,10 +1,12 @@
-import type { Ketcher } from 'ketcher-core'
+type Ketcher = NonNullable<Window['ketcher']>
 import { getIsotopeComposition, type IsotopeCompositionService } from '../../../packages/core/src/ketcher/isotopeComposition'
 import { getIsotopeTarget, type IsotopeTargetOrigin } from '../../../packages/core/src/ketcher/isotopeTarget'
 import { calculateIsotopeDistribution } from '../../../packages/core/src/services/check/isotopeDistribution'
 
 export { getIsotopeComposition, getIsotopeTarget, calculateIsotopeDistribution }
-export { ChemicalMimeType, KetSerializer, CoordinateTransformation, Vec2, fromAtomsAttrs } from 'ketcher-core'
+export { atomPosition, changeAtomToNitrogen } from '../../../packages/core/src/ketcher/testFixtures'
+import { fixture } from '../../../packages/core/src/ketcher/testFixtures'
+export const ketFormat = fixture.ketFormat
 export { createChemicalPropertiesRequest } from '../../../packages/core/src/ketcher/chemicalPropertiesRequest'
 export type { ChemicalPropertiesState, ChemicalPropertiesContext } from '../../../packages/core/src/ketcher/chemicalPropertiesRequest'
 

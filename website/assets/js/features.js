@@ -48,6 +48,10 @@
         e.preventDefault();
         dialog.querySelector('#demo-title').textContent = panel.querySelector('h2').textContent;
         dialog.querySelector('[data-source="nmr"]').hidden = panel.id !== 'nmr';
+        const web = panel.dataset.recording === 'web';
+        dialog.querySelector('[data-source="web"]').hidden = !web;
+        const legacy = dialog.querySelector('[data-source="legacy"]');
+        if (legacy) legacy.hidden = web;
         video.src = watch.href;
         dialog.showModal();
         video.play().catch(() => { /* Playback is also available from the native controls. */ });

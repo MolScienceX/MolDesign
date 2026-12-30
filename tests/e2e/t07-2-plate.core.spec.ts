@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
-import { closeApps, launchApp } from './helpers'
+import { closeApps, launchApp, closeTab, waitForTabEditor } from './helpers'
 import { openFile, saveMold, exportSvg } from './helpers/documentStyle'
 import { sampleMold } from '../fixtures/pluginMold'
 
@@ -100,7 +100,7 @@ test('拖入最小薄层色谱板：独立选中移动、撤销重做与保存�
   const first = await readMold(saved)
   expect(first.graphics?.plates).toHaveLength(1)
   expect(first.graphics?.plates[0]?.kind).toBe('tlc')
-  // New lanes use half the original default width. Old files keep their recorded width.
+  // halved the width of one new lane. Old files keep their recorded width.
   expect(first.graphics?.plates[0]?.width).toBeCloseTo(1.3)
   expect(initial.width).toBeCloseTo(1.3)
   expect(first.graphics?.plates[0]?.width).toBeCloseTo(initial.width)
@@ -118,7 +118,8 @@ test('拖入最小薄层色谱板：独立选中移动、撤销重做与保存�
   expect(molecules[0].bonds).toHaveLength(6)
 
   await page.getByTestId('new-document-tab').click()
-  await page.waitForTimeout(300)
+  // 新标签要等上一份图稿的草稿写完才建好，固定等 300 毫秒不够。
+  await waitForTabEditor(page, page.getByRole('tab').nth(1))
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
   await page.getByRole('tab').first().locator('.document-tab-name').click()
   await expect.poll(() => page.evaluate(() => window.ketcher!.editor.struct().atoms.size)).toBe(6)
@@ -130,7 +131,7 @@ test('拖入最小薄层色谱板：独立选中移动、撤销重做与保存�
   await expect.poll(() => page.evaluate(() => window.ketcher!.editor.struct().bonds.size)).toBe(2)
   await page.getByRole('tab').first().locator('.document-tab-name').click()
   await expect.poll(() => page.evaluate(() => window.ketcher!.editor.struct().atoms.size)).toBe(6)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await page.waitForTimeout(300)
   await openFile(page, app, saved)
   await page.waitForTimeout(400)
@@ -141,7 +142,7 @@ test('拖入最小薄层色谱板：独立选中移动、撤销重做与保存�
   expect(afterMove.x).not.toBeCloseTo(beforeMove.x, 2)
   const movedFile = info.outputPath('plate-a-moved.mold')
   await saveMold(page, app, movedFile, /^另存为/)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await page.waitForTimeout(300)
   await openFile(page, app, movedFile)
   await page.waitForTimeout(400)
@@ -158,7 +159,7 @@ test('只有一块板的空白稿保存重开仍可选中移动', async ({}, inf
   const before = await plateState(page)
   const saved = info.outputPath('plate-only.mold')
   await saveMold(page, app, saved)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await page.waitForTimeout(300)
   await openFile(page, app, saved)
   await page.waitForTimeout(400)
@@ -168,7 +169,7 @@ test('只有一块板的空白稿保存重开仍可选中移动', async ({}, inf
   expect(moved.x).toBeGreaterThan(before.x)
   const movedFile = info.outputPath('plate-only-moved.mold')
   await saveMold(page, app, movedFile, /^另存为/)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await page.waitForTimeout(300)
   await openFile(page, app, movedFile)
   await page.waitForTimeout(400)
@@ -422,7 +423,7 @@ test('TLC 单击和反向框选可删除整板，改名及单个斑点互不干�
   await expect.poll(snapshot).toEqual(original.slice(2))
   const file = info.outputPath('deleted.mold')
   await saveMold(page, app, file)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await openFile(page, app, file)
   await expect.poll(snapshot).toEqual(original.slice(2))
   expect(await page.evaluate(() => window.ketcher!.editor.struct().atoms.size)).toBe(6)

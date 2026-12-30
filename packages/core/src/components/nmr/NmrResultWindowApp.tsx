@@ -1,16 +1,17 @@
+import { useWindowReservation } from './useWindowReservation'
+import { ResultTitleBar } from '../shell/TitleBar'
+import { ResultPanel } from './ResultPanel'
+import { predictSnapshot, type ViewData } from './resultTask'
 import { useEffect, useRef, useState } from 'react'
-import { NmrResultView } from './NmrResultView'
-import { captureNmrStructureSvg } from './captureStructureSvg'
 import type { NmrResultWindowApi, NmrResultWindowInit } from './nmrResultWindowApi'
-import { acquireNmrLease, predictNmr, releaseNmrLease, type NmrProgressStage } from '../../services/nmr/nmrService'
-import { composeNmrPngBase64, composeNmrSvg, formatPeakTable, nmrExportBaseName } from '../../services/nmr/nmrExport'
+import type { NmrProgressStage } from '../../services/nmr/nmrService'
 import { nucleusLabel } from '../../services/nmr/nucleusLabel'
-import { message, setSessionLocale } from '../../../../../shared/i18n'
-import type { NmrPrediction } from '../../services/nmr/src'
+import { resultMessage as message, useResultLocale } from './resultLanguage'
+import { setSessionLocale } from '../../../../../shared/i18n'
 
 type State =
+  | { status: 'plugin'; result: ViewData | null }
   | { status: 'loading'; stage: NmrProgressStage }
-  | { status: 'ready'; prediction: NmrPrediction }
   | { status: 'error'; message: string }
 
 function errorText(error: unknown): string {
@@ -23,15 +24,13 @@ function errorText(error: unknown): string {
  * 没有文档打开/保存、Office 或安装通道。语言取主窗本次会话的生效语言。
  */
 export function NmrResultWindowApp({ api }: { api: NmrResultWindowApi }) {
+  useResultLocale()
   const [init, setInit] = useState<NmrResultWindowInit | null>(null)
   const [initError, setInitError] = useState<string | null>(null)
   const [state, setState] = useState<State>({ status: 'loading', stage: 'loading-db' })
   const [attempt, setAttempt] = useState(0)
-  const [licenseOpen, setLicenseOpen] = useState(false)
-  const [exportOpen, setExportOpen] = useState(false)
-  const [statusMessage, setStatusMessage] = useState<{ level: 'status' | 'error'; text: string } | null>(null)
-  const structureRef = useRef<HTMLDivElement>(null)
-  const leaseId = useRef(`nmr-result-${crypto.randomUUID()}`)
+  const reservation = useWindowReservation(init ? 'native-' + init.windowId : undefined, true)
+  const toolbar = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -54,106 +53,44 @@ export function NmrResultWindowApp({ api }: { api: NmrResultWindowApi }) {
   }, [api])
 
   useEffect(() => {
+    if (reservation === 'pending') return
+    if (reservation === 'failed') {
+      setState({ status: 'error', message: 'MolSpect-NMR-offline' })
+      return
+    }
     if (!init) return
-    if (init.failPrediction) {
+    if (init.failPrediction && attempt === 0) {
       setState({ status: 'error', message: 'diagnostic prediction failure' })
       return
     }
     let cancelled = false
-    let released = false
-    acquireNmrLease(init.nucleus, leaseId.current)
-    const releaseOnce = () => {
-      if (!released) {
-        released = true
-        releaseNmrLease(init.nucleus, leaseId.current)
-      }
-    }
     setState({ status: 'loading', stage: 'loading-db' })
-    const work = predictNmr(init.nucleus, init.structure, (stage) => {
-      if (!cancelled) setState({ status: 'loading', stage })
-    })
-    const releaseIfClosed = () => { if (cancelled) releaseOnce() }
-    void work.then(releaseIfClosed, releaseIfClosed)
+    const work = predictSnapshot(init.nucleus, init.structure, init.options)
     work.then(
-      (prediction) => { if (!cancelled) setState({ status: 'ready', prediction }) },
+      (prediction) => { if (!cancelled) setState({ status: 'plugin', result: prediction }) },
       (error) => { if (!cancelled) setState({ status: 'error', message: errorText(error) }) },
     )
     return () => {
       cancelled = true
-      // 预测 settle 后再释放：关闭期间在途的谱库加载不留给别的窗口。
-      void work.then(releaseIfClosed, releaseIfClosed)
     }
-  }, [init, attempt])
-
-  useEffect(() => {
-    if (!exportOpen) return
-    const outside = (event: PointerEvent) => {
-      if (!(event.target as Element).closest('.nmr-export-actions')) setExportOpen(false)
-    }
-    document.addEventListener('pointerdown', outside, true)
-    return () => document.removeEventListener('pointerdown', outside, true)
-  }, [exportOpen])
-
-  useEffect(() => {
-    if (!statusMessage) return
-    const timer = setTimeout(() => setStatusMessage(null), 5000)
-    return () => clearTimeout(timer)
-  }, [statusMessage])
+  }, [init, attempt, reservation])
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       event.preventDefault()
-      if (exportOpen) {
-        setExportOpen(false)
-        document.querySelector<HTMLElement>('[data-testid="nmr-export-toggle"]')?.focus()
-        return
-      }
       void api.close()
     }
     document.addEventListener('keydown', close, true)
     return () => document.removeEventListener('keydown', close, true)
-  }, [api, exportOpen])
-
-  const runCopyPeaks = async () => {
-    if (state.status !== 'ready') return
-    setStatusMessage(null)
-    try {
-      await api.copyText(formatPeakTable(state.prediction))
-      setStatusMessage({ level: 'status', text: message('nmr.copied', '峰表已复制到剪贴板，可直接粘贴到表格软件。') })
-    } catch (error) {
-      setStatusMessage({ level: 'error', text: errorText(error) })
-    }
-  }
-
-  const runExport = async (kind: 'svg' | 'png') => {
-    if (state.status !== 'ready') return
-    setExportOpen(false)
-    setStatusMessage(null)
-    try {
-      const filters = [{
-        name: message(kind === 'svg' ? 'nmr.filterSvg' : 'nmr.filterPng', kind === 'svg' ? 'SVG 矢量图' : 'PNG 图片'),
-        extensions: [kind],
-      }]
-      const target = await api.saveFile(`${nmrExportBaseName(state.prediction)}.${kind}`, filters)
-      if (!target) return
-      const structureSvg = captureNmrStructureSvg(structureRef.current)
-      if (kind === 'svg') {
-        await api.writeFile(target.path, composeNmrSvg(state.prediction, structureSvg), 'utf8')
-      } else {
-        await api.writeFile(target.path, await composeNmrPngBase64(state.prediction, structureSvg), 'base64')
-      }
-      setStatusMessage({ level: 'status', text: message('nmr.exported', '已导出 {format} 文件。').replace('{format}', kind.toUpperCase()) })
-    } catch (error) {
-      setStatusMessage({ level: 'error', text: errorText(error) })
-    }
-  }
+  }, [api])
 
   const nucleus = init?.nucleus
   const titleSuffix = message('nmr.resultTitleSuffix', '预测')
   const title = nucleus ? `${nucleusLabel(nucleus)} NMR ${titleSuffix}` : `NMR ${titleSuffix}`
   return (
     <div
+      role="dialog"
       className="nmr-native-result"
       data-testid="nmr-modal"
       data-nmr-window-id={init ? `native-${init.windowId}` : 'native-pending'}
@@ -161,30 +98,18 @@ export function NmrResultWindowApp({ api }: { api: NmrResultWindowApi }) {
       data-nmr-render-bond-length={init?.options?.bondLength === undefined ? '' : String(init.options.bondLength)}
       aria-label={title}
     >
-      <header className="nmr-native-toolbar">
-        <strong data-testid="nmr-native-title">{title}</strong>
-        {state.status === 'ready' && (
-          <span className="nmr-export-actions">
-            <button type="button" data-testid="nmr-copy-peaks" title={message('nmr.copyPeaksTitle', '复制峰表（制表符分隔）')} onClick={() => { void runCopyPeaks() }}>{message('nmr.copyPeaks', '复制峰表')}</button>
-            <span className="nmr-export-menu">
-              <button type="button" data-testid="nmr-export-toggle" aria-haspopup="menu" aria-expanded={exportOpen} onClick={() => setExportOpen((open) => !open)}>{message('nmr.export', '导出')} ▾</button>
-              {exportOpen && (
-                <span className="nmr-export-dropdown" role="menu">
-                  <button type="button" data-testid="nmr-export-svg" title={message('nmr.exportSvg', '导出为 SVG 矢量图')} onClick={() => { void runExport('svg') }}>SVG</button>
-                  <button type="button" data-testid="nmr-export-png" title={message('nmr.exportPng', '导出为 PNG 图片')} onClick={() => { void runExport('png') }}>PNG</button>
-                </span>
-              )}
-            </span>
-          </span>
-        )}
-      </header>
+      <ResultTitleBar title={title} titleId="nmr-native-title" api={api}>
+        {state.status === 'plugin' && <span ref={toolbar} className="nmr-export-actions" />}
+      </ResultTitleBar>
       <div className="nmr-native-body">
         {initError || state.status === 'error' ? (
           <div className="nmr-loading-body">
             <p className="nmr-error-text" data-testid="nmr-error-text">{message('nmr.failedPrefix', '预测失败：')}{initError ?? (state.status === 'error' ? state.message : '')}</p>
-            <small>{message('nmr.failedHint', '可关闭本窗，回到主窗重新选择结构后再打开。')}</small>
+            <small>{init && !initError
+              ? message('nmr.failedHint', '重试仍计算原来的分子。要算别的分子，请回到图稿重新发起预测。')
+              : message('nmr.noStructureHint', '没有取到结构，请回到图稿选中分子后重新发起预测。')}</small>
             <button type="button" className="nmr-loading-close" onClick={() => { void api.close() }}>{message('nmr.closeAction', '关闭')}</button>
-            {init && <button type="button" className="nmr-loading-close" data-testid="nmr-retry" onClick={() => setAttempt((current) => current + 1)}>{message('nmr.retry', '重试')}</button>}
+            {init && !initError && <button type="button" className="nmr-loading-close" data-testid="nmr-retry" onClick={() => setAttempt((current) => current + 1)}>{message('nmr.retry', '重试')}</button>}
           </div>
         ) : state.status === 'loading' || !init ? (
           <div className="nmr-loading-body">
@@ -193,12 +118,10 @@ export function NmrResultWindowApp({ api }: { api: NmrResultWindowApi }) {
             <button type="button" className="nmr-loading-close" onClick={() => { void api.close() }}>{message('nmr.closeAction', '关闭')}</button>
           </div>
         ) : (
-          <NmrResultView prediction={state.prediction} structureRef={structureRef} licenseOpen={licenseOpen} setLicenseOpen={setLicenseOpen} editorOptions={init.options} />
+          <ResultPanel native={api} id={'native-' + init.windowId} toolbar={toolbar}
+            onEscape={() => void api.close()} result={state.result} replace={result => setState({ status: 'plugin', result })} />
         )}
       </div>
-      {statusMessage && (
-        <p className={statusMessage.level === 'error' ? 'nmr-export-message error' : 'nmr-export-message'} role="status" data-testid="nmr-export-message">{statusMessage.text}</p>
-      )}
     </div>
   )
 }

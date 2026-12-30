@@ -6,8 +6,15 @@ directories:
   output: release
 files:
   - dist/**
+  - '!dist/renderer/MolSpect-NMR-offline.zip'
+  - '!dist/renderer/MolSpect-NMR-offline.mdpkg'
   - package.json
 extraResources:
+  - from: dist/renderer
+    to: .
+    filter: [MolSpect-NMR-offline.mdpkg]
+  - from: dist/renderer/MolSpect-NMR-offline.zip
+    to: MolSpect-NMR-offline.zip
   - from: NOTICE
     to: licenses/NOTICE.txt
   - from: build/installer-agreement.txt
@@ -24,7 +31,7 @@ extraResources:
     to: licenses/NMR-MIT.txt
   - from: build/NMRShiftDB-DATA-LICENSE.txt
     to: licenses/NMRShiftDB-DATA-LICENSE.txt
-  - from: packages/core/src/public/nmr-data/README.md
+  - from: packages/MolSpect-NMR-offline/nmr-data/README.md
     to: licenses/NMR-DATA.md
   - from: packages/core/src/assets/fonts/OFL.txt
     to: licenses/Noto-OFL.txt

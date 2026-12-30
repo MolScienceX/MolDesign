@@ -1,3 +1,4 @@
+import { nmrContent } from './helpers'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type Download, type Page } from '@playwright/test'
@@ -10,7 +11,7 @@ const openProtonNmr = async (page: Page): Promise<Page> => {
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   const nmrPage = await openNmr(page, '1H')
   await expect(nmrPage.getByTestId('nmr-modal')).toBeVisible({ timeout: 30_000 })
-  await expect(nmrPage.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
+  await expect(nmrContent(nmrPage).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
   return nmrPage
 }
 
@@ -140,7 +141,7 @@ test('主界面两核种入口：新窗读取当前结构，旧窗保留结构�
   const { page } = await launchApp()
   const protonPage = await openProtonNmr(page)
   const proton = protonPage.getByTestId('nmr-modal')
-  const originalStructure = await proton.locator('.nmr-structure svg').evaluate(svg => svg.outerHTML)
+  const originalStructure = await nmrContent(proton).locator('.nmr-structure svg').evaluate(svg => svg.outerHTML)
   await expect(proton.getByTestId('nmr-open-other')).toHaveCount(0)
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
   const currentKet = await page.evaluate(() => window.ketcher!.getKet())
@@ -153,8 +154,8 @@ test('主界面两核种入口：新窗读取当前结构，旧窗保留结构�
     await expect(page.locator('[data-nmr-window-id]')).toHaveCount(2)
     await expect(page.getByTestId('nmr-modal')).toHaveCount(1)
   }
-  const carbonLabels = carbonPage === page ? page.locator('[data-nmr-nucleus="13C"] .nmr-shift-label') : carbon.locator('.nmr-shift-label')
+  const carbonLabels = carbonPage === page ? nmrContent(page.locator('[data-nmr-nucleus="13C"]')).locator('.nmr-shift-label') : nmrContent(carbon).locator('.nmr-shift-label')
   await expect(carbonLabels).toHaveCount(2, { timeout: 60_000 })
-  expect(await proton.locator('.nmr-structure svg').evaluate(svg => svg.outerHTML)).toBe(originalStructure)
+  expect(await nmrContent(proton).locator('.nmr-structure svg').evaluate(svg => svg.outerHTML)).toBe(originalStructure)
   expect(await page.evaluate(() => window.ketcher!.getKet())).toBe(currentKet)
 })

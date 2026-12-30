@@ -1,8 +1,9 @@
+import { nmrContent } from './helpers'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { expect, test, type Page } from '@playwright/test'
-import { closeApps, expectStructure, isBrowser, launchApp, mockSaveDialog, openNmr, saveThroughToolbar, waitForTabEditor } from './helpers'
+import { closeApps, expectStructure, isBrowser, launchApp, mockSaveDialog, openNmr, saveThroughToolbar, waitForTabEditor, closeTab, expectTitleAfterSave, expectStateAfterSave, continueFromSavedCopy } from './helpers'
 
 test.afterEach(closeApps)
 
@@ -525,12 +526,12 @@ test('排布后三个环的颜色、键宽和高亮按实际结构保留', async
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading).saveAs(target)
   }
-  await expect(page).toHaveTitle('colored.mold - 分子设计（MolDesign）')
-  await expect(page.getByTestId('document-state')).toHaveText('文档已保存')
+  await expectTitleAfterSave(page, 'colored.mold')
+  await expectStateAfterSave(page)
   const styling = JSON.parse(strFromU8(unzipSync(await readFile(target))['styling.json']))
   await writeFile(test.info().outputPath('rings-styling.json'), JSON.stringify(styling, null, 2))
 
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   if (app) {
     await app.evaluate(({ dialog }, filePath) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
@@ -539,7 +540,7 @@ test('排布后三个环的颜色、键宽和高亮按实际结构保留', async
   const choosing = app ? undefined : page.waitForEvent('filechooser')
   await page.getByRole('button', { name: '≡ 菜单' }).click()
   await page.locator('.menu-primary').getByRole('button', { name: '文件' }).click()
-  await page.locator('.menu-command-list').getByRole('button', { name: /^打开/ }).click()
+  await page.locator('.menu-command-list').getByRole('button', { name: /^打开(?:\s|$)/ }).click()
   if (choosing) await (await choosing).setFiles(target)
   const coloredTab = page.locator('.document-tab').filter({ hasText: 'colored.mold' })
   await expect(coloredTab).toHaveAttribute('aria-selected', 'true')
@@ -651,9 +652,9 @@ test('保存重开保持 N 颜色和跨历史相对位置', async () => {
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading).saveAs(target)
   }
-  await expect(page).toHaveTitle('saved.mold - 分子设计（MolDesign）')
-  await expect(page.getByTestId('document-state')).toHaveText('文档已保存')
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await expectTitleAfterSave(page, 'saved.mold')
+  await expectStateAfterSave(page)
+  await closeTab(page)
   if (app) {
     await app.evaluate(({ dialog }, filePath) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
@@ -662,7 +663,7 @@ test('保存重开保持 N 颜色和跨历史相对位置', async () => {
   const choosing = app ? undefined : page.waitForEvent('filechooser')
   await page.getByRole('button', { name: '≡ 菜单' }).click()
   await page.locator('.menu-primary').getByRole('button', { name: '文件' }).click()
-  await page.locator('.menu-command-list').getByRole('button', { name: /^打开/ }).click()
+  await page.locator('.menu-command-list').getByRole('button', { name: /^打开(?:\s|$)/ }).click()
   if (choosing) await (await choosing).setFiles(target)
   const savedTab = page.locator('.document-tab').filter({ hasText: 'saved.mold' })
   await expect(savedTab).toHaveAttribute('aria-selected', 'true')
@@ -699,6 +700,7 @@ test('重复左对齐不改动保存点或重做分支', async () => {
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading).saveAs(target)
   }
+  await continueFromSavedCopy(page, target)
   await expect(page.getByTestId('document-state')).toHaveText('文档已保存')
 
   await page.locator('.bottom-view-bar').getByTestId('mold-select-rectangle').click()
@@ -1127,7 +1129,7 @@ test('CDX 原始二进制与历史文本都可打开，并按标准二进制保�
     const chooser = app ? undefined : page.waitForEvent('filechooser')
     await page.getByRole('button', { name: '≡ 菜单' }).click()
     await page.locator('.menu-primary').getByRole('button', { name: '文件' }).click()
-    await page.locator('.menu-command-list').getByRole('button', { name: /^打开/ }).click()
+    await page.locator('.menu-command-list').getByRole('button', { name: /^打开(?:\s|$)/ }).click()
     if (chooser) await (await chooser).setFiles({ name, mimeType: 'application/octet-stream', buffer: data })
     await expect(page).toHaveTitle(name + ' - 分子设计（MolDesign）')
     await expectStructure(page, 3, 2)
@@ -1143,9 +1145,9 @@ test('NMR 苯氢信号为绿色 7.36', async () => {
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   const nmrPage = await openNmr(page, '1H')
   await expect(nmrPage.getByTestId('nmr-modal')).toBeVisible({ timeout: 30_000 })
-  await expect(nmrPage.locator('.nmr-shift-label')).toHaveCount(1)
-  expect(await nmrPage.locator('.nmr-shift-label').evaluate((node) => node.childNodes[0]?.textContent)).toBe('7.36')
-  await expect(nmrPage.locator('.nmr-shift-label')).toHaveAttribute('fill', '#2e7d32')
+  await expect(nmrContent(nmrPage).locator('.nmr-shift-label')).toHaveCount(1)
+  expect(await nmrContent(nmrPage).locator('.nmr-shift-label').evaluate((node) => node.childNodes[0]?.textContent)).toBe('7.36')
+  await expect(nmrContent(nmrPage).locator('.nmr-shift-label')).toHaveAttribute('fill', '#2e7d32')
 })
 
 test('保存并重开 MOLD，格式与结构保持', async () => {
@@ -1169,7 +1171,7 @@ test('保存并重开 MOLD，格式与结构保持', async () => {
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     filePath = (await (await downloadEvent!).path())!
   }
-  await expect(page).toHaveTitle('core-roundtrip.mold - 分子设计（MolDesign）')
+  await expectTitleAfterSave(page, 'core-roundtrip.mold')
   const bytes = await readFile(filePath)
   expect(JSON.parse(strFromU8(unzipSync(bytes)['content.ket']))).toHaveProperty('root')
   await page.getByRole('button', { name: '≡ 菜单' }).click()
@@ -1184,7 +1186,7 @@ test('保存并重开 MOLD，格式与结构保持', async () => {
   const chooserEvent = app ? undefined : page.waitForEvent('filechooser')
   await page.getByRole('button', { name: '≡ 菜单' }).click()
   await page.locator('.menu-primary').getByRole('button', { name: '文件' }).click()
-  await page.locator('.menu-command-list').getByRole('button', { name: /^打开/ }).click()
+  await page.locator('.menu-command-list').getByRole('button', { name: /^打开(?:\s|$)/ }).click()
   if (!app) await (await chooserEvent!).setFiles({ name: 'core-roundtrip.mold', mimeType: 'application/octet-stream', buffer: bytes })
   await expectStructure(page, 6, 6)
   await expect(page).toHaveTitle('core-roundtrip.mold - 分子设计（MolDesign）')
@@ -1196,7 +1198,7 @@ test('NMR 先弹窗后计算，载入态立即可见', async () => {
   const nmrPage = await openNmr(page, '13C')
   await expect(nmrPage.getByTestId('nmr-modal')).toBeVisible({ timeout: 5000 })
   await expect(nmrPage.getByTestId('nmr-loading-text')).toBeVisible()
-  await expect(nmrPage.locator('.nmr-shift-label').first()).toBeVisible({ timeout: 60_000 })
+  await expect(nmrContent(nmrPage).locator('.nmr-shift-label').first()).toBeVisible({ timeout: 60_000 })
   expect(await nmrPage.evaluate(() => document.documentElement.dataset.nmrTransport)).toBe('worker')
 })
 

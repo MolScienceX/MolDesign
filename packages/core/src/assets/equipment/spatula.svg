@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="60" viewBox="0 0 310 60" role="img" aria-labelledby="title desc">
+  <title id="title">药匙</title>
+  <desc id="desc">Lab spatula · MolDesign</desc>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#738b9b" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#cbd5e0" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#eef4f8" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#708898" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="spatula" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 15q14-10 49 1l22 8h142l58-12q19 18 0 36l-58-12H83l-22 8q-35 11-49 1Q2 30 12 15Z" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <path d="M18 22q28-8 50 7M237 29l42-9" fill="none" stroke="#fff" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
@@ -5,6 +6,8 @@ export default defineConfig({
   define: { __BUILD_DIAGNOSTICS__: 'false' },
   test: {
     environment: 'node',
+    // 高核数机器同时加载过多编辑器模块会挤占 S13 的 5 秒限时。
+    maxWorkers: Math.min(8, availableParallelism()),
     setupFiles: ['tests/unit/platformTestSetup.ts'],
     include: ['tests/unit/**/*.test.ts', 'tests/contract/**/*.test.ts'],
   },

@@ -67,6 +67,15 @@ export function documentWindows(): DocumentWindowState[] {
   })
 }
 
+/** 主窗与只读结果窗使用相同的应用图标和自绘标题栏。 */
+export function desktopWindowAppearance() {
+  const resources = app.isPackaged && process.resourcesPath
+    ? process.resourcesPath
+    : path.resolve(__dirname, '../../resources')
+  const filename = process.platform === 'win32' ? 'icon.ico' : app.isPackaged ? 'icon.png' : 'icon-preview.png'
+  return { frame: false, autoHideMenuBar: true, icon: path.join(resources, filename) }
+}
+
 export function createMainWindow(mode: 'document' | 'ole' = 'document') {
   const mainWindow = new BrowserWindow({
     width: 1440,
@@ -74,8 +83,7 @@ export function createMainWindow(mode: 'document' | 'ole' = 'document') {
     minWidth: 1024,
     minHeight: 700,
     show: false,
-    frame: false,
-    autoHideMenuBar: true,
+    ...desktopWindowAppearance(),
     title: PRODUCT_NAME,
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),

@@ -1,3 +1,4 @@
+import { nmrContent } from './helpers'
 import { mkdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
@@ -98,8 +99,8 @@ test('B7-09B-R 切稿竞态：结构、样式锁定发起请求的图稿', async
 
   const nmr = await next
   await nmr.waitForLoadState('domcontentloaded').catch(() => undefined)
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
-  expect(await nmr.locator('.nmr-shift-label').evaluateAll(nodes => nodes.map(node => node.childNodes[0]?.textContent))).toEqual(DENSE_1H)
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
+  expect(await nmrContent(nmr).locator('.nmr-shift-label').evaluateAll(nodes => nodes.map(node => node.childNodes[0]?.textContent))).toEqual(DENSE_1H)
   await expect(nmr.getByTestId('nmr-modal')).toHaveAttribute('data-nmr-render-bond-length', '1.8')
   await test.info().attach('switch-during-conversion.json', {
     body: JSON.stringify({ labels: DENSE_1H, bondLength: 1.8, source: 'A', active: 'B' }, null, 2),
@@ -108,7 +109,7 @@ test('B7-09B-R 切稿竞态：结构、样式锁定发起请求的图稿', async
 
   await page.evaluate(() => { (globalThis as unknown as { __MOLDESIGN_DIAG_NMR_CONVERT_DELAY__: number }).__MOLDESIGN_DIAG_NMR_CONVERT_DELAY__ = 0 })
   const carbon = await openNmr(page, '13C')
-  await expect(carbon.locator('.nmr-shift-label')).toHaveCount(2, { timeout: 90_000 })
+  await expect(nmrContent(carbon).locator('.nmr-shift-label')).toHaveCount(2, { timeout: 90_000 })
   await expect(carbon.getByTestId('nmr-modal')).toHaveAttribute('data-nmr-render-bond-length', '1.2')
 })
 
@@ -123,16 +124,18 @@ test('B7-09B-R 原生创建失败：用同一份快照回退，不重读活动�
   await triggerNmr(page, '1H')
   const modal = page.getByTestId('nmr-modal')
   await expect(modal).toBeVisible({ timeout: 30_000 })
-  await expect(page.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
-  expect(await page.locator('.nmr-shift-label').evaluateAll(nodes => nodes.map(node => node.childNodes[0]?.textContent))).toEqual(DENSE_1H)
+  await expect(modal.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts', { timeout: 60000 })
+  await expect(modal.locator('.nmr-result-view')).toHaveCount(0)
+  await expect(nmrContent(page).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
+  expect(await nmrContent(page).locator('.nmr-shift-label').evaluateAll(nodes => nodes.map(node => node.childNodes[0]?.textContent))).toEqual(DENSE_1H)
   expect(app.windows()).toHaveLength(1)
 
   // 换到另一份图稿后，回退窗仍保留 A 的峰；随后原生入口恢复正常。
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
   await page.evaluate(() => window.ketcher!.editor.selection('all'))
-  await expect(page.locator('.nmr-shift-label')).toHaveCount(5)
+  await expect(nmrContent(page).locator('.nmr-shift-label')).toHaveCount(5)
   const native = await openNmr(page, '13C')
-  await expect(native.locator('.nmr-shift-label')).toHaveCount(2, { timeout: 90_000 })
+  await expect(nmrContent(native).locator('.nmr-shift-label')).toHaveCount(2, { timeout: 90_000 })
   expect((await resultWindows(app)).length).toBe(1)
 })
 
@@ -161,8 +164,8 @@ test('B7-09B-R 原生加载失败：清理窗口与登记后回退', async ({}, 
 
   const modal = page.getByTestId('nmr-modal')
   await expect(modal).toBeVisible({ timeout: 30_000 })
-  await expect(page.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
-  expect(await page.locator('.nmr-shift-label').evaluateAll(nodes => nodes.map(node => node.childNodes[0]?.textContent))).toEqual(DENSE_1H)
+  await expect(nmrContent(page).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
+  expect(await nmrContent(page).locator('.nmr-shift-label').evaluateAll(nodes => nodes.map(node => node.childNodes[0]?.textContent))).toEqual(DENSE_1H)
   await expect.poll(async () => (await resultWindows(app)).length).toBe(0)
   expect(await probeIds(app)).toEqual([])
   const events = await app.evaluate(() => (globalThis as unknown as { __nmrRegEvents: [string, number][] }).__nmrRegEvents)
@@ -170,7 +173,7 @@ test('B7-09B-R 原生加载失败：清理窗口与登记后回退', async ({}, 
   expect(events.filter(event => event[0] === 'unregister')).toHaveLength(1)
 
   const retry = await openNmr(page, '1H')
-  await expect(retry.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
+  await expect(nmrContent(retry).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
   expect((await resultWindows(app)).length).toBe(1)
 })
 
@@ -184,7 +187,7 @@ test('B7-09B-R 导出授权：单窗单次、声明图像类型、关窗清理',
   await mkdir(output, { recursive: true })
   await prepare(page, 'c1ccccc1', 1.8)
   const nmr = await openNmr(page, '1H')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
   const windowId = (await nativeNmrWindowId(nmr))!
 
   const write = (surface: Page, target: string, content: string, encoding: 'utf8' | 'base64') => surface.evaluate(async (payload) => {
@@ -209,7 +212,7 @@ test('B7-09B-R 导出授权：单窗单次、声明图像类型、关窗清理',
 
   // 另一扇结果窗不能消费这扇窗的授权。
   const other = await openNmr(page, '13C')
-  await expect(other.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+  await expect(nmrContent(other).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
   expect(await write(other, first, '<svg xmlns="http://www.w3.org/2000/svg"></svg>', 'utf8')).not.toBe('ok')
 
   expect(await write(nmr, first, '<svg xmlns="http://www.w3.org/2000/svg"><text>ok</text></svg>', 'utf8')).toBe('ok')
@@ -269,9 +272,9 @@ test('B7-09B-R2 保存选择的迟到返回、取消与关窗', async ({}, testI
   await mkdir(output, { recursive: true })
   await prepare(page, 'c1ccccc1', 1.8)
   const nmr = await openNmr(page, '1H')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
   const other = await openNmr(page, '13C')
-  await expect(other.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+  await expect(nmrContent(other).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
   const windowId = (await nativeNmrWindowId(nmr))!
   const otherId = (await nativeNmrWindowId(other))!
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>ok</text></svg>'
@@ -330,12 +333,12 @@ test('B7-09B-R 英文结果窗：标题、加载、失败、复制、导出、�
 
   await prepare(page, DENSE, 1.8)
   const next = app.waitForEvent('window', { timeout: 60_000 })
-  await page.getByRole('button', { name: 'NMR prediction', exact: true }).click()
+  await page.getByRole('button', { name: 'NMR prediction', exact: true }).click({ delay: 550 })
   await page.getByRole('button', { name: '¹³C prediction', exact: true }).click()
   const nmr = await next
   await nmr.waitForLoadState('domcontentloaded').catch(() => undefined)
   await expect(nmr.getByTestId('nmr-loading-text')).toHaveText('Calculating with the Molecular Spectroscopy - NMR (MolSpect-NMR) local engine…', { timeout: 20_000 })
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(7, { timeout: 90_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(7, { timeout: 90_000 })
 
   const windowId = (await nativeNmrWindowId(nmr))!
   const title = await app.evaluate(({ BrowserWindow }, id) => BrowserWindow.fromId(id)?.getTitle(), windowId)
@@ -345,9 +348,25 @@ test('B7-09B-R 英文结果窗：标题、加载、失败、复制、导出、�
   await expect(nmr.getByTestId('nmr-export-toggle')).toContainText('Export')
   await expect(nmr.locator('.nmr-native-close')).toHaveCount(0)
 
+  // Explicit simulation for runs without OS clipboard permission. The normal run keeps
+  // its original system clipboard assertion. Use a fresh app process for this test.
+  const simulate = process.env.MOLDESIGN_TEST_NMR_MEMORY_CLIPBOARD === '1'
+  if (simulate) {
+    test.info().annotations.push({ type: 'clipboard', description: 'Simulated in the test process, no OS clipboard' })
+    await app.evaluate(({ ipcMain, BrowserWindow }, id) => {
+      const channel = 'nmr-result:copy-text'
+      ipcMain.removeHandler(channel)
+      ipcMain.handle(channel, (event, text: string) => {
+        if (BrowserWindow.fromWebContents(event.sender)?.id !== id || typeof text !== 'string') throw new Error('Unexpected copy')
+        Object.assign(globalThis, { __testNmrPeakTable: text })
+      })
+    }, windowId)
+  }
   await nmr.getByTestId('nmr-copy-peaks').click()
   await expect(nmr.getByTestId('nmr-export-message')).toContainText('Peak table copied to the clipboard.')
-  const clipboard = await app.evaluate(({ clipboard }) => clipboard.readText())
+  const clipboard = simulate
+    ? await app.evaluate(() => (globalThis as unknown as { __testNmrPeakTable: string }).__testNmrPeakTable)
+    : await app.evaluate(({ clipboard }) => clipboard.readText())
   expect(clipboard.split(/\r?\n/)[0]).toBe('No.\tδ (ppm)\tConfidence\tMatch level\tSamples\tNotes')
 
   const target = test.info().outputPath('english.svg')
@@ -357,10 +376,10 @@ test('B7-09B-R 英文结果窗：标题、加载、失败、复制、导出、�
   await expect(nmr.getByTestId('nmr-export-message')).toContainText('Exported SVG file.')
   expect((await readFile(target, 'utf8')).startsWith('<svg')).toBe(true)
 
-  await expect(nmr.getByTestId('nmr-modal')).toContainText('Data: NMRShiftDB 2026-03')
-  const license = nmr.getByRole('button', { name: 'Data license' })
+  await expect(nmrContent(nmr)).toContainText('Data: NMRShiftDB 2026-03')
+  const license = nmrContent(nmr).getByRole('button', { name: 'Data license' })
   await license.click()
-  const popover = nmr.locator('.nmr-license-popover')
+  const popover = nmrContent(nmr).locator('.nmr-license-popover')
   await expect(popover).toContainText('Data comes from nmrshiftdb2')
   await expect(popover).toContainText('https://sourceforge.net/p/nmrshiftdb2/code/HEAD/tree/trunk/snapshots/nmrshiftdb2datalicense.txt')
   expect(await popover.locator('pre').textContent()).toContain('nmrshiftdb2 Database License')
@@ -368,12 +387,60 @@ test('B7-09B-R 英文结果窗：标题、加载、失败、复制、导出、�
   // 失败文案：诊断构建让下一个小窗直接失败，仍按英文显示。
   await app.evaluate(() => (globalThis as unknown as { __nmrResultWindowProbe: { failNextPrediction(): void } }).__nmrResultWindowProbe.failNextPrediction())
   const failedNext = app.waitForEvent('window', { timeout: 60_000 })
-  await page.getByRole('button', { name: 'NMR prediction', exact: true }).click()
+  await page.getByRole('button', { name: 'NMR prediction', exact: true }).click({ delay: 550 })
   await page.getByRole('button', { name: '¹H prediction', exact: true }).click()
   const failed = await failedNext
   await expect(failed.getByTestId('nmr-error-text')).toContainText('Prediction failed:')
-  await expect(failed.locator('.nmr-loading-body')).toContainText('Close this window, then choose the structure again in the main window.')
+  await expect(failed.locator('.nmr-loading-body')).toContainText('Retry recalculates the original molecule. To predict a different molecule, return to the document and start a new prediction.')
+  await expect(failed.getByTestId('nmr-retry')).toBeVisible()
+  await expect(failed.getByTestId('nmr-retry')).toHaveText('Retry')
   await closeNmrSurface(page, failed)
   await expect.poll(async () => (await resultWindows(app)).length).toBe(1)
   await test.info().attach('english-window.png', { body: await nmr.screenshot(), contentType: 'image/png' })
 })
+
+for (const fallback of [false, true]) {
+  test('乙醇预测单次失败后切换苯酚，同窗重试保留乙醇 ' + (fallback ? '隔离框' : '独立窗'), async ({}, info) => {
+    desktopOnly(info)
+    const { app, page } = await launchApp()
+    if (!app) throw new Error('Missing app')
+    await prepare(page, 'CCO', 1.8)
+    await app.evaluate((_electron, embedded) => {
+      const probe = (globalThis as unknown as { __nmrResultWindowProbe: {
+        failNextCreate(): void; failNextPrediction(): void
+      } }).__nmrResultWindowProbe
+      if (embedded) probe.failNextCreate()
+      else probe.failNextPrediction()
+    }, fallback)
+    if (fallback) await page.evaluate(() => {
+      const Original = window.MessageChannel
+      window.MessageChannel = new Proxy(Original, { construct(Target, args) {
+        const channel = Reflect.construct(Target, args) as MessageChannel
+        const worker = channel.port1
+        const post = worker.postMessage.bind(worker)
+        worker.postMessage = (data: unknown, transfer?: StructuredSerializeOptions | Transferable[]) => {
+          const task = data as { kind?: string; id?: number }
+          if (task?.kind === 'predict') {
+            window.MessageChannel = Original
+            queueMicrotask(() => worker.dispatchEvent(new MessageEvent('message', { data: { id: task.id, error: 'once' } })))
+          } else if (Array.isArray(transfer)) post(data, transfer)
+          else post(data, transfer)
+        }
+        return channel
+      } })
+    })
+    const surface = fallback ? (await triggerNmr(page, '13C'), page) : await openNmr(page, '13C')
+    const host = surface.getByTestId('nmr-modal')
+    await expect(host.getByTestId('nmr-retry')).toBeVisible({ timeout: 60000 })
+    const id = await host.getAttribute('data-nmr-window-id')
+    await page.getByTestId('new-document-tab').click()
+    await waitForTabEditor(page, page.getByRole('tab').nth(1))
+    await prepare(page, 'c1ccccc1O', 1.2)
+    await host.getByTestId('nmr-retry').click()
+    await expect(nmrContent(host).locator('.nmr-shift-label')).toHaveCount(2, { timeout: 60000 })
+    expect(await host.getAttribute('data-nmr-window-id')).toBe(id)
+    await expect(host).toHaveAttribute('data-nmr-nucleus', '13C')
+    await expect(nmrContent(host).locator('[data-atom-id]')).toHaveCount(3)
+    expect(await page.evaluate(() => window.ketcher!.editor.struct().atoms.size)).toBe(7)
+  })
+}

@@ -1,3 +1,4 @@
+import { nmrContent } from './helpers'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { closeApps, launchApp, openNmr } from './helpers'
@@ -44,7 +45,7 @@ test('生产 CSP 下绘制、NMR Worker 与导出均无违规', async () => {
   // 3) NMR Worker 首次预测（谱库加载 + Worker 计算）
   const nmrPage = await openNmr(page, '1H')
   await expect(nmrPage.getByTestId('nmr-modal')).toBeVisible({ timeout: 30_000 })
-  await expect(nmrPage.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
+  await expect(nmrContent(nmrPage).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
   const resultConsoleViolations = await startViolationWatch(nmrPage)
 
   // 4) 导出 SVG（桌面落盘；Web 使用下载对话框）

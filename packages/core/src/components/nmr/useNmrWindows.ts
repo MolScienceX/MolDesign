@@ -1,3 +1,4 @@
+import { usePackageMode } from '../../services/nmr/packageStatus'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { subscribeShellEvent } from '../../services/commands/shellEvents'
 import { getPlatform } from '../../platform'
@@ -6,13 +7,38 @@ import { nmrMolfileFromKet } from '../../services/nmr/nmrService'
 import { sessionLocale } from '../../../../../shared/i18n'
 import type { NmrWindow } from './NmrWindow'
 
+/** 只认捕获 KET 中真实的 molecule/rgroup 原子；解析异常留给后续转换报原来的错，不猜成空结构。 */
+function hasCapturedAtoms(ket: string): boolean {
+  try {
+    const document = JSON.parse(ket) as { root?: { nodes?: unknown[] } } & Record<string, unknown>
+    const nodes = document.root?.nodes
+    if (!Array.isArray(nodes)) return true
+    return nodes.some((entry) => {
+      if (!entry || typeof entry !== 'object') return false
+      const record = entry as Record<string, unknown>
+      const referenced = typeof record.$ref === 'string' ? document[record.$ref] : undefined
+      const node = typeof record.type === 'string'
+        ? record
+        : referenced && typeof referenced === 'object' ? referenced as Record<string, unknown> : undefined
+      return (node?.type === 'molecule' || node?.type === 'rgroup')
+        && Array.isArray(node.atoms) && node.atoms.length > 0
+    })
+  } catch {
+    return true
+  }
+}
+
 export function useNmrWindows() {
   const [windows, setWindows] = useState<NmrWindow[]>([])
   const [focused, setFocused] = useState<string | null>(null)
   const zIndex = useRef(0)
+  const mode = usePackageMode()
+  useEffect(() => {
+    if (mode === 'revoked') { setWindows([]); setFocused(null) }
+  }, [mode])
 
   useEffect(() => {
-    function openEmbedded(nucleus: NmrWindow['nucleus'], structure: string | null, editorOptions?: Record<string, unknown>) {
+    function openEmbedded(nucleus: NmrWindow['nucleus'], source: NmrWindow['source'], editorOptions: Record<string, unknown>) {
       const id = crypto.randomUUID()
       const z = ++zIndex.current
       setWindows((current) => {
@@ -26,47 +52,66 @@ export function useNmrWindows() {
         const cascade = (current.length % 6) * 28
         const x = Math.max(0, Math.min(availableRight - w - 16 + cascade, availableRight - w))
         const y = Math.max(0, Math.min(16 + cascade, workspaceHeight - h))
-        return [...current, { id: 'nmr-' + id, nucleus, structure, editorOptions, x, y,
+        return [...current, { id: 'nmr-' + id, nucleus, source, editorOptions, x, y,
           w, h, minimized: false, maximized: false, z }]
       })
     }
     // B7-09B：桌面壳提供独立只读结果窗；Web 没有该服务，继续使用工作区内窗口。
     const native = getPlatform().nmrResults
     function open(nucleus: NmrWindow['nucleus'], structure: string | null) {
-      if (!native) {
-        openEmbedded(nucleus, structure)
-        return
-      }
-      // 同步边界：在第一个 await 之前定格来源结构、当前样式与会话语言。
-      // 此后切换标签、修改样式或转换变慢都不会把另一份图稿带进结果窗。
+      // 同步边界：在第一个 await 之前快照发起时渲染选项；隐式结构再取原选区 KET。
+      // 显式结构不读化学结构/选区；重试只复用这份窗口自己的输入。
+      let source: NmrWindow['source']
       let editorOptions: Record<string, unknown> = {}
       try {
         editorOptions = { ...editorService.getOptions() }
       } catch {
         editorOptions = {}
       }
-      let sourceKet: string | null = null
-      if (structure === null) {
+      if (structure !== null) {
+        source = { kind: 'molfile', structure }
+      } else {
         try {
-          sourceKet = editorService.captureNmrKet()
-        } catch {
-          sourceKet = null
+          const ket = editorService.captureNmrKet()
+          if (!hasCapturedAtoms(ket)) {
+            openEmbedded(nucleus, {
+              kind: 'capture-error',
+              message: `Error: 结构解析失败（${nucleus} 预测）：未能从输入构建出任何原子，请检查结构是否为空或格式是否正确`,
+            }, editorOptions)
+            return
+          }
+          source = { kind: 'ket', ket }
+        } catch (error) {
+          // 两端都沿用工作区错误窗显示原异常；无重试，之后绝不回退读取另一张活动稿。
+          openEmbedded(nucleus, { kind: 'capture-error', message: String(error) }, editorOptions)
+          return
         }
-        // 捕获失败：明确结束本次请求，不回退去读后来的活动稿。
-        if (sourceKet === null) return
+      }
+      if (!native) {
+        openEmbedded(nucleus, source, editorOptions)
+        return
       }
       const locale = sessionLocale()
       void (async () => {
-        const snapshot = structure ?? await nmrMolfileFromKet(sourceKet as string)
+        let snapshot: string
+        if (source.kind === 'molfile') {
+          snapshot = source.structure
+        } else {
+          try {
+            snapshot = await nmrMolfileFromKet(source.ket)
+          } catch (error) {
+            // 预转换失败保留原 KET、首次异常；只由用户重试后才再转换，不读活动稿。
+            openEmbedded(nucleus, { kind: 'conversion-error', ket: source.ket, message: String(error) }, editorOptions)
+            return
+          }
+        }
         try {
           await native.open({ nucleus, structure: snapshot, options: editorOptions, locale })
         } catch {
-          // 原生创建/加载失败：用同一份快照退回工作区内窗口，不重读活动稿。
-          openEmbedded(nucleus, snapshot, editorOptions)
+          // 原生创建/加载失败：用同一份快照退回工作区的隔离框，不重读活动稿。
+          openEmbedded(nucleus, { kind: 'molfile', structure: snapshot }, editorOptions)
         }
-      })().catch(() => {
-        // molfile 转换失败同样结束本次请求。
-      })
+      })()
     }
     const offOpen = subscribeShellEvent('nmr:open', ({ nucleus }) => open(nucleus, null))
     const offStructure = subscribeShellEvent('nmr:open-structure', ({ nucleus, structure }) => open(nucleus, structure))

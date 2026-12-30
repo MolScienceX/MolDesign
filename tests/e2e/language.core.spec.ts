@@ -1,6 +1,6 @@
 import { test, expect, type Download } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
-import { closeApps, expectStructure, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor } from './helpers'
+import { closeApps, expectStructure, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor, continueFromSavedCopy } from './helpers'
 
 test.afterEach(closeApps)
 
@@ -308,8 +308,8 @@ test('两种图稿：已保存 A 的原件与未保存 B 在语言切换和待�
   const target = test.info().outputPath('language-a.mold')
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
   await page.evaluate(() => window.ketcher!.editor.selection({ atoms: [0] }))
-  const aSelection = await page.evaluate(() => [...(window.ketcher!.editor.selection()?.atoms ?? [])])
-  const aHistory = await page.evaluate(() => window.ketcher!.editor.historyPtr)
+  let aSelection = await page.evaluate(() => [...(window.ketcher!.editor.selection()?.atoms ?? [])])
+  let aHistory = await page.evaluate(() => window.ketcher!.editor.historyPtr)
 
   if (app) await mockSaveDialog(app, target, 'mold')
   const download = app ? undefined : page.waitForEvent('download')
@@ -320,6 +320,13 @@ test('两种图稿：已保存 A 的原件与未保存 B 在语言切换和待�
     await dialog.locator('input[name="filename"]').fill('language-a.mold')
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await download!).saveAs(target)
+  }
+  await continueFromSavedCopy(page, target)
+  if (!app) {
+    // Web 从下载的副本继续，选区和撤销位置以重开后的为准。
+    await page.evaluate(() => window.ketcher!.editor.selection({ atoms: [0] }))
+    aSelection = await page.evaluate(() => [...(window.ketcher!.editor.selection()?.atoms ?? [])])
+    aHistory = await page.evaluate(() => window.ketcher!.editor.historyPtr)
   }
   await expect(page).toHaveTitle('language-a.mold - 分子设计（MolDesign）')
   await expect(page.getByTestId('document-state')).toHaveText('文档已保存')

@@ -1,4 +1,6 @@
 import type { PlatformCapabilities, PlatformServices } from '../../../packages/core/src/platform/types'
+import { pathDocuments } from '../../../packages/core/src/platform/documents'
+import { chooseLinuxFormat, linuxSave } from './linuxSave'
 import { resolveMenuAction } from '../../../shared/menuActions'
 
 const capabilities: PlatformCapabilities = {
@@ -16,11 +18,19 @@ const capabilities: PlatformCapabilities = {
   identity: false,
 }
 
-export function createElectronPlatform(officeAvailable = true): PlatformServices {
+export function createElectronPlatform(
+  officeAvailable = true,
+  keyPlatform: 'windows' | 'linux' | 'macOS' = 'windows',
+  pickFormat = chooseLinuxFormat,
+): PlatformServices {
+  const linux = keyPlatform === 'linux'
+  const windows = keyPlatform === 'windows'
+  const office = windows && officeAvailable
   const api = () => window.desktopApi
   const propertiesWindowAvailable = typeof window !== 'undefined' && window.desktopApi?.propertiesWindowAvailable === true
-  return {
-    updates: officeAvailable && typeof window !== 'undefined' ? window.desktopApi?.updates : undefined,
+  const services: PlatformServices = {
+    keyPlatform,
+    updates: windows && typeof window !== 'undefined' ? window.desktopApi?.updates : undefined,
     templatePlugins: typeof window !== 'undefined' && typeof window.desktopApi?.listTemplatePlugins === 'function'
       ? {
         list: () => api().listTemplatePlugins(),
@@ -29,10 +39,12 @@ export function createElectronPlatform(officeAvailable = true): PlatformServices
         remove: (id) => api().removeTemplatePlugin(id),
       }
       : undefined,
-    capabilities: { ...capabilities, officeOle: officeAvailable, officeStaticCopy: officeAvailable },
+    capabilities: { ...capabilities, officeOle: office, officeStaticCopy: office, imageCopy: linux || undefined },
     dialogs: {
       openFileDialog: (filters) => api().openFileDialog(filters),
-      saveFileDialog: (name, filters) => api().saveFileDialog(name, filters),
+      saveFileDialog: (name, filters) => linux
+        ? linuxSave(name, filters, api().saveFileDialog, pickFormat)
+        : api().saveFileDialog(name, filters),
     },
     files: {
       isWriteAuthorized: (path) => api().isWriteAuthorized(path),
@@ -62,12 +74,12 @@ export function createElectronPlatform(officeAvailable = true): PlatformServices
       setCommandLayout: async (ids) => { await api().setCommandLayout?.(ids) },
     },
     clipboard: {
-      fingerprint: officeAvailable ? (expectedKet) => api().clipboardFingerprint(expectedKet) : undefined,
-      readKetClipboard: () => api().readKetClipboard(),
+      fingerprint: office || linux ? (expectedKet) => api().clipboardFingerprint(expectedKet) : undefined,
+      readKetClipboard: () => office ? api().readKetClipboard() : Promise.resolve(''),
       readTextClipboard: () => api().readTextClipboard(),
       writeTextClipboard: (text) => api().writeTextClipboard(text),
     },
-    office: {
+    office: office ? {
       isOleWindow: typeof window !== 'undefined' && window.desktopApi?.isOleWindow === true,
       copyToOffice: (payload) => api().copyToOffice(payload),
       insertOffice: (payload) => api().insertOffice(payload),
@@ -75,8 +87,9 @@ export function createElectronPlatform(officeAvailable = true): PlatformServices
       commitOleSession: (payload) => api().commitOleSession(payload),
       closeOleSession: (id) => api().closeOleSession(id),
       onOleSession: (callback) => api().onOleSession(callback),
-    },
+    } : undefined,
     nmrResults: {
+      temporary: (...args) => api().temporaryNmr(...args),
       open: async (payload) => { await api().openNmrResultWindow(payload) },
     },
     propertiesResults: propertiesWindowAvailable ? {
@@ -91,7 +104,14 @@ export function createElectronPlatform(officeAvailable = true): PlatformServices
       writeDiagnostic: (message) => api().writeDiagnostic(message),
       windowControl: (action) => api().windowControl(action),
       openExternal: (url) => api().openExternal(url),
-      onMenuAction: (callback) => api().onMenuAction((actionId) => callback(resolveMenuAction(actionId))),
+      onMenuAction: (callback) => api().onMenuAction((actionId) => {
+        const command = resolveMenuAction(actionId)
+        callback(!office && command === 'edit.copyOffice' ? 'edit.copy' : command)
+      }),
     },
   }
+  if (linux && services.dialogs && services.files) {
+    services.documents = pathDocuments({ dialogs: services.dialogs, files: services.files }, 'posix')
+  }
+  return services
 }

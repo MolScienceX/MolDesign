@@ -1,7 +1,7 @@
 ﻿import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
-import { clearInitialPlateSpots, closeApps, launchApp } from './helpers'
+import { clearInitialPlateSpots, closeApps, launchApp, closeTab } from './helpers'
 import { exportSvg, openFile, saveMold } from './helpers/documentStyle'
 
 test.afterEach(closeApps)
@@ -154,7 +154,7 @@ test('T08.3 rework: foreign pointer up cannot commit spot or plate drag', async 
   await page.waitForTimeout(300)
   const saved = info.outputPath('cancel-source.mold')
   await saveMold(page, app, saved, /^另存为/)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await page.waitForTimeout(300)
   await openFile(page, app, saved)
   await page.waitForTimeout(350)

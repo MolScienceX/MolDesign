@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="158" viewBox="0 0 236 158" role="img" aria-labelledby="title desc">
+  <title id="title">电热套</title>
+  <desc id="desc">Heating mantle · MolDesign</desc>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#738b9b" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#cbd5e0" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#eef4f8" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#708898" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="heating-mantle" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="36" y="137" width="32" height="12" rx="3" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <rect x="168" y="137" width="32" height="12" rx="3" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <path d="M12 34h212l-13 92q-3 11-14 11H39q-11 0-14-11Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="118" cy="34" rx="106" ry="24" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="118" cy="34" rx="87" ry="17" fill="#536877" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="118" cy="39" rx="65" ry="9" fill="#8a9da7" stroke="#365569" stroke-width="2"/>
+    <rect x="53" y="76" width="130" height="46" rx="3" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="151" cy="99" rx="16" ry="16" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <path d="M151 99l5-11" fill="none" stroke="#365569" stroke-width="3"/>
+    <ellipse cx="79" cy="99" rx="5" ry="5" fill="#4abc96" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="100" cy="99" rx="5" ry="5" fill="#e88d48" stroke="#365569" stroke-width="2"/>
+  </g>
+</svg>

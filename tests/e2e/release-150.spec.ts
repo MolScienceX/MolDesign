@@ -1,3 +1,4 @@
+import { nmrContent } from './helpers'
 import { mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
@@ -47,18 +48,18 @@ test('NMR 本地氢谱碳谱、联动、拖动与关闭', async () => {
   const proton = await openNmr(page, '1H')
   const modal = proton.getByTestId('nmr-modal')
   await expect(modal).toBeVisible({ timeout: 30_000 })
-  await expect(proton.locator('.nmr-shift-label')).toHaveCount(1)
-  expect(await proton.locator('.nmr-shift-label').evaluate((node) => node.childNodes[0]?.textContent)).toBe('7.36')
-  await expect(proton.locator('.nmr-shift-label')).toHaveAttribute('fill', '#2e7d32')
-  await expect(proton.locator('.nmr-structure svg text').filter({ hasText: /^H$/ })).toHaveCount(6)
-  const labelBounds = await proton.locator('.nmr-shift-label').boundingBox()
-  const structureBounds = await proton.locator('.nmr-structure').boundingBox()
+  await expect(nmrContent(proton).locator('.nmr-shift-label')).toHaveCount(1)
+  expect(await nmrContent(proton).locator('.nmr-shift-label').evaluate((node) => node.childNodes[0]?.textContent)).toBe('7.36')
+  await expect(nmrContent(proton).locator('.nmr-shift-label')).toHaveAttribute('fill', '#2e7d32')
+  await expect(nmrContent(proton).locator('.nmr-structure svg text').filter({ hasText: /^H$/ })).toHaveCount(6)
+  const labelBounds = await nmrContent(proton).locator('.nmr-shift-label').boundingBox()
+  const structureBounds = await nmrContent(proton).locator('.nmr-structure').boundingBox()
   expect(labelBounds!.y).toBeGreaterThanOrEqual(structureBounds!.y)
   expect(labelBounds!.x).toBeGreaterThanOrEqual(structureBounds!.x)
-  const atom = proton.locator('[data-nmr-signal="s0"] .nmr-atom-hit').first()
+  const atom = nmrContent(proton).locator('[data-nmr-signal="s0"] .nmr-atom-hit').first()
   await atom.hover()
-  await expect(proton.locator('[data-nmr-peak="s0"]')).toHaveClass(/active/)
-  await proton.locator('[data-nmr-peak-hit="s0"]').hover()
+  await expect(nmrContent(proton).locator('[data-nmr-peak="s0"]')).toHaveClass(/active/)
+  await nmrContent(proton).locator('[data-nmr-peak-hit="s0"]').hover()
   await expect(atom).toHaveAttribute('stroke-width', '2.5')
   // B7-09B：真实系统窗口用窗口 API 移动（标题栏/边缘手势见交付口径）。
   const resultId = await nativeNmrId(proton)
@@ -74,8 +75,8 @@ test('NMR 本地氢谱碳谱、联动、拖动与关闭', async () => {
 
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
   const ethanol = await openNmr(page, '1H')
-  await expect(ethanol.locator('.nmr-shift-label')).toHaveCount(3, { timeout: 30_000 })
-  const labels = await ethanol.locator('.nmr-shift-label').evaluateAll((nodes) => nodes.map((node) => node.childNodes[0]?.textContent))
+  await expect(nmrContent(ethanol).locator('.nmr-shift-label')).toHaveCount(3, { timeout: 30_000 })
+  const labels = await nmrContent(ethanol).locator('.nmr-shift-label').evaluateAll((nodes) => nodes.map((node) => node.childNodes[0]?.textContent))
   expect(labels).toContain('1.19')
   expect(labels).toContain('3.67')
   expect(labels).toContain('5.30')
@@ -83,8 +84,8 @@ test('NMR 本地氢谱碳谱、联动、拖动与关闭', async () => {
   await expect.poll(async () => app.windows().length).toBe(1)
   await page.evaluate(() => window.ketcher!.setMolecule('Cc1ccccc1'))
   const carbon = await openNmr(page, '13C')
-  await expect(carbon.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 30_000 })
-  const carbonLabels = await carbon.locator('.nmr-shift-label').evaluateAll((nodes) => nodes.map((node) => node.childNodes[0]?.textContent))
+  await expect(nmrContent(carbon).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 30_000 })
+  const carbonLabels = await nmrContent(carbon).locator('.nmr-shift-label').evaluateAll((nodes) => nodes.map((node) => node.childNodes[0]?.textContent))
   expect(carbonLabels).toContain('21.5')
   expect(carbonLabels).toContain('137.8')
   await carbon.keyboard.press('Escape').catch(() => undefined)
@@ -93,8 +94,8 @@ test('NMR 本地氢谱碳谱、联动、拖动与关闭', async () => {
   await page.evaluate(() => window.ketcher!.setMolecule('C12C3C4C1C5C4C3C25'))
   const offline = await openNmr(page, '1H')
   await expect(offline.getByTestId('nmr-modal')).toBeVisible({ timeout: 30_000 })
-  await expect(offline.locator('.nmr-shift-label').first()).toBeVisible()
-  expect(await offline.locator('.nmr-footer').textContent()).toContain('分子谱学-核磁 (MolSpect-NMR) 本地版 0.2.1')
+  await expect(nmrContent(offline).locator('.nmr-shift-label').first()).toBeVisible()
+  expect(await nmrContent(offline).locator('.nmr-footer').textContent()).toContain('分子谱学-核磁 (MolSpect-NMR) 本地版 0.2.1')
 })
 
 test('模板双面板、缩放基准和 20 次标签增切关', async () => {

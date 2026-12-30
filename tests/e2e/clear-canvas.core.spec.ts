@@ -1,6 +1,6 @@
 import { readFile, stat } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { closeApps, expectStructure, launchApp, mockSaveDialog, saveThroughToolbar } from './helpers'
+import { closeApps, expectStructure, launchApp, mockSaveDialog, saveThroughToolbar, continueFromSavedCopy } from './helpers'
 
 test.afterEach(closeApps)
 
@@ -36,6 +36,7 @@ test('清空画布保留文件关联，一次撤销恢复结构、颜色和括�
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading!).saveAs(saved)
   }
+  await continueFromSavedCopy(page, saved)
   await expect(page.getByTestId('document-state')).toHaveText('文档已保存')
   await expect(page).toHaveTitle('a.mold - 分子设计（MolDesign）')
 

@@ -7,7 +7,7 @@ import {
 import { _electron as electron } from 'playwright'
 import { access } from 'node:fs/promises'
 import path from 'node:path'
-import type { ChemicalMimeType } from 'ketcher-core'
+type ChemicalMimeType = Parameters<NonNullable<Window['ketcher']>['structService']['automap']>[0]['output_format']
 import { closeApps, launchApp, mockSaveDialog } from './helpers'
 
 let electronApp: ElectronApplication

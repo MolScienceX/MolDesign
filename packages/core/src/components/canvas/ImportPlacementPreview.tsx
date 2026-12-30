@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { convertRenderOptions, KetSerializer, RenderStruct } from '../../ketcher'
-import { editorService } from '../../ketcher/editorService'
+import { drawStructure } from '../../ketcher/drawStructure'
 
 /**
  * 转化结构的跟随预览：只在鼠标旁渲染一份只读结构，不写入画布或历史。
@@ -23,17 +22,7 @@ export function ImportPlacementPreview({ ket, onPlace, onCancel }: {
     const host = hostRef.current
     if (!box || !host) return
     try {
-      const struct = new KetSerializer().deserialize(ket)
-      const merged = { ...editorService.getOptions(), autoScale: true, cachePrefix: `import-preview-${Date.now()}`, needCache: false }
-      const options = convertRenderOptions(merged as unknown as Parameters<typeof convertRenderOptions>[0]) as unknown as Record<string, unknown>
-      RenderStruct.render(host, struct, {
-        ...options,
-        bondSpace: options.bondSpacingInPx ?? options.bondSpace,
-        stereoBond: options.stereoBondWidthInPx ?? options.stereoBond,
-        hashSpacing: options.hashSpacingInPx ?? options.hashSpacing,
-        lineWidth: options.bondThicknessInPx,
-        lineattr: { ...(options.lineattr as Record<string, unknown>), 'stroke-width': options.bondThicknessInPx },
-      } as unknown as Parameters<typeof RenderStruct.render>[2])
+      drawStructure(host, { purpose: 'import', ket })
     } catch {
       // 预览失败不阻止放置；真正插入时会给出错误。
     }

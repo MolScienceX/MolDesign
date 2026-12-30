@@ -18,3 +18,8 @@ export type {
 export type { MoleculeBinding, MolecularSource, Conformer, CalculationInput, GeometryExportInput, GeometryExportResult } from './geometry.js'
 export { PluginCancelledError, PluginError } from './errors.js'
 export type { PluginErrorCode } from './errors.js'
+
+// @experimental 试行，验收前不发布。
+export * from './trial.js'
+export * from './trialGraphic.js'
+export * from './trialView.js'

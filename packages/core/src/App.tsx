@@ -5,8 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { bindTouchContextMenu } from './services/contextMenu/touchContextMenu'
 import { getPlatform, getDocumentFiles } from './platform'
 import { findBondIdAtEvent } from './ketcher'
-import { StructServicePool } from './services/structServicePool'
-import 'ketcher-react/dist/index.css'
+import { EditorWorkspace } from './ketcher/MountedEditor'
+import './ketcher/editorStyles'
 import { editorService } from './ketcher/editorService'
 import { verifyEngineVersion } from './ketcher/editorCompatibility'
 import { documentService } from './services/document/documentService'
@@ -19,6 +19,7 @@ import { UnsavedChangesDialog } from './components/UnsavedChangesDialog'
 import { ConfirmDialog } from './components/dialogs/ConfirmDialog'
 import { SoftwareUpdateNotice } from './components/SoftwareUpdateNotice'
 import { RecoveryDialog } from './components/dialogs/RecoveryDialog'
+import { RetainedDraftsDialog } from './components/dialogs/RetainedDraftsDialog'
 import { AboutDialog } from './components/AboutDialog'
 import { TitleBar } from './components/shell/TitleBar'
 import { MenuBar } from './components/commands/MenuBar'
@@ -28,6 +29,7 @@ import { FeedbackPopover } from './components/dialogs/FeedbackPopover'
 import { PerspectiveDialog } from './components/dialogs/PerspectiveDialog'
 import { TemplatePanel } from './components/templates/TemplatePanel'
 import { ExperimentalTemplatePanel } from './components/templates/ExperimentalTemplatePanel'
+import { OfficialNmrDialog } from './components/dialogs/OfficialNmrDialog'
 import { TemplatePluginDialog } from './components/dialogs/TemplatePluginDialog'
 import type { TemplatePlugin } from '../../../shared/templatePlugins'
 import { templateService } from './services/template/templateService'
@@ -49,13 +51,14 @@ import { editStructureLabel } from './services/document/documentPresentation'
 import { classifyAtomLabel, terminalAtomSymbol } from './services/canvas/atomLabels'
 import { localizeEditorError } from './ketcher/editorLocalization'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import { ToastStack, type ToastLevel, type ToastMessage } from './components/shell/ToastStack'
+import { ToastStack, type ToastAction, type ToastLevel, type ToastMessage } from './components/shell/ToastStack'
 import { NmrWindow } from './components/nmr/NmrWindow'
 import { RotateBracketDialog } from './components/dialogs/RotateBracketDialog'
 import { createIndexedDbDraftStore, getActiveAutosave, setActiveAutosave, startAutosave } from './services/document/autosave'
 import { bindDocumentLifecycle, recoveryService, restoreCrashRecovery } from './services/document/crashRecovery'
 import { message, sessionLocale } from '../../../shared/i18n'
 import { hasModalDialog, isComposingKeyboardEvent, isTextEditingField, shouldBlockCanvasCommand } from './services/input/keyboardFocus'
+import { drawingInput } from './services/commands/drawingInput'
 import { matchKeyboardCommand } from './services/commands/keyboard'
 import { getSelectedBrackets } from './services/canvas/bracketSelection'
 
@@ -87,6 +90,7 @@ type DialogState =
   | { kind: 'perspective' }
   | { kind: 'search' }
   | { kind: 'feedback' }
+  | { kind: 'officialNmr' }
   | { kind: 'templatePlugins'; pluginId?: string }
   | { kind: 'bracketRotate'; id: string }
 
@@ -104,7 +108,6 @@ const selectionCopyCommands = new Set(['edit.cut', 'edit.copy', 'edit.copyOffice
 function App() {
   const updates = getPlatform().updates
   const [leftToolPanel, setLeftToolPanel] = useState<HTMLElement | null>(null)
-  const [structServiceProvider] = useState(() => new StructServicePool().provider)
   const [messages, setMessages] = useState<ToastMessage[]>([])
   const messageSequence = useRef(0)
   const [dialog, setDialog] = useState<DialogState | null>(null)
@@ -231,11 +234,11 @@ function App() {
   const zoom = viewport.zoom
   const [tabContextMenu, setTabContextMenu] = useState<{ tabId: string; x: number; y: number } | null>(null)
 
-  const pushMessage = useCallback((text: string, level: ToastLevel = 'error', ttl?: number) => {
+  const pushMessage = useCallback((text: string, level: ToastLevel = 'error', ttl?: number, action?: ToastAction) => {
     const id = messageSequence.current + 1
     messageSequence.current = id
     // 最多同时显示 3 条，新的追加在后面；旧消息被挤出而不是覆盖。
-    setMessages((current) => [...current.slice(-2), { id, level, text }])
+    setMessages((current) => [...current.slice(-2), { id, level, text, action }])
     const timeout = ttl ?? (level === 'info' ? 4000 : 0)
     if (timeout > 0) {
       window.setTimeout(() => setMessages((current) => current.filter((message) => message.id !== id)), timeout)
@@ -272,13 +275,15 @@ function App() {
     templatePluginRevision.current += 1
     setInstalledTemplatePlugins(plugins)
   }
-  const pluginCommands = useMemo<Command[]>(() => installedTemplatePlugins.filter((plugin) => plugin.enabled).map((plugin) => ({
+  const installedPlugins = useMemo<Command[]>(() => installedTemplatePlugins.map((plugin) => ({
     id: `plugin.${plugin.id}`,
     title: plugin.name,
-    menuPath: ['menu.tools', 'menu.plugins'],
+    menuPath: ['menu.plugins'],
     icon: 'template-lib',
     run: () => setDialog({ kind: 'templatePlugins', pluginId: plugin.id }),
   })), [installedTemplatePlugins])
+  const pluginCommands = useMemo(() => installedPlugins.filter((_, index) => installedTemplatePlugins[index].enabled),
+    [installedPlugins, installedTemplatePlugins])
 
   const refreshTool = useCallback(() => setToolRevision((value) => value + 1), [])
 
@@ -431,7 +436,14 @@ function App() {
   })
 
   useEffect(() => {
-    documentService.configure({ onError: (message) => pushMessage(message, 'error') })
+    documentService.configure({
+      onError: (text, conflict) => pushMessage(text, 'error', 0, conflict ? {
+        label: message('document.targetOccupied.switch', '切换到该标签'),
+        onActivate: () => {
+          void documentService.activateOccupiedTarget(conflict.target, conflict.holderTabId)
+        },
+      } : undefined),
+    })
     const unsubscribeMenu = getPlatform().window.onMenuAction((commandId) => {
       if (commandId === 'discard-drafts-and-close') {
         void (async () => {
@@ -542,7 +554,8 @@ function App() {
       setTemplatesOpen(false)
       setExperimentalTemplatesOpen((open) => !open)
     }),
-      subscribeShellEvent('template-plugins:open', () => setDialog({ kind: 'templatePlugins' })),
+      subscribeShellEvent('official-nmr:open', () => setDialog({ kind: 'officialNmr' })),
+      subscribeShellEvent('template-plugins:open', () => setDialog({ kind: getPlatform().templatePlugins ? 'templatePlugins' : 'officialNmr' })),
       subscribeShellEvent('templates:save', () => {
         void templateService.saveSelection()
           .then(() => {
@@ -571,7 +584,24 @@ function App() {
     }
   }, [disposeProperties, handleDocumentError, pushMessage])
 
+  const hotspotMarker = useRef<HTMLSpanElement>(null)
+  const openAtomEditor = useCallback((event: MouseEvent, atomId: number) => {
+    event.preventDefault()
+    event.stopPropagation()
+    suppressAtomDblclickRef.current = true
+    setAtomLabelEdit({
+      atomId,
+      tabId: activeTabId,
+      initialLabel: editorService.atomLabel(atomId),
+      displayLabel: editorService.editableAtomLabel(atomId),
+      initialStyle: documentService.getColorOverrides().atomLabels?.[atomId] ?? {},
+      clientX: event.clientX,
+      clientY: event.clientY,
+    })
+  }, [activeTabId])
+
   useEffect(() => {
+    const drawing = drawingInput(openAtomEditor, hotspotMarker.current)
     const keyDown = (event: KeyboardEvent) => {
       const active = document.activeElement
       const modal = hasModalDialog(document)
@@ -583,10 +613,11 @@ function App() {
         return
       }
       const textInput = isTextEditingField(active)
-      const platform = getPlatform().capabilities.windowControls ? 'windows' : 'web'
+      const platform = getPlatform().keyPlatform ?? 'web'
       const recovery = Boolean(recoveryService.getSnapshot())
-      const commandId = matchKeyboardCommand(event, { platform, textInput, modal, recovery })
+      const commandId = matchKeyboardCommand(event, { platform, textInput, modal, recovery, skipDrawing: true })
       if (commandId) {
+        drawing.reset()
         event.preventDefault()
         event.stopPropagation()
         executeAction(commandById(commandId))
@@ -607,6 +638,15 @@ function App() {
         return
       }
       if (recovery) return
+      if (isReady && !dialog && !documentState.busy && !inlineText && !atomLabelEdit) {
+        try {
+          drawing.handle(event, id => executeAction(commandById(id)))
+        } catch (error) {
+          drawing.reset()
+          handleDocumentError(error)
+        }
+        if (event.defaultPrevented) return
+      }
       if (event.code === 'Space' && !event.repeat) {
         // Space 是画布抓手（画布类应用的通行约定），但焦点在输入框/下拉/按钮/对话框/右键菜单时，
         // 它属于控件自身的键盘操作，必须放行（按钮仍可用 Enter 或 Space 激活）。
@@ -653,6 +693,11 @@ function App() {
       const button = target.closest('button')
       if (button instanceof HTMLElement) button.blur()
     }
+    window.addEventListener('wheel', drawing.reset, true)
+    window.addEventListener('resize', drawing.reset)
+    window.addEventListener('pointermove', drawing.move, true)
+    window.addEventListener('pointerdown', drawing.reset, true)
+    window.addEventListener('blur', drawing.reset)
     window.addEventListener('keydown', keyDown, true)
     window.addEventListener('keyup', keyUp)
     window.addEventListener('copy', guardClipboard, true)
@@ -660,6 +705,12 @@ function App() {
     window.addEventListener('pointerup', blurToolButton, true)
     window.addEventListener('moldesign:tool-error', showToolError)
     return () => {
+      drawing.reset()
+      window.removeEventListener('wheel', drawing.reset, true)
+      window.removeEventListener('resize', drawing.reset)
+      window.removeEventListener('pointermove', drawing.move, true)
+      window.removeEventListener('pointerdown', drawing.reset, true)
+      window.removeEventListener('blur', drawing.reset)
       window.removeEventListener('keydown', keyDown, true)
       window.removeEventListener('keyup', keyUp)
       window.removeEventListener('copy', guardClipboard, true)
@@ -667,7 +718,7 @@ function App() {
       window.removeEventListener('pointerup', blurToolButton, true)
       window.removeEventListener('moldesign:tool-error', showToolError)
     }
-  }, [dialog, closeOnEscape, executeAction, refreshTool, pushMessage])
+  }, [dialog, closeOnEscape, executeAction, refreshTool, pushMessage, isReady, documentState.busy, inlineText, atomLabelEdit, openAtomEditor, handleDocumentError])
 
   useEffect(() => {
     if (!isReady) return
@@ -679,21 +730,6 @@ function App() {
       cancelStructureCheck()
     }
   }, [activeTabId, isReady, pushMessage])
-
-  const openAtomEditor = useCallback((event: MouseEvent, atomId: number) => {
-    event.preventDefault()
-    event.stopPropagation()
-    suppressAtomDblclickRef.current = true
-    setAtomLabelEdit({
-      atomId,
-      tabId: activeTabId,
-      initialLabel: editorService.atomLabel(atomId),
-      displayLabel: editorService.editableAtomLabel(atomId),
-      initialStyle: documentService.getColorOverrides().atomLabels?.[atomId] ?? {},
-      clientX: event.clientX,
-      clientY: event.clientY,
-    })
-  }, [activeTabId])
 
   useEffect(() => {
     const handleTextPointer = (event: PointerEvent) => {
@@ -959,6 +995,7 @@ function App() {
 
   return (
     <main className="mol-shell">
+      <span ref={hotspotMarker} className="drawing-hotspot" hidden aria-hidden="true" />
       <TitleBar
         tabs={documentState.tabs}
         activeId={activeTabId}
@@ -973,6 +1010,7 @@ function App() {
       <MenuBar
         onRun={executeAction}
         pluginCommands={pluginCommands}
+        installedPlugins={installedPlugins}
         textFormatToolbar={isReady ? (
           <TextFormatToolbar
             variant="inline"
@@ -987,12 +1025,12 @@ function App() {
       <div className="shell-workspace">
         <LeftToolBar experimentalOpen={experimentalTemplatesOpen} onChange={refreshTool} panelRef={updates ? setLeftToolPanel : undefined} />
         <section className={`canvas-region ${documentState.grid ? 'grid-enabled' : ''}`} data-testid="editor-workspace">
+          <EditorWorkspace>
           {[...mountedTabs].map((tabId) => (
             <ErrorBoundary key={tabId} onError={(message) => pushMessage(`标签页渲染失败：${message}`, 'error')}>
             <EditorTab
               id={tabId}
               active={tabId === activeTabId}
-              provider={structServiceProvider}
               brackets={tabId === activeTabId ? documentState.brackets : []}
               plates={tabId === activeTabId ? documentState.plates ?? [] : []}
               equipment={tabId === activeTabId ? documentState.equipment ?? [] : []}
@@ -1036,6 +1074,7 @@ function App() {
             />
             </ErrorBoundary>
           ))}
+          </EditorWorkspace>
           {isReady && <GridLayer enabled={documentState.grid} />}
           {isReady && !dialog && !inlineText && !atomLabelEdit && !documentState.busy && <ChargeControl key={activeTabId} tabId={activeTabId} />}
           {(inlineText || selectedText || textToolbarOpen) && !atomLabelEdit && !dialog && (() => {
@@ -1147,9 +1186,10 @@ function App() {
       {dialog?.kind === 'perspective' && <PerspectiveDialog activeTabId={activeTabId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'search' && <SearchDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === 'feedback' && <FeedbackPopover onClose={closeFeedback} />}
+      {dialog?.kind === 'officialNmr' && <OfficialNmrDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === 'templatePlugins' && templatePluginServices && <TemplatePluginDialog
         plugins={installedTemplatePlugins} pluginId={dialog.pluginId} service={templatePluginServices}
-        onChange={updateTemplatePlugins} onClose={() => setDialog(null)} />}
+        onOpenNmr={() => setDialog({ kind: 'officialNmr' })} onChange={updateTemplatePlugins} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'bracketRotate' && <RotateBracketDialog bracketId={dialog.id} onClose={() => setDialog(null)} />}
       {atomLabelEdit && (
         <AtomLabelInput
@@ -1214,6 +1254,7 @@ function App() {
       <UnsavedChangesDialog />
       <ConfirmDialog />
       <RecoveryDialog />
+      <RetainedDraftsDialog />
       <AboutDialog />
     </main>
   )

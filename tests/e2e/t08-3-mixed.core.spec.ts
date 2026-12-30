@@ -2,7 +2,7 @@
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
-import { clearInitialPlateSpots, closeApps, isBrowser, launchApp } from './helpers'
+import { clearInitialPlateSpots, closeApps, isBrowser, launchApp, closeTab, continueFromSavedCopy } from './helpers'
 import { exportSvg, openFile, saveMold } from './helpers/documentStyle'
 
 test.afterEach(closeApps)
@@ -185,6 +185,7 @@ test('T08.3: benzene + two-column TLC + snapped equipment round-trip and exports
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
   const bFile = await sampleFile(info, 'B-乙醇.mold')
   await saveMold(page, app, bFile, /^另存为/)
+  await continueFromSavedCopy(page, bFile)
   const tabs = page.getByRole('tab')
   await tabs.first().locator('.document-tab-name').click()
   await page.waitForTimeout(400)
@@ -236,7 +237,7 @@ test('T08.3: benzene + two-column TLC + snapped equipment round-trip and exports
   expect(startData.graphics.plates).toHaveLength(1)
   expect(startData.graphics.plates[0].columns).toBe(2)
   expect(startData.graphics.equipment).toHaveLength(2)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await page.waitForTimeout(350)
   await openFile(page, app, startFile)
   await page.waitForTimeout(400)
@@ -349,7 +350,7 @@ test('T08.3: benzene + two-column TLC + snapped equipment round-trip and exports
   await page.mouse.click(canvas.x + 40, canvas.y + 40)
   await saveMold(page, app, editedFile, /^另存为/)
   const editedData = await readMold(editedFile)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await page.waitForTimeout(300)
   await openFile(page, app, editedFile)
   await page.waitForTimeout(400)

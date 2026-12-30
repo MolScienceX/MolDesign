@@ -1,8 +1,11 @@
+import { setNmrMenuMode } from './menu'
+import { packageCommand, trackOutput } from './officialPackage'
+import { createResultShelf } from '../../../shared/transientResults'
 /**
  * B7-09B：Windows 独立只读核磁结果窗。
  *
  * - 由登记的文档主窗通过 `nmr-result:open` 请求创建，使用独立 BrowserWindow，
- *   系统标题栏提供真实的移出主窗、边缘拖拽调宽调高；
+ *   共享标题栏提供拖动，保留独立窗口的边缘缩放；
  * - 每个窗口绑定打开瞬间的核种、结构快照、样式与生效语言，渲染层只读；
  * - 只加载专用 preload（`nmrResult.js`），不暴露文档、Office、安装等 IPC；
  * - 创建成功即通过 `readonlyResultWindows` 登记（更新站点同签名回调），
@@ -19,7 +22,7 @@ import { writeDocumentAtomic } from './documentManager'
 import { showSaveFileDialog } from './nativeDialogService'
 import { decodePngPayload, MAX_NMR_IMAGE_BYTES } from './nmrExportPayload'
 import { writeTextClipboard } from './officeService'
-import { isDocumentWindow } from './window'
+import { desktopWindowAppearance, isDocumentWindow } from './window'
 import { readonlyResultWindows, type ReadonlyResultWindowRegistrar } from './readonlyResultWindows'
 export { attachReadonlyResultWindowUpdateSite } from './readonlyResultWindows'
 
@@ -56,7 +59,7 @@ const MAX_OPTIONS_BYTES = 64 * 1024
 const MAX_TEXT_BYTES = 16 * 1024 * 1024
 const LOAD_TIMEOUT_MS = 20_000
 const DEFAULT_WIDTH = 920
-// 系统标题栏会占去约 30–40 px：留出足以完整显示结构、谱图和许可页脚的高度。
+// 标题栏及窄窗工具区占用一到两行：留出足以完整显示结构、谱图和许可页脚的高度。
 const DEFAULT_HEIGHT = 660
 const MIN_WIDTH = 420
 const MIN_HEIGHT = 360
@@ -176,8 +179,7 @@ export function createNmrResultWindow(request: NmrResultWindowRequest, owner: Br
     minWidth: MIN_WIDTH,
     minHeight: MIN_HEIGHT,
     show: false,
-    frame: true,
-    autoHideMenuBar: true,
+    ...desktopWindowAppearance(),
     backgroundColor: '#ffffff',
     title: nucleusTitle(request.nucleus, locale),
     webPreferences: {
@@ -246,6 +248,7 @@ export function nmrResultWindowSnapshots(): { id: number; nucleus: string; bound
 }
 
 function requireResultWindow(event: IpcMainInvokeEvent): BrowserWindow {
+  if (event.senderFrame !== event.sender.mainFrame) throw new Error('Unexpected result frame')
   const window = BrowserWindow.fromWebContents(event.sender)
   if (!window || !isNmrResultWindow(window.id)) throw new Error('只读结果窗未登记，拒绝该请求')
   return window
@@ -268,7 +271,48 @@ async function chooseSaveTarget(
 }
 
 export function registerNmrResultHandlers(): void {
+  const shelf = createResultShelf<unknown>()
+  const owners = new WeakMap<BrowserWindow, AbortController>()
+  handle('nmr-result:package', (event, command) => {
+    const owner = BrowserWindow.fromWebContents(event.sender)
+    if (!owner || event.senderFrame !== event.sender.mainFrame || (!isDocumentWindow(owner.id) && !isNmrResultWindow(owner.id))) {
+      throw new Error('Invalid package owner')
+    }
+    return packageCommand(event.sender, command, isDocumentWindow(owner.id)).then(status => {
+      setNmrMenuMode(status.mode)
+      if (status.mode === 'revoked') closeNmrResultWindows()
+      return status
+    }, error => {
+      if ((command as { action?: unknown })?.action === 'status') setNmrMenuMode('unavailable')
+      throw error
+    })
+  })
+  handle('nmr-result:temporary', (event, key, action, content, until) => {
+    const owner = BrowserWindow.fromWebContents(event.sender)
+    if (!owner || event.senderFrame !== event.sender.mainFrame || (!isDocumentWindow(owner.id) && !isNmrResultWindow(owner.id))) {
+      throw new Error('Untrusted result owner')
+    }
+    if (typeof key !== 'string' || !/^nmr-[a-f0-9-]{36}$/.test(key) && key !== 'native-' + owner.id) return null
+    if (isNmrResultWindow(owner.id) && key !== 'native-' + owner.id) return null
+    const id = owner.id + '/' + key
+    if (action === 'take' || action === 'discard') {
+      const value = shelf.take(id)
+      return action === 'take' && value ? JSON.stringify(value) : null
+    }
+    if (action !== 'keep' || typeof content !== 'string' || Buffer.byteLength(content) > 32 * 1024 * 1024 ||
+        typeof until !== 'number' || !Number.isSafeInteger(until)) return null
+    let controller = owners.get(owner)
+    if (!controller) {
+      const grant = new AbortController()
+      controller = grant
+      owners.set(owner, grant)
+      owner.once('closed', () => grant.abort())
+      owner.webContents.once('render-process-gone', () => grant.abort())
+    }
+    return shelf.keep(id, JSON.parse(content), controller.signal, until) ? 'kept' : null
+  })
   handle('nmr-result:open', async (event: IpcMainInvokeEvent, payload: unknown) => {
+    if (event.senderFrame !== event.sender.mainFrame) throw new Error('Unexpected result frame')
     const requester = BrowserWindow.fromWebContents(event.sender)
     // 创建入口只接受登记的文档主窗：只读结果窗、OLE 之外的匿名窗口一律拒绝。
     if (!requester || !isDocumentWindow(requester.id) || isNmrResultWindow(requester.id)) {
@@ -349,13 +393,13 @@ export function registerNmrResultHandlers(): void {
       if (encoding !== 'utf8') throw new TypeError('SVG 导出必须是文本')
       if (!content.trimStart().startsWith('<svg')) throw new Error('导出内容不是 SVG')
       if (Buffer.byteLength(content, 'utf8') > MAX_NMR_IMAGE_BYTES) throw new Error('SVG 导出超过大小限制')
-      await writeDocumentAtomic(filePath, content)
+      await trackOutput(event.sender, writeDocumentAtomic(filePath, content))
       return
     }
     if (encoding !== 'base64') throw new TypeError('PNG 导出必须是 Base64')
     // 先按 Base64 字符长度挡超大输入，再解码并核对实际字节数与 PNG 签名。
     const bytes = decodePngPayload(content)
-    await writeDocumentAtomic(filePath, bytes)
+    await trackOutput(event.sender, writeDocumentAtomic(filePath, bytes))
   })
 
   handle('nmr-result:close', (event: IpcMainInvokeEvent) => {
@@ -365,7 +409,7 @@ export function registerNmrResultHandlers(): void {
 }
 
 /**
- * 诊断构建探针：允许 E2E 在主进程用更新服务的回调签名验证登记/注销，
+ * 诊断构建探针：允许 E2E 在主进程用同签名的回调验证登记/注销，
  * 读取真实窗口数量与边界，或注入一次创建/加载失败。生产构建不安装。
  */
 export function installNmrResultWindowProbe(): void {

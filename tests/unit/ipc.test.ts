@@ -118,7 +118,7 @@ async function selectSavePath(filePath: string): Promise<void> {
     filePath,
     filterIndex: 1,
   })
-  await getHandler('dialog:save')({}, 'document.mol', [])
+  await getHandler('dialog:save')({}, filePath, [{ name: 'Document', extensions: [path.extname(filePath).slice(1)] }])
 }
 
 beforeEach(async () => {

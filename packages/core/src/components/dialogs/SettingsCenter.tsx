@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getPlatform } from '../../platform'
 import { message } from '../../../../../shared/i18n'
-import { convertRenderOptions, KetSerializer, RenderStruct } from '../../ketcher'
-import { markNominalFont } from '../../ketcher/nominalFont'
+import { convertRenderOptions } from '../../ketcher'
+import { drawStructure, previewContent } from '../../ketcher/drawStructure'
 import { editorService } from '../../ketcher/editorService'
 import { documentService } from '../../services/document/documentService'
 import { ACS_1996_DOCUMENT_STYLE, DEFAULT_DOCUMENT_BOND_LENGTH, type DocumentStyle, type StylePreset } from '../../../../../shared/preferences'
@@ -60,8 +60,7 @@ function StylePreview({ style, ket }: { style: DocumentStyle; ket: string }) {
     setFailed(false)
     try {
       if (!host.current) return
-      const struct = new KetSerializer().deserialize(ket)
-      if ([...struct.atoms.values()].some(atom => atom.charge || atom.radical) ||
+      if (previewContent(ket).charged ||
           Object.values(documentService.getColorOverrides().atomLabels ?? {}).some(style => style.lonePair)) {
         const preview = host.current
         void editorService.captureChargedPreview(ket, style).then(svg => {
@@ -73,20 +72,7 @@ function StylePreview({ style, ket }: { style: DocumentStyle; ket: string }) {
         }).catch(() => { if (active) setFailed(true) })
         return () => { active = false }
       }
-      const merged = { ...editorService.getOptions(), ...style, autoScale: true, cachePrefix: 'settings-preview', needCache: false }
-      const converted = convertRenderOptions(merged as unknown as Parameters<typeof convertRenderOptions>[0]) as unknown as Record<string, unknown>
-      const options: Record<string, unknown> = {
-        ...converted,
-        // 画布走的 Render.updateOptions 会从带单位的值派生出下面几个渲染名；预览也显式给同一组。
-        bondSpace: converted.bondSpacingInPx ?? converted.bondSpace,
-        stereoBond: converted.stereoBondWidthInPx ?? converted.stereoBond,
-        hashSpacing: converted.hashSpacingInPx ?? converted.hashSpacing,
-        lineWidth: converted.bondThicknessInPx,
-        lineattr: { ...(converted.lineattr as Record<string, unknown>), 'stroke-width': converted.bondThicknessInPx },
-      }
-      host.current.replaceChildren()
-      markNominalFont(host.current, options)
-      RenderStruct.render(host.current, struct, options as unknown as Parameters<typeof RenderStruct.render>[2])
+      drawStructure(host.current, { purpose: 'settings', ket, style })
     } catch {
       if (active) setFailed(true)
     }
@@ -99,6 +85,22 @@ function StylePreview({ style, ket }: { style: DocumentStyle; ket: string }) {
       {failed && <p className="dialog-error" role="alert">{message('settings.unavailable')}</p>}
       <p>{message('settings.hint')}</p>
     </aside>
+  )
+}
+
+const FONT_SIZE_MIN = 1
+const FONT_SIZE_MAX = 96
+
+function FontSizeInput({ label, value, onChange }: { label: string; value: number; onChange: (size: number) => void }) {
+  const [empty, setEmpty] = useState(false)
+  return (
+    <input aria-label={label} type="number" min={FONT_SIZE_MIN} max={FONT_SIZE_MAX} step="any"
+      value={empty ? '' : value} onBlur={() => setEmpty(false)}
+      onChange={event => {
+        const next = event.target.valueAsNumber
+        setEmpty(!Number.isFinite(next))
+        if (Number.isFinite(next)) onChange(Math.max(FONT_SIZE_MIN, Math.min(FONT_SIZE_MAX, next)))
+      }} />
   )
 }
 
@@ -120,7 +122,7 @@ export function SettingsCenter({ initialPage: _initialPage = 'style', onClose }:
     void editorService.getKet().then((ket) => {
       if (!active) return
       try {
-        if (new KetSerializer().deserialize(ket).atoms.size > 0) setPreviewKet(ket)
+        if (previewContent(ket).hasAtoms) setPreviewKet(ket)
       } catch {
         // 空稿或暂时读不到结构时保留标准样例。
       }
@@ -177,8 +179,6 @@ export function SettingsCenter({ initialPage: _initialPage = 'style', onClose }:
       stereoBondWidth: [0.1, 50],
       hashSpacing: [0.1, 50],
       reactionComponentMarginSize: [0, 200],
-      fontsz: [6, 96],
-      fontszsub: [6, 96],
       chargeScale: [50, 200], radicalScale: [50, 200], lonePairScale: [50, 200],
       rotationStep: [1, 90],
     }
@@ -317,11 +317,11 @@ export function SettingsCenter({ initialPage: _initialPage = 'style', onClose }:
                 <div className="settings-section-grid">
                   <label>{message('settings.font')}<select value={style.font ?? '30px Arial'} onChange={(event) => update('font', event.target.value)}>{FONT_CHOICES.map((font) => <option key={font.value} value={`30px ${fontWithFallback(font.value)}`}>{font.label}</option>)}</select></label>
                   <label>{message('settings.fontSize')}<span className="setting-number-unit">
-                    <input aria-label={message('settings.fontSize')} type="number" value={style.fontsz ?? 30} onChange={(event) => update('fontsz', Number(event.target.value))} />
+                    <FontSizeInput label={message('settings.fontSize')} value={style.fontsz ?? 30} onChange={size => update('fontsz', size)} />
                     <UnitSelect label={message('settings.fontUnit')} value={style.fontszUnit ?? 'px'} onChange={(unit) => update('fontszUnit', unit)} />
                   </span></label>
                   <label>{message('settings.subSize')}<span className="setting-number-unit">
-                    <input aria-label={message('settings.subSize')} type="number" value={style.fontszsub ?? 20} onChange={(event) => update('fontszsub', Number(event.target.value))} />
+                    <FontSizeInput label={message('settings.subSize')} value={style.fontszsub ?? 20} onChange={size => update('fontszsub', size)} />
                     <UnitSelect label={message('settings.subUnit')} value={style.fontszsubUnit ?? 'px'} onChange={(unit) => update('fontszsubUnit', unit)} />
                   </span></label>
                   <label><input type="checkbox" checked={style.carbonExplicitly === true} onChange={(event) => update('carbonExplicitly', event.target.checked)} />{message('settings.carbon')}</label>

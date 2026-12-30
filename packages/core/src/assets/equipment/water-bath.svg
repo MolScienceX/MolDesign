@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="166" viewBox="0 0 260 166" role="img" aria-labelledby="title desc">
+  <title id="title">恒温水浴锅</title>
+  <desc id="desc">Water bath · MolDesign</desc>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#738b9b" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#cbd5e0" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#eef4f8" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#708898" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="water-bath" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="24" y="144" width="34" height="12" rx="3" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <rect x="202" y="144" width="34" height="12" rx="3" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <rect x="12" y="38" width="236" height="106" rx="6" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <path d="M12 38l25-28h186l25 28Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="83" cy="25" rx="40" ry="10" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="177" cy="25" rx="40" ry="10" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="83" cy="25" rx="28" ry="6" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="177" cy="25" rx="28" ry="6" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <rect x="25" y="84" width="210" height="48" rx="3" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <rect x="37" y="94" width="25" height="28" rx="3" fill="#18798a" stroke="#365569" stroke-width="2"/>
+    <rect x="89" y="96" width="72" height="24" rx="3" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="204" cy="108" rx="14" ry="14" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <path d="M204 108l-3-10" fill="none" stroke="#365569" stroke-width="3"/>
+    <path d="M43 56h18M43 64h18" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M75 56h18M75 64h18" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M107 56h18M107 64h18" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M139 56h18M139 64h18" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M171 56h18M171 64h18" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M203 56h18M203 64h18" fill="none" stroke="#365569" stroke-width="1.6"/>
+  </g>
+</svg>

@@ -1,18 +1,27 @@
+import { useWindowReservation } from './useWindowReservation'
+import { CaptionIcon, WindowBrand } from '../shell/TitleBar'
+import { ResultPanel } from './ResultPanel'
+import { predictSnapshot, type ViewData } from './resultTask'
 import { useEffect, useRef, useState } from 'react'
-import { NmrResultView } from './NmrResultView'
-import { captureNmrStructureSvg } from './captureStructureSvg'
-import { acquireNmrLease, captureNmrStructure, predictNmr, releaseNmrLease, type NmrProgressStage } from '../../services/nmr/nmrService'
+import { nmrMolfileFromKet, type NmrProgressStage } from '../../services/nmr/nmrService'
 import { nucleusLabel } from '../../services/nmr/nucleusLabel'
-import { copyPeakTable, exportNmrPng, exportNmrSvg } from '../../services/nmr/nmrExport'
-import type { NmrPrediction, Nucleus } from '../../services/nmr/src'
+import type { Nucleus } from '../../services/nmr/nmrOperation'
+import { resultMessage as message, useResultLocale } from './resultLanguage'
+
+/** 每个窗口自己的不可变输入；KET 尚未转换，molfile 已由同一 KET 转换完成。 */
+type NmrWindowInput =
+  | { kind: 'ket'; ket: string }
+  | { kind: 'molfile'; structure: string }
+  | { kind: 'capture-error'; message: string }
+  | { kind: 'conversion-error'; ket: string; message: string }
 
 export interface NmrWindow {
   id: string
   nucleus: Nucleus
-  /** nmr:open 先为 null，窗内捕获；open-structure 直接给快照。 */
-  structure: string | null
-  /** 原生结果窗创建失败时的回退：沿用发起请求时的渲染选项，不读后来的活动稿。 */
-  editorOptions?: Record<string, unknown>
+  /** 发起时定格；重试只复用此任务的输入，不再读活动画布。 */
+  source: NmrWindowInput
+  /** 发起请求时的渲染选项，原生窗、回退窗和 Web 窗都用同一份。 */
+  editorOptions: Record<string, unknown>
   x: number
   y: number
   w: number
@@ -23,8 +32,8 @@ export interface NmrWindow {
 }
 
 type State =
+  | { status: 'plugin'; result: ViewData | null }
   | { status: 'loading'; stage: NmrProgressStage }
-  | { status: 'ready'; prediction: NmrPrediction }
   | { status: 'error'; message: string }
 
 export function NmrWindow({ window: nmrWindow, index, onClose, onFocus, onGeometry, onMinimize, onMaximize, onRestore }: {
@@ -37,94 +46,58 @@ export function NmrWindow({ window: nmrWindow, index, onClose, onFocus, onGeomet
   onMaximize: (id: string) => void
   onRestore: (id: string) => void
 }) {
+  const english = useResultLocale() === 'en'
   const [state, setState] = useState<State>({ status: 'loading', stage: 'loading-db' })
   const [attempt, setAttempt] = useState(0)
-  const [licenseOpen, setLicenseOpen] = useState(false)
-  const [exportError, setExportError] = useState<string | null>(null)
-  const [exportNotice, setExportNotice] = useState<string | null>(null)
-  const [exportOpen, setExportOpen] = useState(false)
-  const structureRef = useRef<HTMLDivElement>(null)
+  const reservation = useWindowReservation(nmrWindow.id)
+  const toolbar = useRef<HTMLSpanElement>(null)
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
+  const converted = useRef<{ ket: string; structure: string } | null>(null)
 
   const legacy = index === 0
 
   useEffect(() => {
-    if (!exportOpen) return
-    const close = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      event.preventDefault()
-      event.stopPropagation()
-      setExportOpen(false)
-      document.querySelector<HTMLElement>(`[data-nmr-window-id="${nmrWindow.id}"] [data-testid="nmr-export-toggle"]`)?.focus()
+    if (reservation === 'pending') return
+    if (reservation === 'failed') {
+      setState({ status: 'error', message: 'MolSpect-NMR-offline' })
+      return
     }
-    const outside = (event: PointerEvent) => {
-      if (!(event.target as Element).closest(`[data-nmr-window-id="${nmrWindow.id}"] .nmr-export-actions`)) setExportOpen(false)
+    const input = nmrWindow.source
+    if (input.kind === 'capture-error') {
+      setState({ status: 'error', message: input.message })
+      return
     }
-    document.addEventListener('keydown', close, true)
-    document.addEventListener('pointerdown', outside, true)
-    return () => {
-      document.removeEventListener('keydown', close, true)
-      document.removeEventListener('pointerdown', outside, true)
+    if (input.kind === 'conversion-error' && attempt === 0) {
+      setState({ status: 'error', message: input.message })
+      return
     }
-  }, [exportOpen, nmrWindow.id])
-
-  useEffect(() => {
     let cancelled = false
-    let released = false
-    const leaseId = `${nmrWindow.id}:${attempt}`
-    acquireNmrLease(nmrWindow.nucleus, leaseId)
-    const releaseOnce = () => {
-      if (!released) {
-        released = true
-        releaseNmrLease(nmrWindow.nucleus, leaseId)
-      }
-    }
-    const setStageIfAlive = (next: NmrProgressStage) => {
-      if (!cancelled) setState({ status: 'loading', stage: next })
-    }
     setState({ status: 'loading', stage: 'loading-db' })
     const work = (async () => {
-      const source = nmrWindow.structure ?? await captureNmrStructure()
+      let source: string
+      if (input.kind === 'molfile') {
+        source = input.structure
+      } else {
+        const ket = input.ket
+        if (converted.current?.ket === ket) {
+          source = converted.current.structure
+        } else {
+          source = await nmrMolfileFromKet(ket)
+          if (cancelled) return null
+          converted.current = { ket, structure: source }
+        }
+      }
       if (cancelled) return null
-      return predictNmr(nmrWindow.nucleus, source, setStageIfAlive)
+      return predictSnapshot(nmrWindow.nucleus, source, nmrWindow.editorOptions)
     })()
-    const releaseIfClosed = () => { if (cancelled) releaseOnce() }
-    void work.then(releaseIfClosed, releaseIfClosed)
     work.then(
-      (prediction) => { if (!cancelled && prediction) setState({ status: 'ready', prediction }) },
+      (prediction) => { if (!cancelled && prediction) setState({ status: 'plugin', result: prediction }) },
       (error) => { if (!cancelled) setState({ status: 'error', message: String(error) }) },
     )
     return () => {
       cancelled = true
-      // 不在这里直接 release：work settle 后由 releaseIfClosed 执行，releaseOnce 保证只一次。
-      void work.then(releaseIfClosed, releaseIfClosed)
     }
-  }, [nmrWindow.id, nmrWindow.nucleus, nmrWindow.structure, attempt])
-
-  const runExport = async (kind: 'svg' | 'png') => {
-    if (state.status !== 'ready' || nmrWindow.minimized) return
-    setExportOpen(false)
-    setExportError(null)
-    setExportNotice(null)
-    try {
-      const structureSvg = captureNmrStructureSvg(structureRef.current)
-      const saved = kind === 'svg' ? await exportNmrSvg(state.prediction, structureSvg) : await exportNmrPng(state.prediction, structureSvg)
-      if (saved) setExportNotice(`已导出 ${kind.toUpperCase()} 文件。`)
-    } catch (error) {
-      setExportError(error instanceof Error ? error.message : String(error))
-    }
-  }
-
-  const runCopyPeaks = async () => {
-    if (state.status !== 'ready') return
-    setExportError(null)
-    try {
-      await copyPeakTable(state.prediction)
-      setExportNotice('峰表已复制到剪贴板，可直接粘贴到表格软件。')
-    } catch (error) {
-      setExportError(error instanceof Error ? error.message : String(error))
-    }
-  }
+  }, [nmrWindow.id, nmrWindow.nucleus, nmrWindow.source, nmrWindow.editorOptions, attempt, reservation])
 
   const handlePointerDown = (event: React.PointerEvent) => {
     if (nmrWindow.maximized) return
@@ -143,6 +116,7 @@ export function NmrWindow({ window: nmrWindow, index, onClose, onFocus, onGeomet
   }
   const handlePointerUp = () => { drag.current = null }
 
+  const title = `${nucleusLabel(nmrWindow.nucleus)} NMR ${message('nmr.resultTitleSuffix', '预测')}`
   const className = nmrWindow.maximized ? 'nmr-window maximized' : nmrWindow.minimized ? 'nmr-window minimized' : 'nmr-window'
   const width = `min(${nmrWindow.w}px, calc(100vw - 32px))`
   const left = `clamp(0px, ${nmrWindow.x}px, max(0px, calc(100vw - ${width} - 16px)))`
@@ -157,7 +131,7 @@ export function NmrWindow({ window: nmrWindow, index, onClose, onFocus, onGeomet
       className={className}
       role="dialog"
       aria-modal="false"
-      aria-label={`${nucleusLabel(nmrWindow.nucleus)} NMR 预测`}
+      aria-label={title}
       data-nmr-window-id={nmrWindow.id}
       data-nmr-nucleus={nmrWindow.nucleus}
       data-testid={legacy ? 'nmr-modal' : `nmr-window-${nmrWindow.id}`}
@@ -165,49 +139,42 @@ export function NmrWindow({ window: nmrWindow, index, onClose, onFocus, onGeomet
       onPointerDown={() => onFocus(nmrWindow.id)}
     >
       <header className="nmr-titlebar" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp}>
-        <strong>{nucleusLabel(nmrWindow.nucleus)} NMR 预测{index > 0 ? `（${index + 1}）` : ''}</strong>
-        {state.status === 'ready' && (
-          <span className="nmr-export-actions">
-            <button type="button" data-testid="nmr-copy-peaks" title="复制峰表（制表符分隔）" onClick={() => { void runCopyPeaks() }}>复制峰表</button>
-            <span className="nmr-export-menu">
-              <button type="button" data-testid="nmr-export-toggle" aria-haspopup="menu" aria-expanded={exportOpen} disabled={nmrWindow.minimized} onClick={() => setExportOpen((open) => !open)}>导出 ▾</button>
-              {exportOpen && (
-                <span className="nmr-export-dropdown" role="menu">
-                  <button type="button" data-testid="nmr-export-svg" title="导出为 SVG 矢量图" disabled={nmrWindow.minimized} onClick={() => { void runExport('svg') }}>SVG</button>
-                  <button type="button" data-testid="nmr-export-png" title="导出为 PNG 图片" disabled={nmrWindow.minimized} onClick={() => { void runExport('png') }}>PNG</button>
-                </span>
-              )}
-            </span>
-          </span>
-        )}
-        <span className="nmr-window-controls">
-          <button type="button" data-testid="nmr-minimize" title={nmrWindow.minimized ? '还原' : '最小化'} aria-label={nmrWindow.minimized ? '还原' : '最小化'} onClick={() => (nmrWindow.minimized ? onRestore(nmrWindow.id) : onMinimize(nmrWindow.id))}>—</button>
-          <button type="button" data-testid="nmr-maximize" title={nmrWindow.maximized ? '还原' : '最大化'} aria-label={nmrWindow.maximized ? '还原' : '最大化'} onClick={() => (nmrWindow.maximized ? onRestore(nmrWindow.id) : onMaximize(nmrWindow.id))}>▢</button>
-          <button type="button" title="关闭" aria-label="关闭 NMR 预测" onClick={() => onClose(nmrWindow.id)}>×</button>
+        <WindowBrand title={index > 0 ? `${title}（${index + 1}）` : title} />
+        {state.status === 'plugin' && <span ref={toolbar} className="nmr-export-actions" />}
+        <span className="nmr-window-controls window-controls">
+          <button type="button" data-testid="nmr-minimize" title={nmrWindow.minimized ? (english ? 'Restore' : '还原') : message('shell.minimize', '最小化')} aria-label={nmrWindow.minimized ? (english ? 'Restore' : '还原') : message('shell.minimize', '最小化')} onClick={() => (nmrWindow.minimized ? onRestore(nmrWindow.id) : onMinimize(nmrWindow.id))}><CaptionIcon kind="minimize" /></button>
+          <button type="button" data-testid="nmr-maximize" title={nmrWindow.maximized ? (english ? 'Restore' : '还原') : (english ? 'Maximize' : '最大化')} aria-label={nmrWindow.maximized ? (english ? 'Restore' : '还原') : (english ? 'Maximize' : '最大化')} onClick={() => (nmrWindow.maximized ? onRestore(nmrWindow.id) : onMaximize(nmrWindow.id))}><CaptionIcon kind="maximize" /></button>
+          <button type="button" className="window-close" title={message('nmr.closeAction', '关闭')} aria-label={message('nmr.close', '关闭 NMR 预测')} onClick={() => onClose(nmrWindow.id)}><CaptionIcon kind="close" /></button>
         </span>
       </header>
 
-      {!nmrWindow.minimized && (
-        state.status === 'ready' ? (
-          <NmrResultView prediction={state.prediction} structureRef={structureRef} licenseOpen={licenseOpen} setLicenseOpen={setLicenseOpen} editorOptions={nmrWindow.editorOptions} />
-        ) : state.status === 'loading' ? (
+      {state.status === 'plugin' ? <ResultPanel id={nmrWindow.id} toolbar={toolbar} minimized={nmrWindow.minimized}
+        onEscape={() => onClose(nmrWindow.id)} onFocus={() => onFocus(nmrWindow.id)} result={state.result}
+        replace={result => setState({ status: 'plugin', result })} /> : !nmrWindow.minimized && (
+        state.status === 'loading' ? (
           <div className="nmr-loading-body">
             <span className="nmr-spinner" aria-hidden="true" />
-            <p data-testid="nmr-loading-text">分子谱学-核磁 (MolSpect-NMR) 本地版正在计算…</p>
-            <button type="button" className="nmr-loading-close" onClick={() => onClose(nmrWindow.id)}>取消</button>
+            <p data-testid="nmr-loading-text">{message('nmr.loading', '分子谱学-核磁 (MolSpect-NMR) 本地版正在计算…')}</p>
+            <button type="button" className="nmr-loading-close" onClick={() => onClose(nmrWindow.id)}>{message('shell.commandMenuCancel', '取消')}</button>
           </div>
         ) : (
           <div className="nmr-loading-body">
-            <p className="nmr-error-text" data-testid="nmr-error-text">预测失败：{state.message}</p>
-            <small>可先框选一个分子后重试，或在“结构检查”中确认结构是否合法。</small>
-            <button type="button" className="nmr-loading-close" data-testid="nmr-retry" onClick={() => setAttempt((current) => current + 1)}>重试</button>
+            <p className="nmr-error-text" data-testid="nmr-error-text">{message('nmr.failedPrefix', '预测失败：')}{state.message}</p>
+            <small>{message(
+              nmrWindow.source.kind === 'capture-error' ? 'nmr.noStructureHint' : 'nmr.failedHint',
+              nmrWindow.source.kind === 'capture-error'
+                ? '没有取到结构，请回到图稿选中分子后重新发起预测。'
+                : '重试仍计算原来的分子。要算别的分子，请回到图稿重新发起预测。',
+            )}</small>
+            {nmrWindow.source.kind !== 'capture-error' && (
+              <button type="button" className="nmr-loading-close" data-testid="nmr-retry" onClick={() => setAttempt((current) => current + 1)}>
+                {message('nmr.retry', '重试')}
+              </button>
+            )}
           </div>
         )
       )}
 
-      {(exportError || exportNotice) && (
-        <p className={exportError ? 'nmr-export-message error' : 'nmr-export-message'} role="status" data-testid="nmr-export-message">{exportError ?? exportNotice}</p>
-      )}
     </section>
   )
 }

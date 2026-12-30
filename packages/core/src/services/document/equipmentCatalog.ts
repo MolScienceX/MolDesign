@@ -182,6 +182,102 @@ const definitions: Omit<EquipmentDefinition, 'sourceMarkup'>[] = [
     kind: 'burette-clamp', labelKey: 'equipment.buretteClamp', viewWidth: 280, viewHeight: 110, modelWidth: 2.8, modelHeight: 1.1,
     joints: [],
   },
+  {
+    kind: 'buchner-funnel', labelKey: 'equipment.buchnerFunnel', viewWidth: 172, viewHeight: 215, modelWidth: 1.72, modelHeight: 2.15,
+    joints: [],
+  },
+  {
+    kind: 'filter-flask', labelKey: 'equipment.filterFlask', viewWidth: 220, viewHeight: 236, modelWidth: 2.2, modelHeight: 2.36,
+    joints: [],
+  },
+  {
+    kind: 'chromatography-column', labelKey: 'equipment.chromatographyColumn', viewWidth: 104, viewHeight: 420, modelWidth: 1.04, modelHeight: 4.2,
+    joints: [],
+  },
+  {
+    kind: 'wash-bottle', labelKey: 'equipment.washBottle', viewWidth: 190, viewHeight: 245, modelWidth: 1.9, modelHeight: 2.45,
+    joints: [],
+  },
+  {
+    kind: 'volumetric-pipette', labelKey: 'equipment.volumetricPipette', viewWidth: 62, viewHeight: 400, modelWidth: 0.62, modelHeight: 4,
+    joints: [],
+  },
+  {
+    kind: 'graduated-pipette', labelKey: 'equipment.graduatedPipette', viewWidth: 54, viewHeight: 406, modelWidth: 0.54, modelHeight: 4.06,
+    joints: [],
+  },
+  {
+    kind: 'micropipette', labelKey: 'equipment.micropipette', viewWidth: 100, viewHeight: 344, modelWidth: 1, modelHeight: 3.44,
+    joints: [],
+  },
+  {
+    kind: 'nmr-tube', labelKey: 'equipment.nmrTube', viewWidth: 46, viewHeight: 352, modelWidth: 0.46, modelHeight: 3.52,
+    joints: [],
+  },
+  {
+    kind: 'cuvette', labelKey: 'equipment.cuvette', viewWidth: 96, viewHeight: 210, modelWidth: 0.96, modelHeight: 2.1,
+    joints: [],
+  },
+  {
+    kind: 'petri-dish', labelKey: 'equipment.petriDish', viewWidth: 240, viewHeight: 102, modelWidth: 2.4, modelHeight: 1.02,
+    joints: [],
+  },
+  {
+    kind: 'sample-vial', labelKey: 'equipment.sampleVial', viewWidth: 108, viewHeight: 172, modelWidth: 1.08, modelHeight: 1.72,
+    joints: [],
+  },
+  {
+    kind: 'centrifuge-tube', labelKey: 'equipment.centrifugeTube', viewWidth: 110, viewHeight: 247, modelWidth: 1.1, modelHeight: 2.47,
+    joints: [],
+  },
+  {
+    kind: 'drying-tube', labelKey: 'equipment.dryingTube', viewWidth: 295, viewHeight: 82, modelWidth: 2.95, modelHeight: 0.82,
+    joints: [],
+  },
+  {
+    kind: 'gas-jar', labelKey: 'equipment.gasJar', viewWidth: 154, viewHeight: 236, modelWidth: 1.54, modelHeight: 2.36,
+    joints: [],
+  },
+  {
+    kind: 'gas-wash-bottle', labelKey: 'equipment.gasWashBottle', viewWidth: 180, viewHeight: 262, modelWidth: 1.8, modelHeight: 2.62,
+    joints: [],
+  },
+  {
+    kind: 'desiccator', labelKey: 'equipment.desiccator', viewWidth: 255, viewHeight: 228, modelWidth: 2.55, modelHeight: 2.28,
+    joints: [],
+  },
+  {
+    kind: 'crucible', labelKey: 'equipment.crucible', viewWidth: 148, viewHeight: 154, modelWidth: 1.48, modelHeight: 1.54,
+    joints: [],
+  },
+  {
+    kind: 'mortar-pestle', labelKey: 'equipment.mortarPestle', viewWidth: 232, viewHeight: 185, modelWidth: 2.32, modelHeight: 1.85,
+    joints: [],
+  },
+  {
+    kind: 'heating-mantle', labelKey: 'equipment.heatingMantle', viewWidth: 236, viewHeight: 158, modelWidth: 2.36, modelHeight: 1.58,
+    joints: [],
+  },
+  {
+    kind: 'stir-bar', labelKey: 'equipment.stirBar', viewWidth: 140, viewHeight: 50, modelWidth: 1.4, modelHeight: 0.5,
+    joints: [],
+  },
+  {
+    kind: 'water-bath', labelKey: 'equipment.waterBath', viewWidth: 260, viewHeight: 166, modelWidth: 2.6, modelHeight: 1.66,
+    joints: [],
+  },
+  {
+    kind: 'electronic-balance', labelKey: 'equipment.electronicBalance', viewWidth: 245, viewHeight: 140, modelWidth: 2.45, modelHeight: 1.4,
+    joints: [],
+  },
+  {
+    kind: 'syringe', labelKey: 'equipment.syringe', viewWidth: 345, viewHeight: 78, modelWidth: 3.45, modelHeight: 0.78,
+    joints: [],
+  },
+  {
+    kind: 'spatula', labelKey: 'equipment.spatula', viewWidth: 310, viewHeight: 60, modelWidth: 3.1, modelHeight: 0.6,
+    joints: [],
+  },
 ]
 
 export const EQUIPMENT_CATALOG: EquipmentDefinition[] = definitions.map((item) => ({

@@ -115,11 +115,19 @@ async function selectRing(page: Page): Promise<void> {
       bottom: Math.max(...bounds.map((r) => r.bottom)) + 12,
     }
   })
-  await page.mouse.move(box.left, box.top)
-  await page.mouse.down()
-  await page.mouse.move(box.right, box.bottom, { steps: 8 })
-  await page.mouse.up()
-  await expect.poll(() => page.evaluate(() => window.ketcher!.editor.selection()?.atoms?.length ?? 0)).toBe(6)
+  const selected = () => page.evaluate(() => window.ketcher!.editor.selection()?.atoms?.length ?? 0)
+  // 电脑快的时候，整个拖框在十几毫秒内发完，偶尔不被当成拖动。和人手一样在按下后稍停，没选中就重拖一次。
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.mouse.move(box.left, box.top)
+    await page.mouse.down()
+    await page.waitForTimeout(60)
+    await page.mouse.move(box.right, box.bottom, { steps: 8 })
+    await page.mouse.up()
+    const done = await expect.poll(selected, { timeout: 2000 }).toBe(6).then(() => true, () => false)
+    if (done) return
+    await page.mouse.click(box.left - 6, box.top - 6)
+  }
+  await expect.poll(selected).toBe(6)
 }
 
 async function clearSelection(page: Page): Promise<void> {

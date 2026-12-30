@@ -49,7 +49,7 @@ test('英文 Web 打开已有未命名文件后另存为保留完整原名', asy
     const openChooser = page.waitForEvent('filechooser')
     await page.locator('.menu-hamburger').click()
     await page.locator('.menu-primary').getByRole('button', { name: 'File', exact: false }).click()
-    await page.locator('.menu-command-list').getByRole('button', { name: 'Open', exact: false }).click()
+    await page.locator('.menu-command-list').getByRole('button', { name: /^Open(?:\s+(?:Ctrl|⌘)|$)/ }).click()
     const chooser = await openChooser
     await chooser.setFiles({ name, mimeType: 'application/octet-stream', buffer: baseBytes })
     await expect(page).toHaveTitle(`${name} - 分子设计（MolDesign）`)
@@ -66,5 +66,7 @@ test('英文 Web 打开已有未命名文件后另存为保留完整原名', asy
     await downloadDialog.getByRole('button', { name: 'Download', exact: true }).click()
     await expect.poll(() => downloads.length).toBe(beforeCancel + 1)
     expect(downloads.at(-1)!.suggestedFilename()).toBe(name)
+    await expect(page.getByRole('alert')).toContainText('Started downloading')
+    await expect(page).toHaveTitle(`${name} - 分子设计（MolDesign）`)
   }
 })

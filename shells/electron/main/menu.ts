@@ -1,4 +1,6 @@
-import { message } from '../../../shared/i18n'
+import type { Mode } from '../../../shared/officialState'
+import { packageReason } from '../../../shared/packageReason'
+import { message, sessionLocale } from '../../../shared/i18n'
 import {
   BrowserWindow,
   Menu,
@@ -50,6 +52,7 @@ type MenuAction =
   | 'office-insert-word'
   | 'office-insert-powerpoint'
   | 'template-plugins'
+  | 'official-nmr'
   | 'feedback'
   | 'about'
 
@@ -97,6 +100,28 @@ function recentFilesSubmenu(recentFiles: readonly string[]): MenuItemConstructor
   ]
 }
 
+let nmrMode: Mode | 'checking' | 'unavailable' = 'checking'
+
+function nmrItem(id: 'nmr-h1' | 'nmr-c13') {
+  const name = message(id === 'nmr-h1' ? 'structure.nmrH1' : 'structure.nmrC13')
+  const enabled = nmrMode === 'enabled'
+  const reason = packageReason(nmrMode, sessionLocale() === 'en')
+  return { ...menuActionItem(id, reason ? name + ' · ' + reason : name), enabled }
+}
+
+export function setNmrMenuMode(mode: typeof nmrMode) {
+  if (mode === nmrMode) return
+  nmrMode = mode
+  const menu = Menu.getApplicationMenu?.()
+  for (const id of ['nmr-h1', 'nmr-c13'] as const) {
+    const item = menu?.getMenuItemById(id)
+    if (!item) continue
+    const next = nmrItem(id)
+    item.enabled = next.enabled
+    item.label = next.label!
+  }
+}
+
 export function installApplicationMenu(recentFiles: readonly string[] = []): void {
   const template: MenuItemConstructorOptions[] = [
     {
@@ -141,8 +166,8 @@ export function installApplicationMenu(recentFiles: readonly string[] = []): voi
         {
           label: message('group.nmr'),
           submenu: [
-            menuActionItem('nmr-h1', message('structure.nmrH1')),
-            menuActionItem('nmr-c13', message('structure.nmrC13')),
+            nmrItem('nmr-h1'),
+            nmrItem('nmr-c13'),
           ],
         },
         menuActionItem('check', message('structure.check'), 'Alt+S'),
@@ -171,21 +196,21 @@ export function installApplicationMenu(recentFiles: readonly string[] = []): voi
       label: message('menu.tools'),
       submenu: [
         menuActionItem('settings', message('shell.drawingSettings'), 'CmdOrCtrl+,'),
-        { type: 'separator' },
-        {
+        ...(process.platform === 'win32' ? [{ type: 'separator' as const }, {
           label: message('group.package'),
           submenu: [
             menuActionItem('office-insert-word', message('shell.word')),
             menuActionItem('office-insert-powerpoint', message('shell.ppt')),
           ],
-        },
+        }] : []),
       ],
     },
     {
       label: message('menu.plugins'),
       submenu: [
-        { label: message('plugins.general'), enabled: false },
         menuActionItem('template-plugins', message('tools.templatePlugins')),
+        { label: message('plugins.management'), enabled: false },
+        menuActionItem('official-nmr', 'MolSpect-NMR-offline'),
       ],
     },
     {

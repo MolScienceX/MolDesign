@@ -1,3 +1,4 @@
+import { nmrContent, moveInNmr } from './helpers'
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { closeApps, controlNativeNmrWindow, isNativeNmrSurface, launchApp, nativeNmrWindowId, nativeNmrWindowSnapshots, openNmr, setNativeNmrBounds, closeNmrSurface, selectEnglishForNextLaunch } from './helpers'
@@ -51,7 +52,7 @@ async function screenshot(page: Page, name: string) {
 }
 
 async function highlightState(modal: Locator) {
-  return modal.evaluate(host => ({
+  return nmrContent(modal).evaluate(host => ({
     signal: host.querySelector<HTMLElement>('.nmr-structure')!.dataset.highlightedSignal,
     peaks: [...host.querySelectorAll<SVGElement>('.nmr-peak.active')].map(peak => peak.dataset.nmrPeak),
     groups: [...host.querySelectorAll<SVGGElement>('[data-nmr-signal]')].map(group => {
@@ -68,31 +69,31 @@ async function highlightState(modal: Locator) {
 }
 
 async function moveToPeak(page: Page, modal: Locator, id: string, y = 100) {
-  const point = await modal.locator(`[data-nmr-peak="${id}"]`).evaluate((peak, svgY) => {
+  const point = await nmrContent(modal).locator(`[data-nmr-peak="${id}"]`).evaluate((peak, svgY) => {
     const x = Number(/^M([-\d.]+)/.exec(peak.getAttribute('d')!)![1])
     const svg = (peak as SVGPathElement).ownerSVGElement!
     const screen = new DOMPoint(x, svgY).matrixTransform(svg.getScreenCTM()!)
     return { x: screen.x, y: screen.y, svgX: x, svgY }
   }, y)
-  await page.mouse.move(point.x, point.y)
+  await moveInNmr(page, modal, point)
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())))
   return point
 }
 
 async function moveToAtom(page: Page, modal: Locator, atomIndex: number) {
-  const point = await modal.locator(`[data-atom-id="${atomIndex}"]`).evaluate(element => {
+  const point = await nmrContent(modal).locator(`[data-atom-id="${atomIndex}"]`).evaluate(element => {
     const atom = element as SVGGraphicsElement
     const box = atom.getBBox()
     const screen = new DOMPoint(box.x + box.width / 2, box.y + box.height / 2).matrixTransform(atom.getScreenCTM()!)
     return { x: screen.x, y: screen.y, atomIndex: Number(atom.getAttribute('data-atom-id')) }
   })
-  await page.mouse.move(point.x, point.y)
+  await moveInNmr(page, modal, point)
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())))
   return point
 }
 
 async function activeAtoms(modal: Locator) {
-  return modal.evaluate(host => {
+  return nmrContent(modal).evaluate(host => {
     const atoms = [...host.querySelectorAll<SVGGraphicsElement>('[data-atom-id]')].map(atom => {
       const box = atom.getBBox()
       const point = new DOMPoint(box.x + box.width / 2, box.y + box.height / 2).matrixTransform(atom.getScreenCTM()!)
@@ -109,7 +110,7 @@ async function activeAtoms(modal: Locator) {
 
 async function expectHighlight(modal: Locator, id: string | string[], atomIndices: readonly number[]) {
   const ids = typeof id === 'string' ? [id] : id
-  await expect(modal.locator('.nmr-structure')).toHaveAttribute('data-highlighted-signal', ids.join(' '))
+  await expect(nmrContent(modal).locator('.nmr-structure')).toHaveAttribute('data-highlighted-signal', ids.join(' '))
   await expect.poll(async () => (await highlightState(modal)).peaks).toEqual(ids)
   const actual = await activeAtoms(modal)
   expect(actual.map(atom => atom.atomIndex)).toEqual([...atomIndices].sort((a, b) => a - b))
@@ -121,8 +122,8 @@ async function expectHighlight(modal: Locator, id: string | string[], atomIndice
 }
 
 async function expectNoHighlight(modal: Locator) {
-  await expect(modal.locator('.nmr-structure')).toHaveAttribute('data-highlighted-signal', '')
-  await expect(modal.locator('.nmr-peak.active, [data-nmr-signal].active')).toHaveCount(0)
+  await expect(nmrContent(modal).locator('.nmr-structure')).toHaveAttribute('data-highlighted-signal', '')
+  await expect(nmrContent(modal).locator('.nmr-peak.active, [data-nmr-signal].active')).toHaveCount(0)
   expect((await highlightState(modal)).groups.every(group => group.strokeWidth === 0)).toBe(true)
 }
 
@@ -143,9 +144,9 @@ for (const nucleus of ['1H', '13C'] as const) {
     await record('fixed-expected-molfile-numbering-zero-based', sample[nucleus])
     const nmrPage = await openNmr(page, nucleus)
     const modal = nmrPage.getByTestId('nmr-modal')
-    await expect(modal.locator('.nmr-shift-label')).toHaveCount(sample[nucleus].length, { timeout: 60000 })
+    await expect(nmrContent(modal).locator('.nmr-shift-label')).toHaveCount(sample[nucleus].length, { timeout: 60000 })
     await screenshot(nmrPage, `${nucleus}-initial-layout`)
-    await record('initial-layout', await modal.evaluate(host => ({
+    await record('initial-layout', await nmrContent(modal).evaluate(host => ({
       viewport: { width: innerWidth, height: innerHeight },
       window: host.getBoundingClientRect().toJSON(),
       structure: host.querySelector('.nmr-structure')!.getBoundingClientRect().toJSON(),
@@ -153,7 +154,7 @@ for (const nucleus of ['1H', '13C'] as const) {
       labels: [...host.querySelectorAll('.nmr-shift-label')].map(label => ({ text: label.childNodes[0]?.textContent, bounds: label.getBoundingClientRect().toJSON() })),
     })))
     for (const signal of sample[nucleus]) {
-      const group = modal.locator(`[data-nmr-signal="${signal.id}"]`)
+      const group = nmrContent(modal).locator(`[data-nmr-signal="${signal.id}"]`)
       await expect(group).toHaveCount(signal.atoms.length)
       expect(await group.locator('.nmr-shift-label').evaluate(label => label.childNodes[0]?.textContent))
         .toBe(signal.delta.toFixed(nucleus === '1H' ? 2 : 1))
@@ -171,8 +172,8 @@ for (const nucleus of ['1H', '13C'] as const) {
     }
     for (const signal of sample[nucleus]) {
       const point = await moveToPeak(nmrPage, modal, signal.id)
-      const expected = await modal.locator(`[data-nmr-signal="${signal.id}"] title`).textContent()
-      await expect(modal.locator('.nmr-peak-tooltip')).toHaveText(expected!)
+      const expected = await nmrContent(modal).locator(`[data-nmr-signal="${signal.id}"] title`).textContent()
+      await expect(nmrContent(modal).locator('.nmr-peak-tooltip')).toHaveText(expected!)
       await record(`peak-${signal.id}-observed`, { point, state: await highlightState(modal), atoms: await activeAtoms(modal) })
       await screenshot(nmrPage, `${nucleus}-peak-${signal.id}`)
       await expectHighlight(modal, signal.id, signal.atoms)
@@ -183,14 +184,14 @@ for (const nucleus of ['1H', '13C'] as const) {
       await record(`blank-y-${y}`, { point, state: await highlightState(modal) })
       await expectNoHighlight(modal)
     }
-    const blank = await modal.locator('.nmr-spectrum').evaluate(svg => {
+    const blank = await nmrContent(modal).locator('.nmr-spectrum').evaluate(svg => {
       const point = new DOMPoint(400, 100).matrixTransform((svg as SVGSVGElement).getScreenCTM()!)
       return { x: point.x, y: point.y }
     })
-    await nmrPage.mouse.move(blank.x, blank.y)
+    await moveInNmr(nmrPage, modal, blank)
     await expectNoHighlight(modal)
     await moveToPeak(nmrPage, modal, sample[nucleus][0].id)
-    const structureBlank = await modal.locator('.nmr-structure').boundingBox()
+    const structureBlank = await nmrContent(modal).locator('.nmr-structure').boundingBox()
     await nmrPage.mouse.move(structureBlank!.x + 8, structureBlank!.y + structureBlank!.height / 2)
     await expectNoHighlight(modal)
     expect(await sourceSnapshot(page)).toEqual(before)
@@ -206,8 +207,8 @@ for (const nucleus of ['1H', '13C'] as const) {
     await record('source-before', before)
     const nmrPage = await openNmr(page, nucleus)
     const modal = nmrPage.getByTestId('nmr-modal')
-    await expect(modal.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60000 })
-    const id = await modal.locator('[data-nmr-peak]').getAttribute('data-nmr-peak')
+    await expect(nmrContent(modal).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60000 })
+    const id = await nmrContent(modal).locator('[data-nmr-peak]').getAttribute('data-nmr-peak')
     expect(id).not.toBeNull()
     let hoveredPng: Buffer | undefined
     for (const [format, hovered] of [['svg', true], ['png', true], ['png', false]] as const) {
@@ -216,7 +217,7 @@ for (const nucleus of ['1H', '13C'] as const) {
       await expect(modal.getByTestId('nmr-export-message')).toContainText('峰表已复制')
       await tabTo(nmrPage, modal.getByTestId('nmr-export-toggle'))
       const point = hovered ? await moveToPeak(nmrPage, modal, id!) : null
-      await expect(modal.locator('.nmr-peak.active')).toHaveCount(hovered ? 1 : 0)
+      await expect(nmrContent(modal).locator('.nmr-peak.active')).toHaveCount(hovered ? 1 : 0)
       await record(`${format}-${stateName}-before-export`, { point, state: await highlightState(modal) })
       await screenshot(nmrPage, `${nucleus}-${format}-${stateName}`)
       const target = test.info().outputPath(`${nucleus}-${stateName}.${format}`)
@@ -226,7 +227,7 @@ for (const nucleus of ['1H', '13C'] as const) {
       await nmrPage.keyboard.press('Enter')
       const button = modal.getByTestId(`nmr-export-${format}`)
       await tabTo(nmrPage, button)
-      await expect(modal.locator('.nmr-peak.active')).toHaveCount(hovered ? 1 : 0)
+      await expect(nmrContent(modal).locator('.nmr-peak.active')).toHaveCount(hovered ? 1 : 0)
       const downloadEvent = app ? null : nmrPage.waitForEvent('download')
       await nmrPage.keyboard.press('Enter')
       if (downloadEvent) {
@@ -297,7 +298,7 @@ test('¹H 悬停隐藏浮点尾差、匹配层数和样本数，结构静态标�
   await prepare(page, 'COC(=O)Cc1ccccc1')
   const nmrPage = await openNmr(page, '1H')
   const modal = nmrPage.getByTestId('nmr-modal')
-  const title = modal.locator('.nmr-shift-label title').filter({ hasText: '3.722' })
+  const title = nmrContent(modal).locator('.nmr-shift-label title').filter({ hasText: '3.722' })
   await expect(title).toHaveText('δ 3.722 ppm · 高可信', { timeout: 60000 })
   const target = await title.evaluate(node => ({
     id: node.closest('[data-nmr-signal]')!.getAttribute('data-nmr-signal'),
@@ -305,7 +306,7 @@ test('¹H 悬停隐藏浮点尾差、匹配层数和样本数，结构静态标�
   }))
   expect(target.label).toBe('3.72')
   await moveToPeak(nmrPage, modal, target.id!)
-  await expect(modal.getByRole('tooltip')).toHaveText('δ 3.722 ppm · 高可信')
+  await expect(nmrContent(modal).getByRole('tooltip')).toHaveText('δ 3.722 ppm · 高可信')
   await screenshot(nmrPage, '1H-hover-three-decimals')
 })
 
@@ -323,11 +324,11 @@ test('English ¹H structure and peak tooltips use the same three decimals and co
   await page.getByRole('button', { name: '¹H prediction', exact: true }).click()
   const surface = next ? await next : page
   const modal = surface.getByTestId('nmr-modal')
-  const title = modal.locator('.nmr-shift-label title').filter({ hasText: '3.722' })
+  const title = nmrContent(modal).locator('.nmr-shift-label title').filter({ hasText: '3.722' })
   await expect(title).toHaveText('δ 3.722 ppm · High confidence', { timeout: 60000 })
   const id = await title.evaluate(node => node.closest('[data-nmr-signal]')!.getAttribute('data-nmr-signal'))
   await moveToPeak(surface, modal, id!)
-  await expect(modal.getByRole('tooltip')).toHaveText('δ 3.722 ppm · High confidence')
+  await expect(nmrContent(modal).getByRole('tooltip')).toHaveText('δ 3.722 ppm · High confidence')
 })
 
 test('09A-1 coincident proton peaks retain both contributing signal groups', async () => {
@@ -336,13 +337,13 @@ test('09A-1 coincident proton peaks retain both contributing signal groups', asy
   const before = await sourceSnapshot(page)
   const nmrPage = await openNmr(page, '1H')
   const modal = nmrPage.getByTestId('nmr-modal')
-  await expect(modal.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 60000 })
+  await expect(nmrContent(modal).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 60000 })
   await moveToAtom(nmrPage, modal, 12)
   await expectHighlight(modal, 's2', [12, 13])
   await moveToAtom(nmrPage, modal, 17)
   await expectHighlight(modal, 's4', [17])
   await moveToPeak(nmrPage, modal, 's4')
-  await expect(modal.locator('.nmr-peak-tooltip > div')).toHaveText([/^δ 7\.350 ppm · [高中低]可信$/, /^δ 7\.350 ppm · [高中低]可信$/])
+  await expect(nmrContent(modal).locator('.nmr-peak-tooltip > div')).toHaveText([/^δ 7\.350 ppm · [高中低]可信$/, /^δ 7\.350 ppm · [高中低]可信$/])
   await screenshot(nmrPage, '1H-coincident-7.35')
   await record('coincident-observed', { state: await highlightState(modal), atoms: await activeAtoms(modal) })
   await expectHighlight(modal, ['s2', 's4'], [12, 13, 17])
@@ -364,8 +365,8 @@ test('09A-1 two actual result windows isolate identical signal IDs, restore and 
     const carbonId = (await nativeNmrWindowId(second))!
     const proton = first.getByTestId('nmr-modal')
     const carbon = second.getByTestId('nmr-modal')
-    await expect(proton.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 60000 })
-    await expect(carbon.locator('.nmr-shift-label')).toHaveCount(7, { timeout: 60000 })
+    await expect(nmrContent(proton).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 60000 })
+    await expect(nmrContent(carbon).locator('.nmr-shift-label')).toHaveCount(7, { timeout: 60000 })
     const protonBounds = await setNativeNmrBounds(page, protonId, { x: 40, y: 40, width: 620, height: 560 })
     const carbonBounds = await setNativeNmrBounds(page, carbonId, { x: 700, y: 40, width: 620, height: 560 })
     expect(protonBounds.x + protonBounds.width).toBeLessThanOrEqual(carbonBounds.x)
@@ -396,7 +397,7 @@ test('09A-1 two actual result windows isolate identical signal IDs, restore and 
     await expect.poll(async () => (await nativeNmrWindowSnapshots(page)).length).toBe(1)
     // 系统最小化后渲染内容保留；还原后仍能双向悬停。
     expect((await controlNativeNmrWindow(page, carbonId, 'minimize')).minimized).toBe(true)
-    await expect(carbon.locator('.nmr-shift-label')).toHaveCount(7)
+    await expect(nmrContent(carbon).locator('.nmr-shift-label')).toHaveCount(7)
     expect((await controlNativeNmrWindow(page, carbonId, 'restore')).minimized).toBe(false)
     await moveToPeak(second, carbon, 's1')
     await expectHighlight(carbon, 's1', [1, 2])
@@ -415,7 +416,7 @@ test('09A-1 two actual result windows isolate identical signal IDs, restore and 
   // 生产 Web：工作区内窗口的拖动、最小化/最大化与 Esc 关闭。
   await page.setViewportSize({ width: 2200, height: 1100 })
   const proton = page.locator('[data-nmr-nucleus="1H"]')
-  await expect(proton.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 60000 })
+  await expect(nmrContent(proton).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 60000 })
   const title = await proton.locator('.nmr-titlebar strong').boundingBox()
   const bounds = await proton.boundingBox()
   await page.mouse.move(title!.x + 25, title!.y + title!.height / 2)
@@ -424,7 +425,7 @@ test('09A-1 two actual result windows isolate identical signal IDs, restore and 
   await page.mouse.up()
   await openNmr(page, '13C')
   const carbon = page.locator('[data-nmr-nucleus="13C"]')
-  await expect(carbon.locator('.nmr-shift-label')).toHaveCount(7, { timeout: 60000 })
+  await expect(nmrContent(carbon).locator('.nmr-shift-label')).toHaveCount(7, { timeout: 60000 })
   const a = await proton.boundingBox()
   const b = await carbon.boundingBox()
   expect(a!.x + a!.width).toBeLessThan(b!.x)
@@ -445,9 +446,9 @@ test('09A-1 two actual result windows isolate identical signal IDs, restore and 
   await closeNmrSurface(page, proton)
   await expect(page.locator('[data-nmr-window-id]')).toHaveCount(1)
   await carbon.getByTestId('nmr-minimize').click()
-  await expect(carbon.locator('.nmr-structure')).toHaveCount(0)
+  await expect(nmrContent(carbon).locator('.nmr-structure')).toHaveCount(0)
   await carbon.getByTestId('nmr-minimize').click()
-  await expect(carbon.locator('.nmr-shift-label')).toHaveCount(7)
+  await expect(nmrContent(carbon).locator('.nmr-shift-label')).toHaveCount(7)
   await moveToPeak(page, carbon, 's1')
   await expectHighlight(carbon, 's1', [1, 2])
   await carbon.getByTestId('nmr-maximize').click()

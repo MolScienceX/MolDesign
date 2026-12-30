@@ -69,12 +69,12 @@ openchemlib-extended
 
 moldesign-nmr-hose
 MolDesign 本地 NMR 预测集成模块（引擎代码），MIT License；MIT 仅覆盖引擎代码，不覆盖 HOSE 数据。
-NMR 数据（nmr-data/h1.hose.json 与 c13.hose.json）源自 nmrshiftdb2，按 nmrshiftdb2 Database License
+官方插件 MolSpect-NMR-offline.zip 内的 NMR 数据（h1.hose.json 与 c13.hose.json）源自 nmrshiftdb2，按 nmrshiftdb2 Database License
 （基于 ODbL 并附加 4.5 条款）提供；两个 JSON 是由其实质内容提取重排形成的衍生数据库，
 按相同许可（4.4 相同方式共享）发布。
-许可全文见安装目录 licenses/NMRShiftDB-DATA-LICENSE.txt（Web 版见 nmr-data/NMRShiftDB-DATA-LICENSE.txt）。
+插件包内附数据许可全文 NMRShiftDB-DATA-LICENSE.txt 和引擎许可 NMR-MIT.txt。
 依赖本数据实现功能的软件须以 OSI 批准许可发布（4.5 条）；MolDesign 的 Apache-2.0 满足该前提。
-整理格式参考 cheminfo-js/spectra（MIT，仅覆盖其转换代码）。详细来源见 nmr-data/README.md。
+整理格式参考 cheminfo-js/spectra（MIT，仅覆盖其转换代码）。详细来源见插件包内的 NMR-DATA.md。
 
 Noto Sans / Noto Serif
 Copyright 2018 The Noto Project Authors.

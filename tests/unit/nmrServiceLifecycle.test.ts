@@ -1,94 +1,48 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  acquireNmrLease,
-  getNmrPredictor,
-  releaseNmrDatabase,
-  releaseNmrLease,
-} from '../../packages/core/src/services/nmr/nmrService'
+import { expect, it } from 'vitest'
+import { fixture } from '../fixtures/officialArchive'
 
-function installFetch(queue: Array<() => Promise<Response>>) {
-  const calls: number[] = []
-  vi.stubGlobal('fetch', vi.fn(async () => {
-    const index = calls.length
-    calls.push(index)
-    return queue[index] ? await queue[index]() : { ok: true, json: async () => ({}) } as Response
-  }))
-  return calls
+function run() {
+  const db = fixture()
+  const manager = db.start()
+  const start = (id: string) => manager('one', { action: 'acquire', id, kind: 'window' })
+  const release = (id: string) => manager('one', { action: 'release', id })
+  return { db, manager, start, release }
 }
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-  // 清理模块内部缓存，避免跨用例串味
-  releaseNmrDatabase('1H')
-  releaseNmrDatabase('13C')
+it('two windows keep the package until the second window closes', async () => {
+  const { db, manager, start, release } = run()
+  await start('a')
+  await start('b')
+  expect((await manager('one', { action: 'remove' })).counts.window).toBe(2)
+  expect((await release('a')).counts.window).toBe(1)
+  expect(db.get().archive).toBeDefined()
+  expect((await release('b')).mode).toBe('removed')
+  expect(db.get().archive).toBeUndefined()
 })
 
-describe('NMR 服务生命周期', () => {
-  it('两个 lease 关一个不释放，关第二个才释放谱库', async () => {
-    const calls = installFetch([])
-    acquireNmrLease('1H', 'win-a')
-    acquireNmrLease('1H', 'win-b')
+it('repeated release or release of an unknown id cannot decrement a live hold', async () => {
+  const { start, release } = run()
+  await start('a')
+  await start('b')
+  for (const id of ['a', 'a', 'missing']) expect((await release(id)).counts.window).toBe(1)
+})
 
-    await getNmrPredictor('1H')
-    expect(calls.length).toBe(1)
+it('a late cleanup of the first attempt cannot release its retry', async () => {
+  const { manager, release } = run()
+  for (const id of ['win:0', 'win:1']) {
+    await manager('one', { action: 'acquire', id, kind: 'calculation', nucleus: '13C' })
+  }
+  expect((await release('win:0')).counts.calculation).toBe(1)
+  expect((await manager('one', { action: 'current', id: 'win:1' })).mode).toBe('enabled')
+})
 
-    releaseNmrLease('1H', 'win-a')
-    // 还有 win-b 持有，不应重新加载
-    await getNmrPredictor('1H')
-    expect(calls.length).toBe(1)
-
-    releaseNmrLease('1H', 'win-b')
-    // 最后一个 lease 释放，缓存被清，重新加载一次
-    await getNmrPredictor('1H')
-    expect(calls.length).toBe(2)
-  })
-
-  it('重复 release 不提前归零、不抛错', async () => {
-    installFetch([])
-    acquireNmrLease('1H', 'win-a')
-    releaseNmrLease('1H', 'win-a')
-    expect(() => releaseNmrLease('1H', 'win-a')).not.toThrow()
-    // 从未 acquire 的 lease 释放也安全
-    expect(() => releaseNmrLease('1H', 'never-acquired')).not.toThrow()
-  })
-
-  it('重试的旧 attempt release 不影响新 attempt 持有的谱库', async () => {
-    const calls = installFetch([])
-    acquireNmrLease('1H', 'win:0') // 旧 attempt
-    acquireNmrLease('1H', 'win:1') // 重试后的新 attempt
-
-    await getNmrPredictor('1H')
-    expect(calls.length).toBe(1)
-
-    // 旧 attempt 的延迟 cleanup 释放：新 attempt 仍持有，不得卸载谱库、不得重新 fetch
-    releaseNmrLease('1H', 'win:0')
-    await getNmrPredictor('1H')
-    expect(calls.length).toBe(1)
-
-    // 最后持有者释放后才会重新加载
-    releaseNmrLease('1H', 'win:1')
-    await getNmrPredictor('1H')
-    expect(calls.length).toBe(2)
-  })
-
-  it('release 后旧加载迟到失败不删除新加载的 Promise', async () => {
-    let releaseGate: () => void = () => {}
-    const gate = new Promise<void>((resolve) => { releaseGate = resolve })
-    const calls = installFetch([
-      // 第一次加载：挂起，直到手动放行后才失败（模拟迟到失败）
-      () => gate.then(() => Promise.reject(new Error('第一次加载失败'))) as unknown as Promise<Response>,
-      // 第二次加载成功
-      () => Promise.resolve({ ok: true, json: async () => ({}) } as Response),
-    ])
-
-    const first = getNmrPredictor('1H') // fetch1 挂起
-    releaseNmrDatabase('1H')            // 最后一个 lease 释放，删除 pending
-    const second = getNmrPredictor('1H') // fetch2 成功
-    await expect(second).resolves.toBeDefined()
-    releaseGate()                       // 放行第一次加载的迟到失败
-    await first.catch(() => {})         // 旧失败 settle：身份不匹配，不应删除 second
-    const third = getNmrPredictor('1H')
-    expect(third).toBe(second)
-    expect(calls.length).toBe(2)
-  })
+it('late failure after release cannot clear the newer task or deliver a revoked result', async () => {
+  const { manager, release } = run()
+  await manager('one', { action: 'acquire', id: 'old', kind: 'calculation' })
+  await release('old')
+  await manager('one', { action: 'acquire', id: 'now', kind: 'calculation' })
+  await expect(manager('one', { action: 'current', id: 'old' })).rejects.toThrow()
+  expect((await release('old')).counts.calculation).toBe(1)
+  await manager('one', { action: 'revoke' })
+  await expect(manager('one', { action: 'current', id: 'now' })).rejects.toThrow()
 })

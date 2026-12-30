@@ -1,8 +1,8 @@
 {
   "name": "moldesign",
   "productName": "分子设计",
-  "version": "1.12.6",
-  "productVersion": "1.12.6",
+  "version": "1.12.8",
+  "productVersion": "1.12.8",
   "private": true,
   "description": "Desktop molecular structure drawing application based on Ketcher",
   "author": "He-man (https://github.com/hemanruc)",
@@ -46,7 +46,10 @@
     "build:diagnostics": "node scripts/build-diagnostics.mjs",
     "check:diagnostics": "node scripts/check-diagnostics-surface.mjs production",
     "check:diagnostics:both": "node scripts/check-diagnostics-surface.mjs production:both",
-    "check:diagnostics:test-build": "node scripts/check-diagnostics-surface.mjs diagnostics"
+    "check:diagnostics:test-build": "node scripts/check-diagnostics-surface.mjs diagnostics",
+    "build:nmr-plugin": "node scripts/build-nmr-plugin.mjs",
+    "build:linux": "electron-vite build --config shells/electron/electron.vite.config.ts && node scripts/check-diagnostics-surface.mjs production:desktop",
+    "dist:linux": "npm run check:package && npm run check:licenses && npm run build:linux && node scripts/pack-linux.mjs"
   },
   "dependencies": {
     "@lexical/selection": "0.40.0",

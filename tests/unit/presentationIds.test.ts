@@ -1,15 +1,16 @@
-import { Atom, Bond, KetSerializer, Struct, Vec2 } from 'ketcher-core'
+import { fixture } from '../../packages/core/src/ketcher/testFixtures'
+type Struct = ReturnType<typeof fixture.empty>
 import { describe, expect, it } from 'vitest'
 import { alignFromKet, alignToKet, buildStructIdMap, remapPresentation } from '../../packages/core/src/services/document/presentationIds'
 
-const serializer = new KetSerializer()
+const serializer = fixture
 
 function addAtom(struct: Struct, label: string, x: number, y: number) {
-  return struct.atoms.add(new Atom({ label, pp: new Vec2(x, y) } as never))
+  return struct.atoms.add(fixture.atom({ label, pp: fixture.point(x, y) } as never))
 }
 
 function bond(struct: Struct, begin: number, end: number) {
-  struct.bonds.add(new Bond({ type: Bond.PATTERN.TYPE.SINGLE, begin, end } as never))
+  struct.bonds.add(fixture.bond({ type: fixture.bondTypes.SINGLE, begin, end } as never))
 }
 
 function appendedOxygen() {
@@ -87,8 +88,8 @@ describe('S01.8 呈现数据编号', () => {
   })
 
   it.each(['O', 'N'])('重叠原子按邻居区分，第二个邻居是 %s', (second) => {
-    const from = new Struct()
-    const to = new Struct()
+    const from = fixture.empty()
+    const to = fixture.empty()
     for (const struct of [from, to]) {
       addAtom(struct, 'C', 0, 0)
       addAtom(struct, 'C', 0, 0)
@@ -121,15 +122,15 @@ describe('S01.8 呈现数据编号', () => {
   })
 
   it('能在相邻格中匹配坐标相差 0.0004 的原子', () => {
-    const from = new Struct()
-    const to = new Struct()
+    const from = fixture.empty()
+    const to = fixture.empty()
     addAtom(from, 'N', 1.0004, 2.0004)
     addAtom(to, 'N', 1.0008, 2.0008)
     expect([...buildStructIdMap(from, to).atoms]).toEqual([[0, 0]])
   })
 
   it('损坏文档只剩通用载荷时丢弃无法对应的呈现记录', () => {
-    const result = alignFromKet('MOL/RXN fallback', new Struct(), {
+    const result = alignFromKet('MOL/RXN fallback', fixture.empty(), {
       overrides: { mol: 'mol0', atoms: { 0: 'blue' }, bonds: {} },
       highlights: [{ atoms: [0], color: 'red' }],
     })
@@ -140,8 +141,8 @@ describe('S01.8 呈现数据编号', () => {
   })
 
   it('在 200 ms 内映射 1000 个原子及其键', () => {
-    const from = new Struct()
-    const to = new Struct()
+    const from = fixture.empty()
+    const to = fixture.empty()
     for (let id = 0; id < 1000; id++) {
       addAtom(from, 'C', id, 0)
       addAtom(to, 'C', 999 - id, 0)

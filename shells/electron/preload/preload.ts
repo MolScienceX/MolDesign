@@ -18,8 +18,9 @@ function subscribe<T>(channel: string, callback: (value: T) => void): () => void
 }
 
 contextBridge.exposeInMainWorld('desktopApi', {
+  keyPlatform: process.platform === 'linux' ? 'linux' : process.platform === 'darwin' ? 'macOS' : 'windows',
   officeAvailable: process.platform === 'win32',
-  isOleWindow: process.argv.includes('--moldesign-ole-window'),
+  isOleWindow: process.platform === 'win32' && process.argv.includes('--moldesign-ole-window'),
   listTemplatePlugins: () => ipcRenderer.invoke('template-plugins:list'),
   installTemplatePlugin: () => ipcRenderer.invoke('template-plugins:install'),
   setTemplatePluginEnabled: (id: string, enabled: boolean) => ipcRenderer.invoke('template-plugins:set-enabled', id, enabled),
@@ -44,6 +45,8 @@ contextBridge.exposeInMainWorld('desktopApi', {
   windowControl: (action: string): Promise<void> => ipcRenderer.invoke('window:control', action),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:open-external', url),
   propertiesWindowAvailable: process.env.MOLDESIGN_NATIVE_PROPERTIES_WINDOW !== '0',
+  officialPackage: (command: import('../../../shared/officialState').Command) => ipcRenderer.invoke('nmr-result:package', command),
+  temporaryNmr: (...args: Parameters<import('../../../shared/desktopContracts').TemporaryNmr>) => ipcRenderer.invoke('nmr-result:temporary', ...args),
   openNmrResultWindow: (payload: { nucleus: '1H' | '13C'; structure: string; options?: Record<string, unknown>; locale?: 'zh-CN' | 'en' }): Promise<{ windowId: number }> =>
     ipcRenderer.invoke('nmr-result:open', payload),
   openPropertiesResultWindow: (payload: { state: unknown; locale?: 'zh-CN' | 'en' }): Promise<{ windowId: number }> =>

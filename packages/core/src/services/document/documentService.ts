@@ -1,23 +1,47 @@
+import { restoreProjection } from '../../ketcher/sessionOperations'
 import { localizedOpenDocumentFilters, type ChemicalExportFormat } from './chemicalFormats'
 import { pathReference, type DocumentReference } from '../../platform/documents'
 import { getPlatform, getDocumentFiles } from '../../platform'
 import { editorService } from '../../ketcher/editorService'
-import { assertEditorBoundToActiveTab, currentState, documentStore, emit, enqueueCommand, markDirty, reportError, withSuppressedChanges, beginTransientPreview, endTransientPreview, type DocumentListener } from './documentStore'
-import { createDocumentTab, activateDocument, activateAdjacentDocument, activateOleSession, closeActiveDocument, closeAllTabsCore, closeDocumentCore, closeOtherTabsCore, getDocumentFilePath, registerEditor, setOleSession } from './documentTabs'
+import { assertEditorBoundToActiveTab, currentState, DocumentTargetOccupiedError, documentStore, emit, enqueueCommand, markDirty, reportCommandError, reportError, withSuppressedChanges, beginTransientPreview, endTransientPreview, type DocumentListener, type DocumentTargetConflictNotice } from './documentStore'
+import { createDocumentTab, activateDocument, activateAdjacentDocument, activateOccupiedTarget, activateOleSession, closeActiveDocument, closeAllTabsCore, closeDocumentCore, closeOtherTabsCore, getDocumentFilePath, registerEditor, setOleSession } from './documentTabs'
 import { openDocument, openDocumentReference, saveAllAndCloseCore } from './documentLifecycle'
-import { createMoldContainer, createOleDocumentContainer, exportCopy, exportPlainMold, removePluginData, saveDocument, saveDocumentAs } from './documentPersistence'
+import { createMoldContainer, createOleDocumentContainer, enqueueDocumentCopy, exportCopy, exportPlainMold, removePluginData, saveDocument, saveDocumentAs } from './documentPersistence'
 import { adoptDefaultStyleForStartupDocument, setDocumentPresentation, setDocumentStyle, getDocumentStyle, getColorOverrides, getHighlights, setColorOverrides, setHighlight, fillRing, toggleBoldBonds, setAtomMark, setChargeAppearance, recordPerspectiveChange } from './documentPresentation'
 import { addBracket, deleteBracket, getBrackets, updateBracket, addPlate, deletePlate, getPlates, updatePlate, addPlateSpot, movePlateSpot, deletePlateSpot, addEquipment, deleteEquipment, getEquipment, updateEquipment } from './documentGraphics'
 import { NEW_EQUIPMENT_SCALE, PLATE_ASPECT_PRESETS, PLATE_MIN_DIMENSION, newPlateLanes, plateColumnsForAspect, type PlateAspectPreset, type PlateDragGeometry, type PlateObject, type EquipmentKind, type EquipmentObject } from './graphics'
 import { EQUIPMENT_BY_KIND } from './equipmentCatalog'
 import { runDocumentHistory } from './documentHistoryCoordinator'
 import { clearCanvas } from './documentClear'
+import { captureDocumentOrigin, isActiveDocumentOrigin, type DocumentOperationOrigin } from './documentFileTargets'
 
 export type { DocumentState, DocumentTabInfo } from './documentStore'
 export { withSuppressedChanges }
 
+/** 将单稿文件操作绑定到调用时标签；出队时来源已切换或重建则安全退出，不在后来活动稿上执行。 */
+function enqueueForDocumentOrigin(operation: (origin: DocumentOperationOrigin) => Promise<boolean>, context?: string): Promise<boolean> {
+  const origin = captureDocumentOrigin()
+  return enqueueCommand(async () => {
+    if (!isActiveDocumentOrigin(origin)) return false
+    try {
+      return await operation(origin)
+    } catch (error) {
+      if (error instanceof DocumentTargetOccupiedError) {
+        reportCommandError(error, context)
+        return false
+      }
+      throw error
+    }
+  }, context)
+}
+
+function enqueueForDocumentCopy(operation: (origin: DocumentOperationOrigin) => Promise<boolean>): Promise<boolean> {
+  const origin = captureDocumentOrigin()
+  return enqueueDocumentCopy(async () => isActiveDocumentOrigin(origin) ? operation(origin) : false)
+}
+
 export const documentService = {
-  configure(options: { onError: (message: string) => void }) {
+  configure(options: { onError: (message: string, conflict?: DocumentTargetConflictNotice) => void }) {
     documentStore.errorHandler = options.onError
     void adoptDefaultStyleForStartupDocument().catch(reportError)
     if (typeof getPlatform().store.getGridEnabled === 'function') {
@@ -36,6 +60,7 @@ export const documentService = {
   registerEditor,
   createDocumentTab,
   activateDocument,
+  activateOccupiedTarget,
   activateOleSession,
   closeActiveDocument,
   getDocumentFilePath,
@@ -70,20 +95,7 @@ export const documentService = {
   restoreProjectionOnTab(tabId: string, points: Array<{ id: number; x: number; y: number }>) {
     const session = documentStore.editorSessions.get(tabId)
     if (!session) return
-    const editor = session.adapter.ketcher.editor
-    const struct = editor.struct()
-    points.forEach((point) => {
-      const atom = struct.atoms.get(point.id)
-      if (atom) {
-        atom.pp.x = point.x
-        atom.pp.y = point.y
-      }
-    })
-    try {
-      editor.render.update(true)
-    } catch (error) {
-      reportError(error)
-    }
+    restoreProjection(session.adapter, points, reportError)
   },
   undo: () => runDocumentHistory('undo'),
   redo: () => runDocumentHistory('redo'),
@@ -275,14 +287,14 @@ export const documentService = {
   },
 
   createOleDocumentContainer,
-  save: () => enqueueCommand(saveDocument),
-  saveAs: () => enqueueCommand(() => saveDocumentAs()),
+  save: () => enqueueForDocumentOrigin((origin) => saveDocument({ origin })),
+  saveAs: () => enqueueForDocumentOrigin((origin) => saveDocumentAs('mold', false, origin)),
   hasPluginData: () => documentStore.pluginData.length > 0,
-  exportPlainMold: () => enqueueCommand(exportPlainMold),
+  exportPlainMold: () => enqueueForDocumentCopy((origin) => exportPlainMold(origin)),
   removePluginData: () => enqueueCommand(removePluginData),
   saveAllAndClose: () => enqueueCommand(saveAllAndCloseCore),
   // 导出为 .mold 等同于"保存为原生文档"：不能静默降级成 MOL。
   export: (format: 'mold' | ChemicalExportFormat) => format === 'mold'
-    ? enqueueCommand(saveDocument, '保存失败')
-    : enqueueCommand(() => exportCopy(format)),
+    ? enqueueForDocumentCopy((origin) => saveDocument({ origin }))
+    : enqueueForDocumentCopy((origin) => exportCopy(format, origin)),
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Generics } from 'ketcher-core'
+import { fixture } from '../../packages/core/src/ketcher/testFixtures'
 import { elementTitleZh, genericZh } from '../../packages/core/src/services/genericsZh'
 
 describe('元素与通用基团中文', () => {
@@ -17,7 +17,7 @@ describe('元素与通用基团中文', () => {
       }
       Object.values(record).forEach(visit)
     }
-    visit(Generics)
+    visit(fixture.genericLabels())
     const missing = [...new Set(texts)].filter((text) => genericZh(text) === text)
     expect(missing).toEqual([])
   })

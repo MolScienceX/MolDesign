@@ -8,6 +8,7 @@ import { DEFAULT_SAVE_FORMAT, type SaveDocumentFormat } from './chemicalFormats'
 import { PRODUCT_FULL_NAME } from '../../../../../shared/branding'
 import { message } from '../../../../../shared/i18n'
 import { DocumentHistory } from './documentHistory'
+import { isDraftSaveFailed } from './draftSaveNotice'
 import type { MoldPluginData } from './mold/pluginData'
 import { localizeEditorMessage } from '../../ketcher/editorLocalization'
 import { editorService } from '../../ketcher/editorService'
@@ -18,6 +19,8 @@ export interface DocumentTabInfo {
   id: string
   name: string
   dirty: boolean
+  /** 当前打开实例最近一次真实草稿写入失败，存上后自动消失；按标签各自显示。 */
+  draftSaveFailed?: boolean
 }
 
 export interface DocumentState {
@@ -58,6 +61,30 @@ export interface DocumentSnapshot {
 
 export type DocumentListener = (state: DocumentState) => void
 
+/** 写入前确认的目标占用：保留原始目标引用和占用标签，供可操作提示再次核对。 */
+export interface DocumentTargetConflictNotice {
+  target: DocumentReference
+  holderTabId: string
+}
+
+/** 写入前已确认的他标签占用，供保存处理和通知识别。 */
+export class DocumentTargetOccupiedError extends Error {
+  readonly target: DocumentReference
+  readonly targetName: string
+  readonly holderTabId: string
+
+  constructor(target: DocumentReference, holderTabId: string) {
+    super(message(
+      'document.targetOccupied',
+      '{name} 正在另一个标签里编辑，不能覆盖。请先关闭那个标签，或换一个文件名。',
+    ).replace('{name}', () => target.displayName))
+    this.name = 'DocumentTargetOccupiedError'
+    this.target = target
+    this.targetName = target.displayName
+    this.holderTabId = holderTabId
+  }
+}
+
 export const documentStore = {
   listeners: new Set<DocumentListener>(),
   snapshots: new Map<string, DocumentSnapshot>(),
@@ -77,7 +104,7 @@ export const documentStore = {
   revision: 0,
   suppressChanges: 0,
   transientPreview: 0,
-  errorHandler: (_message: string): void => undefined,
+  errorHandler: (_message: string, _conflict?: DocumentTargetConflictNotice): void => undefined,
   pendingOpenRefs: [] as DocumentReference[],
   oleSessionId: null as string | null,
   documentId: null as string | null,
@@ -241,7 +268,12 @@ export function currentState(): DocumentState {
   const tabs = documentStore.tabOrder.map((id) => {
     const snapshot = id === documentStore.activeTabId ? currentSnapshot() : documentStore.snapshots.get(id)
     return snapshot
-      ? { id, name: snapshot.documentName, dirty: snapshot.dirty }
+      ? {
+          id,
+          name: snapshot.documentName,
+          dirty: snapshot.dirty,
+          ...(isDraftSaveFailed(snapshot.draftId) ? { draftSaveFailed: true } : {}),
+        }
       : { id, name: '未命名', dirty: false }
   })
   return {
@@ -297,6 +329,10 @@ export function reportError(error: unknown): void {
 }
 
 export function reportCommandError(error: unknown, context?: string): void {
+  if (error instanceof DocumentTargetOccupiedError) {
+    documentStore.errorHandler(error.message, { target: error.target, holderTabId: error.holderTabId })
+    return
+  }
   documentStore.errorHandler(context ?? `文档操作失败：${localizeEditorMessage(errorMessage(error))}`)
 }
 

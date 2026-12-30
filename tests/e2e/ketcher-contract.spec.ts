@@ -1,38 +1,20 @@
 import { mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
-import react from '@vitejs/plugin-react'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import { _electron as electron } from 'playwright'
-import { createServer, type Plugin, type ViteDevServer } from 'vite'
+import { createServer, type ViteDevServer } from 'vite'
 
 const directory = path.resolve('test-results', 'ketcher-contract')
 let app: ElectronApplication
 let developmentServer: ViteDevServer | undefined
 
-/**
- * 开发态测试服务器与 `shells/web/vite.config.ts` 的 dev CSP 保持一致：
- * Vite 对 openchemlib-extended 的依赖预打包仍使用 eval，dev 放行、生产模板保持严格。
- */
-const devCsp: Plugin = {
-  name: 'ketcher-contract-dev-csp',
-  apply: 'serve',
-  transformIndexHtml(html) {
-    return html.replace(
-      "script-src 'self' 'wasm-unsafe-eval'",
-      "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'",
-    )
-  },
-}
-
 async function launch(development = false): Promise<Page> {
   delete process.env.ELECTRON_RENDERER_URL
   if (development) {
     developmentServer = await createServer({
-      configFile: false,
+      // Use the Web dev server's real package pins, prediction frame and CSP.
+      configFile: path.resolve('shells/web/vite.config.ts'),
       root: path.resolve('shells/web'),
-      define: { global: 'globalThis', process: JSON.stringify({ env: {}, browser: true }) },
-      resolve: { alias: { events: 'events/' } },
-      plugins: [react(), devCsp],
       server: { host: '127.0.0.1', port: 5220, strictPort: true },
     })
     await developmentServer.listen()

@@ -2,7 +2,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test'
 import { buildMoldContainer } from '../../packages/core/src/services/document/mold/moldContainer'
-import { closeApps, launchApp, waitForTabEditor } from './helpers'
+import { closeApps, launchApp, waitForTabEditor, continueFromSavedCopy, isBrowser } from './helpers'
 import {
   ACS_1996, LEGACY_FALLBACK, VERIFICATION_KET,
   absoluteCoordinates, activateTab, canvasSvg, closeStyleViewer, engineOptions, evidencePath, exportSvg, loadAcsPreset,
@@ -110,6 +110,8 @@ function expectClean(state: DocumentState, name: string, label: string): void {
 }
 
 const toasts = (page: Page) => page.locator('[data-testid="toast"]').allInnerTexts()
+// Web 上保存是发起一次下载，会留一条「已发起…副本下载」的提示。电脑快的时候重开那一刻它还没消失，它不是重开产生的提示。
+const reopenNotices = async (page: Page) => (await toasts(page)).filter((text) => !text.includes('副本下载'))
 
 async function closeAllTabs(page: Page): Promise<void> {
   await page.locator('.document-tab').first().locator('.document-tab-name').click({ button: 'right' })
@@ -346,6 +348,7 @@ test('样式不同的两张图稿来回切换，各自保持样式和位置，�
   await loadVerificationStructure(page)
   const acsFile = test.info().outputPath('acs.mold')
   await saveMold(page, app, acsFile)
+  await continueFromSavedCopy(page, acsFile)
   const acsTab = page.getByRole('tab').first()
   const acs = await documentState(page)
   await openFile(page, app, custom)
@@ -393,6 +396,7 @@ test('新稿保存后重开，结构、文档样式和实测保持不变', async
   const before = { ...await documentState(page), ket: await page.evaluate(() => window.ketcher!.getKet()) }
   const file = test.info().outputPath('new-acs.mold')
   await saveMold(page, app, file)
+  await continueFromSavedCopy(page, file)
   const stored = { style: await storedStyle(file), ket: await storedKet(file), sha: await sha256(file) }
   const saved = await documentState(page)
 
@@ -402,7 +406,7 @@ test('新稿保存后重开，结构、文档样式和实测保持不变', async
   await openFile(page, app, file)
   await page.waitForTimeout(1500)
   const after = { ...await documentState(page), ket: await page.evaluate(() => window.ketcher!.getKet()) }
-  const reopenToasts = await toasts(page)
+  const reopenToasts = await reopenNotices(page)
   const shaAfter = await sha256(file)
   await screenshotEvidence(page, 'reopened-canvas.png')
   await writeEvidence('save-reopen.json', { before, stored, saved, after, reopenToasts, shaAfter })
@@ -456,12 +460,21 @@ test('ACS 图稿的标签在引擎首次测量时已是 Arial 10 pt，预览、�
   const measurements = await firstLabelMeasurements(page)
 
   await page.evaluate(() => { window.ketcher!.editor.zoom(1); window.ketcher!.editor.render.update(true) })
+  // 电荷记号在缩放之后由软件重新摆放，等画布连续两次读数相同再量。
+  let lastCanvas = ''
+  await expect.poll(async () => {
+    const now = JSON.stringify(await measureCanvas(page))
+    const same = now === lastCanvas
+    lastCanvas = now
+    return same
+  }, { timeout: 10_000 }).toBe(true)
   const canvasFullRaw = await measureCanvas(page)
   const fullBoxes = await canvasLabelBoxes(page)
   await page.evaluate(() => { window.ketcher!.editor.zoom(1.5); window.ketcher!.editor.render.update(true) })
 
   const file = test.info().outputPath('labels.mold')
   await saveMold(page, app, file)
+  await continueFromSavedCopy(page, file)
   await newDocumentTab(page)
   await page.getByRole('tab').first().locator('.document-tab-close').click()
   await expect(page.getByRole('tab')).toHaveCount(1)
@@ -477,9 +490,16 @@ test('ACS 图稿的标签在引擎首次测量时已是 Arial 10 pt，预览、�
     canvas: labelGeometry(canvasRaw), preview: labelGeometry(previewRaw), exported: labelGeometry(exportRaw), reopened: labelGeometry(reopenedRaw),
     canvasFull: labelGeometry(canvasFullRaw), previewFull: labelGeometry(previewFullRaw),
   }
+  // 电荷记号是软件自己画的一个小文字框（）。150% 的画布上文字框按 2/3 像素取整，它和 100% 的导出文件最多会差到 1.34。
+  // 不同倍率之间的比较把它单独列出，同倍率的比较仍然包含它。
+  const only = (item: typeof geometry.canvas, charge: boolean) => ({ ...item, labels: item.labels.filter((label) => (label.text === '+') === charge) })
+  const chargeAcrossScales = {
+    preview: geometryDeviation(only(geometry.canvas, true), only(geometry.preview, true)).labels,
+    exported: geometryDeviation(only(geometry.canvas, true), only(geometry.exported, true)).labels,
+  }
   const deviation = {
-    preview: geometryDeviation(geometry.canvas, geometry.preview),
-    exported: geometryDeviation(geometry.canvas, geometry.exported),
+    preview: { ...geometryDeviation(geometry.canvas, geometry.preview), labels: geometryDeviation(only(geometry.canvas, false), only(geometry.preview, false)).labels },
+    exported: { ...geometryDeviation(geometry.canvas, geometry.exported), labels: geometryDeviation(only(geometry.canvas, false), only(geometry.exported, false)).labels },
     reopened: geometryDeviation(geometry.canvas, geometry.reopened),
     canvasFull: geometryDeviation(geometry.exported, geometry.canvasFull),
     previewFull: geometryDeviation(geometry.exported, geometry.previewFull),
@@ -506,6 +526,8 @@ test('ACS 图稿的标签在引擎首次测量时已是 Arial 10 pt，预览、�
     for (const box of list) {
       expect(box.fontSize, `${name}上「${box.text}」的字号`).toBe('13.3333px')
       expect(box.deviation, `${name}上「${box.text}」与引擎量到的包围盒的差`).not.toBeNull()
+      // 电荷记号从 起由软件自己摆放和避让，不在引擎量到的位置上，位置由 charge-layout 的用例核对。
+      if (box.text === '+') continue
       expect(box.deviation!, `${name}上「${box.text}」与引擎量到的包围盒的差`).toBeLessThan(0.01)
     }
   }
@@ -517,7 +539,9 @@ test('ACS 图稿的标签在引擎首次测量时已是 Arial 10 pt，预览、�
     expect(item.minClearance, `${name} 里键的外缘到文字的最小距离`).toBeGreaterThan(0)
     expect(item.scripts.map((script) => script.text).sort(), `${name} 的上下标`).toEqual(['+', '3', '3'])
     for (const script of item.scripts) {
-      expect(script.shift, `${name} 里「${script.text}」相对「${script.base}」的竖向位移`).toBeCloseTo(script.text === '+' ? -0.3 : 0.2, 2)
+      // 下标仍由引擎排版。电荷记号由软件自己摆放（），这里只要求它在基线以上，具体位置由 charge-layout 的用例核对。
+      if (script.text === '+') expect(script.shift, `${name} 里「+」相对「${script.base}」的竖向位移`).toBeLessThan(0)
+      else expect(script.shift, `${name} 里「${script.text}」相对「${script.base}」的竖向位移`).toBeCloseTo(0.2, 2)
     }
   }
   expect(screenScale.canvasFull, '画布调到 100% 后的显示倍率').toBeCloseTo(1, 3)
@@ -531,6 +555,8 @@ test('ACS 图稿的标签在引擎首次测量时已是 Arial 10 pt，预览、�
   expect(deviation.preview.bonds, '默认倍率下预览与画布的键端').toBeLessThanOrEqual(DISPLAY_SCALE_TOLERANCE)
   expect(deviation.exported.labels, '默认倍率下导出 SVG 与画布的标签包围盒').toBeLessThanOrEqual(DISPLAY_SCALE_TOLERANCE)
   expect(deviation.exported.bonds, '默认倍率下导出 SVG 与画布的键端').toBeLessThanOrEqual(DISPLAY_SCALE_TOLERANCE)
+  expect(chargeAcrossScales.preview, '默认倍率下预览与画布的电荷记号').toBeLessThanOrEqual(1.5)
+  expect(chargeAcrossScales.exported, '默认倍率下导出 SVG 与画布的电荷记号').toBeLessThanOrEqual(1.5)
   expect(deviation.reopened.labels, '保存重开前后的标签包围盒').toBeLessThanOrEqual(SAME_SCALE_TOLERANCE)
   expect(deviation.reopened.bonds, '保存重开前后的键端').toBeLessThanOrEqual(SAME_SCALE_TOLERANCE)
   expect(Number.parseFloat(exportRaw.widthAttr!), '导出宽度等于视图框宽度').toBeCloseTo(exportRaw.viewBox!.width, 3)
@@ -604,6 +630,7 @@ test('旧稿显式应用 ACS 1996 后按标称值输出，另存重开后仍按 
 
   const copy = test.info().outputPath('old-acs-reapplied.mold')
   await saveMold(page, app, copy, /^另存为/)
+  await continueFromSavedCopy(page, copy)
   const saved = await documentState(page)
   const stored = await storedStyle(copy)
   const hashAfterSaveAs = await sha256(original)
@@ -614,7 +641,7 @@ test('旧稿显式应用 ACS 1996 后按标称值输出，另存重开后仍按 
   await openFile(page, app, copy)
   await page.waitForTimeout(1200)
   const reopened = await documentState(page)
-  const reopenToasts = await toasts(page)
+  const reopenToasts = await reopenNotices(page)
   await screenshotEvidence(page, 'reopened-canvas.png')
   const svgFile = evidencePath('reopened-export.svg')
   await exportSvg(page, app, svgFile)
@@ -680,6 +707,7 @@ test('ACS 图稿里杂原子标签是 Arial 10 pt，单独设成 13 px 的文字
 
   const file = test.info().outputPath('text.mold')
   await saveMold(page, app, file, /^另存为/)
+  await continueFromSavedCopy(page, file)
   const ket = JSON.stringify(JSON.parse(await storedKet(file)))
   const stored = await storedStyle(file)
   await newDocumentTab(page)
@@ -739,7 +767,10 @@ test('ACS 图稿只改键长、线宽或字号中的一项时，其余两项仍�
     const exported = pick(metricsOf(await measureSvgFile(svgFile, evidencePath(`single-${item.name}-export.png`))))
     files[item.name] = test.info().outputPath(`single-${item.name}.mold`)
     await saveMold(page, app, files[item.name])
-    results[item.name] = { before, preview, canvas, exported, moved: await absoluteCoordinates(page) !== coordinates, stored: await storedStyle(files[item.name]) }
+    // 先比较坐标，再让 Web 从下载的副本继续。重开会重新摆放视口。
+    const moved = await absoluteCoordinates(page) !== coordinates
+    await continueFromSavedCopy(page, files[item.name])
+    results[item.name] = { before, preview, canvas, exported, moved, stored: await storedStyle(files[item.name]) }
   }
 
   await closeAllTabs(page)
@@ -808,6 +839,7 @@ test('一张图稿改样式时，另一张图稿的坐标、星号、撤销历�
 
   await loadVerificationStructure(page)
   await saveMold(page, app, test.info().outputPath('a.mold'))
+  await continueFromSavedCopy(page, test.info().outputPath('a.mold'))
   const tabA = page.getByRole('tab').first()
   const tabB = await newDocumentTab(page)
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
@@ -820,6 +852,8 @@ test('一张图稿改样式时，另一张图稿的坐标、星号、撤销历�
   }
   await page.locator('.bottom-view-bar').getByTestId('mold-select-rectangle').click()
   await saveMold(page, app, test.info().outputPath('b.mold'))
+  // 后面要撤销 B 的一步。Web 上已保存的图稿只能靠重开得到，重开没有撤销历史，所以 B 在 Web 上保持带星号（F-090）。
+  const bDirty = isBrowser()
   const beforeB = { ...await state(), tabs: await tabStates(page), metrics: metricsOf(await measureCanvas(page)) }
 
   await activateTab(page, tabA)
@@ -852,9 +886,9 @@ test('一张图稿改样式时，另一张图稿的坐标、星号、撤销历�
   expect(afterA.history, 'A 的撤销历史').toEqual(beforeA.history)
   expect(afterA.modelCenter, 'A 的视口中心（模型坐标）').toEqual(beforeA.modelCenter)
   expect(afterA.zoom).toBe(beforeA.zoom)
-  expect(afterA.tabs.map((tab) => tab.dirty), '改样式后只有 A 有星号').toEqual([true, false])
+  expect(afterA.tabs.map((tab) => tab.dirty), '改样式后 A 有星号，B 的星号不变').toEqual([true, bDirty])
   expect(afterA.ownMethods, 'A 的编辑器和渲染器上没有被替换的方法').toEqual([])
-  expect({ ...afterB, tabs: afterB.tabs.map((tab) => tab.dirty) }, '切回 B').toEqual({ ...beforeB, tabs: [true, false] })
+  expect({ ...afterB, tabs: afterB.tabs.map((tab) => tab.dirty) }, '切回 B').toEqual({ ...beforeB, tabs: [true, bDirty] })
   expect(afterB.scale, 'B 的键长').toBe(19.2)
   expect(afterB.ownMethods, 'B 的编辑器和渲染器上没有被替换的方法').toEqual([])
   expect(undone.history.pointer, 'B 撤销一步').toBe(beforeB.history.pointer - 1)

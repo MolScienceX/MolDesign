@@ -1,7 +1,7 @@
 import { copyFile, readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { unzipSync, strFromU8 } from 'fflate'
-import { closeApps, launchApp } from './helpers'
+import { closeApps, launchApp, continueFromSavedCopy } from './helpers'
 import { openFile, saveMold, exportSvg } from './helpers/documentStyle'
 
 test.afterEach(closeApps)
@@ -670,13 +670,16 @@ test('转化取消后迟到的解析结果不复活预览；解析中切 B 也�
 test('芳香化请求返回时已切稿或 A→B→A 都丢弃过期结果', async ({}, info) => {
   const { page, app } = await launchApp()
   await page.evaluate(() => window.ketcher!.setMolecule('C1=CC=CC=C1.CC'))
-  const aBefore = await graph(page)
   await saveMold(page, app, info.outputPath('arom-A.mold'))
+  await continueFromSavedCopy(page, info.outputPath('arom-A.mold'))
+  // Web 上已保存的图稿是从下载的副本重开的，坐标以重开后的为准。桌面这一步不变。
+  const aBefore = await graph(page)
   await page.getByTestId('new-document-tab').click()
   await page.waitForTimeout(400)
   await page.evaluate(() => window.ketcher!.setMolecule('C1=CC=CC=C1.O'))
-  const bBefore = await graph(page)
   await saveMold(page, app, info.outputPath('arom-B.mold'))
+  await continueFromSavedCopy(page, info.outputPath('arom-B.mold'))
+  const bBefore = await graph(page)
   await page.getByRole('tab').first().locator('.document-tab-name').click()
   await page.waitForTimeout(400)
 
@@ -746,6 +749,10 @@ test('透视预览不弄脏已保存稿，改工具先结束透视且新键不�
   await page.getByRole('tab').first().locator('.document-tab-name').click()
   await page.waitForTimeout(400)
   await saveMold(page, app, info.outputPath('perspective-savepoint.mold'))
+  await continueFromSavedCopy(page, info.outputPath('perspective-savepoint.mold'))
+  // Web 上从副本重开的图稿排在另一个标签后面，按名称找标签，不按位置。
+  const savedTab = page.getByRole('tab').filter({ hasText: 'perspective-savepoint.mold' })
+  const otherTab = page.getByRole('tab').filter({ hasNotText: 'perspective-savepoint.mold' })
   const before = await graph(page)
   expect(await page.title()).not.toContain('*')
   await page.evaluate(() => window.ketcher!.editor.selection({ atoms: [0, 1, 2, 3, 4, 5, 6, 7, 8] }))
@@ -753,9 +760,9 @@ test('透视预览不弄脏已保存稿，改工具先结束透视且新键不�
   const dialog = page.getByRole('dialog', { name: '结构透视' })
   await dialog.getByLabel('X轴角度').fill('25')
   await dialog.getByLabel('Y轴角度').fill('-15')
-  await page.getByRole('tab').nth(1).locator('.document-tab-name').click()
+  await otherTab.locator('.document-tab-name').click()
   await page.waitForTimeout(300)
-  await page.getByRole('tab').first().locator('.document-tab-name').click()
+  await savedTab.locator('.document-tab-name').click()
   await page.waitForTimeout(400)
   expect(await page.title()).not.toContain('*')
   expect((await graph(page)).coords).toEqual(before.coords)
@@ -800,6 +807,7 @@ test('透视完成只记一步并恢复保存点', async ({}, info) => {
   const { page, app } = await launchApp()
   await page.evaluate(() => window.ketcher!.setMolecule('CCOc1ccccc1'))
   await saveMold(page, app, info.outputPath('perspective-finish.mold'))
+  await continueFromSavedCopy(page, info.outputPath('perspective-finish.mold'))
   expect(await page.title()).not.toContain('*')
   await page.evaluate(() => window.ketcher!.editor.selection({ atoms: [0, 1, 2, 3, 4, 5, 6, 7, 8] }))
   await page.getByRole('button', { name: '结构透视', exact: true }).click()
@@ -821,6 +829,7 @@ test('导入对话框只放行标签栏，遮罩内画布拖画不修改原稿',
   const { page, app } = await launchApp()
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   await saveMold(page, app, info.outputPath('modal-before.mold'))
+  await continueFromSavedCopy(page, info.outputPath('modal-before.mold'))
   await page.locator('.left-tool-panel').getByTestId('mold-bonds').click()
   const dialog = await openImport(page)
   await dialog.getByLabel('结构文本').fill('CCO')
@@ -846,13 +855,16 @@ test('导入对话框只放行标签栏，遮罩内画布拖画不修改原稿',
 test('芳香化实际引擎转换已启动后切稿也丢弃结果，B 不被写入', async ({}, info) => {
   const { page, app } = await launchApp()
   await page.evaluate(() => window.ketcher!.setMolecule('C1=CC=CC=C1.CC'))
-  const aBefore = await graph(page)
   await saveMold(page, app, info.outputPath('convert-A0.mold'))
+  await continueFromSavedCopy(page, info.outputPath('convert-A0.mold'))
+  // Web 上已保存的图稿是从下载的副本重开的，坐标以重开后的为准。桌面这一步不变。
+  const aBefore = await graph(page)
   await page.getByTestId('new-document-tab').click()
   await page.waitForTimeout(400)
   await page.evaluate(() => window.ketcher!.setMolecule('C1=CC=CC=C1.O'))
-  const bBefore = await graph(page)
   await saveMold(page, app, info.outputPath('convert-B0.mold'))
+  await continueFromSavedCopy(page, info.outputPath('convert-B0.mold'))
+  const bBefore = await graph(page)
   await page.getByRole('tab').first().locator('.document-tab-name').click()
   await page.waitForTimeout(400)
 
@@ -886,6 +898,7 @@ test('透视未完成时普通保存和另存只写已确认坐标，取消后�
   await page.evaluate(() => window.ketcher!.setMolecule('CCOc1ccccc1'))
   const aPath = info.outputPath('preview-save-base.mold')
   await saveMold(page, app, aPath)
+  await continueFromSavedCopy(page, aPath)
   const baseShape = await moldShape(aPath)
   const before = await coords(page)
   await page.evaluate(() => window.ketcher!.editor.selection('all'))
@@ -894,7 +907,13 @@ test('透视未完成时普通保存和另存只写已确认坐标，取消后�
   await dialog.getByLabel('X轴角度').fill('55')
   await dialog.getByLabel('Y轴角度').fill('-35')
   expect(await coords(page)).not.toEqual(before)
-  await page.keyboard.press('Control+s')
+  if (app) await page.keyboard.press('Control+s')
+  else {
+    // Web 上已有文件名的图稿按保存会直接下载一份副本，不再询问。把这份副本存回原处，下面核对的就是它。
+    const downloading = page.waitForEvent('download')
+    await page.keyboard.press('Control+s')
+    await (await downloading).saveAs(aPath)
+  }
   await page.waitForTimeout(500)
   expect(await moldShape(aPath)).toEqual(baseShape)
   await dialog.getByRole('button', { name: '关闭' }).click()
@@ -928,6 +947,7 @@ test('透视中打开样式设计会结束预览并恢复发起稿', async ({}, 
   const { page, app } = await launchApp()
   await page.evaluate(() => window.ketcher!.setMolecule('CCOc1ccccc1'))
   await saveMold(page, app, info.outputPath('perspective-settings.mold'))
+  await continueFromSavedCopy(page, info.outputPath('perspective-settings.mold'))
   const before = await graph(page)
   await page.evaluate(() => window.ketcher!.editor.selection('all'))
   await page.getByRole('button', { name: '结构透视', exact: true }).click()

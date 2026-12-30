@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="262" viewBox="0 0 180 262" role="img" aria-labelledby="title desc">
+  <title id="title">洗气瓶</title>
+  <desc id="desc">Gas washing bottle · MolDesign</desc>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#80b3c7" stop-opacity="0.65"/>
+      <stop offset="23%" stop-color="#eefbff" stop-opacity="0.65"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#9dcbda" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#738b9b" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#cbd5e0" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#eef4f8" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#708898" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="gas-wash-bottle" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M66 75h48v23q40 10 40 44v92q0 16-14 16H40q-14 0-14-16v-92q0-34 40-44Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <path d="M8 23h52q23 0 23 23v183H73V47q0-14-14-14H8Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <path d="M98 124V32q0-20 20-20h51v10h-49q-12 0-12 11v91Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <rect x="60" y="66" width="60" height="23" rx="3" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <path d="M28 234h124M62 229h33" fill="none" stroke="#365569" stroke-width="3"/>
+    <ellipse cx="78" cy="229" rx="14" ry="4" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+  </g>
+</svg>

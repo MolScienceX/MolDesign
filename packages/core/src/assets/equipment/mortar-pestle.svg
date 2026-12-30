@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="185" viewBox="0 0 232 185" role="img" aria-labelledby="title desc">
+  <title id="title">研钵与研杵</title>
+  <desc id="desc">Mortar and pestle · MolDesign</desc>
+  <defs>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="mortar-pestle" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 91q12 68 70 74h64q58-6 70-74Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="116" cy="91" rx="102" ry="22" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="116" cy="91" rx="88" ry="14" fill="#c5d0db" stroke="#365569" stroke-width="2"/>
+    <path d="M77 100q-4-13 18-23l93-63q16-10 22 7l-88 83q-31 3-45-4Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <rect x="75" y="164" width="82" height="10" rx="3" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <path d="M47 124q11 19 30 22" fill="none" stroke="#fff" stroke-width="4"/>
+  </g>
+</svg>

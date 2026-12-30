@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="62" height="400" viewBox="0 0 62 400" role="img" aria-labelledby="title desc">
+  <title id="title">单标线移液管</title>
+  <desc id="desc">Volumetric pipette · MolDesign</desc>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#80b3c7" stop-opacity="0.65"/>
+      <stop offset="23%" stop-color="#eefbff" stop-opacity="0.65"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#9dcbda" stop-opacity="0.65"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="volumetric-pipette" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M25 10h12v122c0 20 14 20 14 38v65c0 18-14 18-14 38v83l-5 33h-2l-5-33v-83c0-20-14-20-14-38v-65c0-18 14-18 14-38Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <path d="M24 77h14" fill="none" stroke="#18798a" stroke-width="3"/>
+    <path d="M20 171v60" fill="none" stroke="white" stroke-width="3"/>
+    <path d="M25 18h12M25 354h12" fill="none" stroke="#365569" stroke-width="1.6"/>
+  </g>
+</svg>

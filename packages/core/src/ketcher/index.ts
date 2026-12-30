@@ -9,17 +9,14 @@ export {
   Elements,
   Generics,
   KetSerializer,
-  MolSerializer,
-  RenderStruct,
   SupportedFormat,
   Vec2,
   findStereoAtoms,
 } from 'ketcher-core'
 export type { GenericsType, Ketcher, Struct } from 'ketcher-core'
 export { exceedsMolfileV2000Limit } from 'ketcher-core'
-export { ACS_STYLE_DEFAULT_SETTINGS, Editor as KetcherEditor, Icon, getIconName } from 'ketcher-react'
+export { ACS_STYLE_DEFAULT_SETTINGS, Icon, getIconName } from 'ketcher-react'
 export type { ButtonsConfig, IconName } from 'ketcher-react'
-export { StandaloneStructServiceProvider } from 'ketcher-standalone'
 export * from './editorAdapter'
 export * from './editorService'
 export * from './editorClipboard'

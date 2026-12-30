@@ -34,11 +34,18 @@ export function selectedName(name: string, filters: DialogFilter[], index: numbe
   return name + '.' + extension
 }
 
-/** Compatibility adapter for the existing Windows path and IPC contracts. */
-export function pathDocuments({ dialogs, files }: Required<Pick<PlatformServices, 'dialogs' | 'files'>>): DocumentFiles {
+/** Normalize only separators and case that the host treats as equivalent. */
+export function pathDocuments(
+  { dialogs, files }: Required<Pick<PlatformServices, 'dialogs' | 'files'>>,
+  syntax: 'windows' | 'posix' = 'windows',
+): DocumentFiles {
+  const reference = (path: string): DocumentReference => syntax === 'posix'
+    ? { id: path, displayName: path.split('/').pop() || path, localPath: path }
+    : pathReference(path)
   function normalized(path: string) {
     const parts: string[] = []
-    for (const part of path.replaceAll('\\', '/').toLowerCase().split('/')) {
+    const input = syntax === 'posix' ? path : path.replaceAll('\\', '/').toLowerCase()
+    for (const part of input.split('/')) {
       if (part === '..') parts.pop()
       else if (part && part !== '.') parts.push(part)
     }
@@ -47,7 +54,7 @@ export function pathDocuments({ dialogs, files }: Required<Pick<PlatformServices
   return {
     async open(filters) {
       const source = await dialogs.openFileDialog(filters)
-      return source && { ref: pathReference(source.path), content: source.content, encoding: source.encoding }
+      return source && { ref: reference(source.path), content: source.content, encoding: source.encoding }
     },
     async read(ref) {
       return /\.(mold|cdx)$/i.test(ref.displayName)
@@ -56,11 +63,11 @@ export function pathDocuments({ dialogs, files }: Required<Pick<PlatformServices
     },
     async chooseTarget(name, filters, policy) {
       const target = await dialogs.saveFileDialog(name, filters)
-      return target && { ref: pathReference(selectedName(target.path, filters, target.formatIndex, policy)), formatIndex: target.formatIndex }
+      return target && { ref: reference(selectedName(target.path, filters, target.formatIndex, policy)), formatIndex: target.formatIndex }
     },
     canWrite: (ref) => files.isWriteAuthorized?.(ref.id) ?? Promise.resolve(true),
     write: (ref, payload) => payload.encoding === 'base64' ? files.writeBinaryFile(ref.id, payload.content) : files.writeFile(ref.id, payload.content),
     same: (a, b) => normalized(a.id) === normalized(b.id),
-    onOpen: (listener) => files.onOpenWith((path) => listener(pathReference(path))),
+    onOpen: (listener) => files.onOpenWith((path) => listener(reference(path))),
   }
 }

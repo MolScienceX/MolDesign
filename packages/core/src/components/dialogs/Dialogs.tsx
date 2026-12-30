@@ -6,7 +6,7 @@ import './MoleculePropertiesDialog.css'
 import { documentService } from '../../services/document/documentService'
 import { cloneColorOverrides } from '../../services/document/documentPresentation'
 import { editorService } from '../../ketcher/editorService'
-import { allCommands } from '../../services/commands/commandRegistry'
+export { ShortcutsDialog } from './ShortcutsDialog'
 import { ColorPicker } from '../canvas/ColorPicker'
 
 export function ImportDialog({ onClose, onImport, getTabEpoch }: { onClose: () => void; onImport: (ket: string) => void; getTabEpoch: () => number }) {
@@ -288,20 +288,6 @@ export function StructureCheckDialog({ results, onClose }: { results: Record<str
           </ul>
         )}
         <footer><button type="button" className="primary" onClick={onClose}>关闭</button></footer>
-      </section>
-    </div>
-  )
-}
-
-export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
-  const commands = allCommands().filter((command) => command.shortcut)
-  const shortcutText = (command: (typeof commands)[number]) => (command.shortcuts ?? [command.shortcut!]).join(' / ')
-  return (
-    <div className="modal-backdrop">
-      <section className="simple-dialog shortcuts-dialog" role="dialog" aria-modal="true" aria-label={message('shortcuts.title')}>
-        <header><strong>{message('shortcuts.title')}</strong><button type="button" data-testid="close-window-button" aria-label={message('shortcuts.close')} onClick={onClose}>×</button></header>
-        <table><thead><tr><th>{message('shortcuts.feature')}</th><th>{message('shortcuts.shortcut')}</th></tr></thead><tbody>{commands.map((command) => <tr key={command.id}><td>{command.title}</td><td><kbd>{shortcutText(command)}</kbd></td></tr>)}</tbody></table>
-        <footer><button type="button" className="primary" onClick={onClose}>{message('shortcuts.close')}</button></footer>
       </section>
     </div>
   )

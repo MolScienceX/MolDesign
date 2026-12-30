@@ -1,3 +1,4 @@
+import { nmrPage } from '../nmrPage'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { execSync } from 'node:child_process'
@@ -70,7 +71,7 @@ function licenseFiles(): Plugin {
     'BRAND_NOTICE.txt': 'build/BRAND_NOTICE.txt',
     'THIRD_PARTY_NOTICES.txt': 'build/THIRD_PARTY_NOTICES.txt',
     'NMRShiftDB-DATA-LICENSE.txt': 'build/NMRShiftDB-DATA-LICENSE.txt',
-    'NMR-DATA.md': 'packages/core/src/public/nmr-data/README.md',
+    'NMR-DATA.md': 'packages/MolSpect-NMR-offline/nmr-data/README.md',
     'NMR-MIT.txt': 'build/NMR-MIT.txt',
     'BSD-3-Clause.txt': 'build/BSD-3-Clause.txt',
     'Noto-OFL.txt': 'packages/core/src/assets/fonts/OFL.txt',
@@ -93,6 +94,7 @@ function licenseFiles(): Plugin {
 export default defineConfig({
   define: {
     global: 'globalThis',
+
     process: JSON.stringify({ env: {}, browser: true }),
     __KETCHER_RUNTIME_VERSION__: JSON.stringify(KETCHER_RUNTIME_VERSION),
     __BUILD_ID__: JSON.stringify(BUILD_ID),
@@ -101,7 +103,7 @@ export default defineConfig({
   },
   resolve: { alias: { events: 'events/' } },
   publicDir: path.resolve(__dirname, '../../packages/core/src/public'),
-  plugins: [react(), oclNoEvalShim(), devCsp(), licenseFiles()],
+  plugins: [nmrPage(oclNoEvalShim()), react(), oclNoEvalShim(), devCsp(), licenseFiles()],
   build: {
     outDir: path.resolve(__dirname, '../../dist-web'),
     emptyOutDir: true,

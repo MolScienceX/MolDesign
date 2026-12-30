@@ -2,7 +2,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import { _electron as electron } from 'playwright'
-import { ElementColor } from 'ketcher-core'
+import { fixture } from '../../packages/core/src/ketcher/testFixtures'
 
 const testDirectory = path.resolve('test-results', 'issues-14x-ui')
 let app: ElectronApplication
@@ -49,7 +49,7 @@ test('R4/R5/R22 element colors, Chinese text and repeat toggles are consistent',
   await expect(picker).toBeVisible()
   for (const symbol of ['O', 'N', 'Cl', 'C', 'Ce', 'Th'] as const) {
     const color = await picker.getByTestId(`period-element-${symbol}`).evaluate((node) => getComputedStyle(node).color)
-    expect(color).toBe(rgb(ElementColor[symbol]))
+    expect(color).toBe(rgb(fixture.color(symbol)))
   }
   await expect(picker.getByTestId('period-element-O')).toHaveAttribute('title', '氧（O）')
   await periodic.click()

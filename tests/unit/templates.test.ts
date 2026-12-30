@@ -48,8 +48,8 @@ describe('模板坐标校正', () => {
 })
 
 describe('模板中文名与搜索', () => {
-  it('279 个内置模板全部有中文名', () => {
-    expect(builtInTemplates).toHaveLength(279)
+  it('399 个内置模板全部有中文名', () => {
+    expect(builtInTemplates).toHaveLength(399)
     const missing = builtInTemplates.filter((template) => !templateNamesZh[template.id]?.trim())
     expect(missing.map((template) => template.id)).toEqual([])
   })

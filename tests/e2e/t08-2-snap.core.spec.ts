@@ -1,7 +1,7 @@
 ﻿import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { test, expect, type Page } from '@playwright/test'
-import { closeApps, isBrowser, launchApp } from './helpers'
+import { closeApps, isBrowser, launchApp, closeTab } from './helpers'
 import { exportSvg, openFile, saveMold } from './helpers/documentStyle'
 import { strFromU8, unzipSync } from 'fflate'
 
@@ -115,7 +115,7 @@ test('T08.2: flask neck receives head bottom, snap is one history step and survi
     const files = unzipSync(new Uint8Array(await readFile(file)))
     const graphics = JSON.parse(strFromU8(files['graphics.json']))
     expect(graphics.equipment).toHaveLength(2)
-    await page.locator('.document-tab.active .document-tab-close').click()
+    await closeTab(page)
     await page.waitForTimeout(300)
     await openFile(page, app, file)
     await page.waitForTimeout(400)
@@ -209,7 +209,7 @@ test('T08.2: outer wall and hotplate surface do not snap', async ({}, info) => {
   if (!isBrowser()) {
     const negative = info.outputPath('snap-negative.mold')
     await saveMold(page, app!, negative, /^另存为/)
-    await page.locator('.document-tab.active .document-tab-close').click()
+    await closeTab(page)
     await page.waitForTimeout(300)
     await openFile(page, app, negative)
     await page.waitForTimeout(400)

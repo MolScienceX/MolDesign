@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="50" viewBox="0 0 140 50" role="img" aria-labelledby="title desc">
+  <title id="title">磁力搅拌子</title>
+  <desc id="desc">Magnetic stir bar · MolDesign</desc>
+  <defs>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="stir-bar" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M25 10h90C135 10 135 40 115 40H25C5 40 5 10 25 10Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <rect x="64" y="7" width="12" height="36" rx="5" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <path d="M27 17h26M85 17h26" fill="none" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>

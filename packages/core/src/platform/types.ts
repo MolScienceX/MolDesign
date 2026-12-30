@@ -10,6 +10,7 @@ export interface PlatformCapabilities {
   fileSystem: boolean
   nativeDialogs: boolean
   officeStaticCopy: boolean
+  imageCopy?: boolean
   officeOle: boolean
   recentFiles: boolean
   windowControls: boolean
@@ -93,6 +94,7 @@ export interface WindowServices {
 
 /** B7-09B：桌面壳的独立只读结果窗；Web 不提供，继续使用工作区内视图。 */
 export interface NmrResultWindowsService {
+  temporary: import('../../../../shared/desktopContracts').TemporaryNmr
   open(payload: { nucleus: '1H' | '13C'; structure: string; options?: Record<string, unknown>; locale?: 'zh-CN' | 'en' }): Promise<void>
 }
 
@@ -104,6 +106,7 @@ export interface PropertiesResultWindowsService {
 }
 
 export interface PlatformServices {
+  readonly keyPlatform?: import('../../../../shared/keymap').KeyPlatform
   updates?: UpdateServices
   templatePlugins?: TemplatePluginServices
   nmrResults?: NmrResultWindowsService

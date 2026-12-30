@@ -86,6 +86,42 @@ export function verifyMoleculeBindings(ket: string) {
   }
 }
 
+// The reader's KET conversion can round coordinates to float32 before the
+// first edit. Only undo that exact conversion, never an edit to the canvas.
+export function preserveBoundCoordinates(source: string, converted: string, bindings: readonly unknown[]): string {
+  if (!bindings.length || source === converted) return converted
+  const valid = bindings.filter(verifyMoleculeBindings(source))
+  if (!valid.length) return converted
+  const targets = moleculeIndex(converted)
+  if (!targets.size) return converted
+  try {
+    const before = JSON.parse(source)
+    const after = JSON.parse(converted)
+    const restored: unknown[] = []
+    for (const binding of valid) {
+      if (!isRecord(binding) || typeof binding.moleculeRef !== 'string') continue
+      const ref = binding.moleculeRef
+      if (!targets.has(ref) || targets.get(ref)?.digest === binding.sha256) continue
+      // The editor lays out the stereo legend separately. Keep its converted
+      // position and require every other field, including atom order, to match.
+      const { stereoFlagPosition: _oldLegend, ...original } = before[ref]
+      const { stereoFlagPosition: _newLegend, ...loaded } = after[ref]
+      const rounded = original.atoms.map((atom: { location: number[] }) =>
+        ({ ...atom, location: atom.location.map(Math.fround) }))
+      if (canonicalJson({ ...original, atoms: rounded }) !== canonicalJson(loaded)) continue
+      after[ref].atoms = original.atoms
+      targets.delete(ref)
+      restored.push(binding)
+    }
+    if (!restored.length) return converted
+    const candidate = JSON.stringify(after)
+    // Recheck against the complete document, including duplicate structures.
+    return restored.every(verifyMoleculeBindings(candidate)) ? candidate : converted
+  } catch {
+    return converted
+  }
+}
+
 export function requireCurrentMolecule(ket: string, descriptor: PluginDataDescriptor): void {
   if (!verifyMoleculeBindings(ket)(descriptor.binding)) {
     throw new Error(`插件 ${descriptor.id} 的原子对应关系待复核，请重新确认构象后再导出计算输入。`)

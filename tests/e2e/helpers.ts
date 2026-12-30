@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { expect, test, type Browser, type ElectronApplication, type Locator, type Page } from '@playwright/test'
 import { _electron as electron, chromium } from 'playwright'
 
@@ -184,6 +185,47 @@ export async function saveThroughToolbar(page: Page): Promise<void> {
   await page.locator('.toolbar-dropdown').getByRole('button', { name: /^保存/ }).click()
 }
 
+const windowTitle = (name: string) => name + ' - 分子设计（MolDesign）'
+
+/**
+ * 保存之后的标题。桌面写入成功后显示文件名。
+ * Web 只下载一份副本，不算已保存，标题和星号保持保存前的样子（AC-003 的 F-090）。
+ */
+export async function expectTitleAfterSave(page: Page, fileName: string, unsaved = '*未命名'): Promise<void> {
+  await expect(page).toHaveTitle(windowTitle(isBrowser() ? unsaved : fileName))
+}
+
+/** 保存之后的状态栏。Web 下载副本后仍是未保存，理由同上。 */
+export async function expectStateAfterSave(page: Page): Promise<void> {
+  await expect(page.getByTestId('document-state')).toHaveText(isBrowser() ? '有未保存更改' : '文档已保存')
+}
+
+/**
+ * 关闭一个标签，默认是当前标签。
+ * Web 上带星号的图稿关闭时软件会询问，这里选「放弃修改」。问不问由标签上的星号决定，不靠等待去猜。
+ * 桌面不处理询问，需要的用例自己应对原生对话框。
+ */
+export async function closeTab(page: Page, tab: Locator = page.locator('.document-tab.active')): Promise<void> {
+  const asks = isBrowser() && ((await tab.locator('.document-tab-name').textContent()) ?? '').trim().startsWith('*')
+  await tab.locator('.document-tab-close').click()
+  if (asks) await page.getByTestId('unsaved-discard').click()
+}
+
+/**
+ * Web 要得到一份已保存的图稿，只能打开下载下来的那一份：放弃原稿，从文件重开。
+ * 桌面保存后已经是这个状态，不做任何事。重开后撤销历史是空的。
+ */
+export async function continueFromSavedCopy(page: Page, filePath: string): Promise<void> {
+  if (!isBrowser()) return
+  await closeTab(page)
+  const choosing = page.waitForEvent('filechooser')
+  await page.locator('.open-document-button').click()
+  await (await choosing).setFiles(filePath)
+  const name = path.basename(filePath)
+  await expect(page).toHaveTitle(windowTitle(name))
+  await waitForTabEditor(page, page.getByRole('tab', { selected: true }))
+}
+
 export async function mockSaveDialog(app: ElectronApplication, filePath: string, extension: string): Promise<void> {
   await app.evaluate(({ dialog }, { target, ext }) => {
     dialog.showSaveDialog = async (...args: unknown[]) => {
@@ -231,4 +273,19 @@ export async function clearInitialPlateSpots(page: Page) {
     await page.keyboard.press('Delete')
     await expect(dots).toHaveCount(remaining)
   }
+}
+
+/** Scope to one host window. Playwright enters the opaque frame directly. */
+export function nmrContent(host: Page | Locator): Locator {
+  return host.frameLocator('iframe[title="MolSpect-NMR-offline"]').locator('.nmr-result-view')
+}
+
+// SVG screen coordinates are relative to the child viewport. Mouse coordinates
+// are relative to the top page, including a dragged window's current offset.
+export async function moveInNmr(page: Page, modal: Locator, point: { x: number; y: number }) {
+  const frame = modal.locator('iframe[title="MolSpect-NMR-offline"]')
+  if (frame.page() !== page) throw new Error('Unexpected window')
+  // Wait for the restored frame to receive pointer events at the requested
+  // viewport coordinate. No synthetic events, retries or forced hover.
+  await frame.hover({ position: point })
 }

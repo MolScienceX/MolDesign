@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="236" viewBox="0 0 220 236" role="img" aria-labelledby="title desc">
+  <title id="title">抽滤瓶</title>
+  <desc id="desc">Vacuum filter flask · MolDesign</desc>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#80b3c7" stop-opacity="0.65"/>
+      <stop offset="23%" stop-color="#eefbff" stop-opacity="0.65"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#9dcbda" stop-opacity="0.65"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="filter-flask" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M72 18h54v34h30l9-5h38v20h-38l-9-5h-30v18l61 116q13 26-19 26H30q-32 0-19-26L72 80Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="99" cy="18" rx="30" ry="5" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <path d="M72 31h54M171 48v18m10-18v18m10-18v18M18 210Q99 220 180 210" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M82 123h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 130h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 137h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 144h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 151h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 158h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 165h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 172h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 179h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 186h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M82 193h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+  </g>
+</svg>

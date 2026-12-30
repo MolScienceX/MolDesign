@@ -73,7 +73,7 @@ if (!hasSingleInstanceLock) {
   app.quit()
 } else {
   app.on('second-instance', (_event, argv, workingDirectory) => {
-    const oleSessionId = extractOleSessionArg(argv)
+    const oleSessionId = process.platform === 'win32' ? extractOleSessionArg(argv) : null
     if (oleSessionId) {
       openOleWindow(oleSessionId)
       return
@@ -114,7 +114,7 @@ if (!hasSingleInstanceLock) {
     const site = updateInstallSite()
     if (site) attachReadonlyResultWindowUpdateSite(site)
     installApplicationMenu(recentFiles)
-    const initialOleSessionId = extractOleSessionArg(process.argv)
+    const initialOleSessionId = process.platform === 'win32' ? extractOleSessionArg(process.argv) : null
     if (initialOleSessionId) {
       openOleWindow(initialOleSessionId)
     } else {

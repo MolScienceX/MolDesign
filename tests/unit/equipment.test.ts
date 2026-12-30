@@ -4,9 +4,9 @@ import { normalizeEquipment } from '../../packages/core/src/services/document/gr
 import { EQUIPMENT_BY_KIND, EQUIPMENT_CATALOG } from '../../packages/core/src/services/document/equipmentCatalog'
 
 describe('T08.1 equipment catalog', () => {
-  it('lists the thirty unique kinds with stable dimensions', () => {
-    expect(EQUIPMENT_CATALOG).toHaveLength(30)
-    expect(new Set(EQUIPMENT_CATALOG.map((item) => item.kind)).size).toBe(30)
+  it('lists the 54 unique kinds with stable dimensions', () => {
+    expect(EQUIPMENT_CATALOG).toHaveLength(54)
+    expect(new Set(EQUIPMENT_CATALOG.map((item) => item.kind)).size).toBe(54)
     for (const item of EQUIPMENT_CATALOG) {
       expect(EQUIPMENT_BY_KIND.get(item.kind)).toBe(item)
       expect(item.viewWidth).toBeGreaterThan(0)

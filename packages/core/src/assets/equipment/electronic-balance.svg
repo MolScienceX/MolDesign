@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="245" height="140" viewBox="0 0 245 140" role="img" aria-labelledby="title desc">
+  <title id="title">电子天平</title>
+  <desc id="desc">Electronic balance · MolDesign</desc>
+  <defs>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#738b9b" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#cbd5e0" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#eef4f8" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#708898" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="electronic-balance" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="30" y="118" width="32" height="12" rx="3" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <rect x="183" y="118" width="32" height="12" rx="3" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <path d="M12 90l22-42h177l22 42v28H12Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <rect x="91" y="32" width="63" height="19" rx="3" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <path d="M42 25q82 21 161 0v11q-81 23-161 0Z" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="122.5" cy="25" rx="80.5" ry="16" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <rect x="67" y="62" width="110" height="21" rx="3" fill="#365569" stroke="#365569" stroke-width="2"/>
+    <path d="M14 90h216" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <rect x="38" y="99" width="23" height="10" rx="3" fill="#18798a" stroke="#365569" stroke-width="2"/>
+    <rect x="182" y="99" width="23" height="10" rx="3" fill="#18798a" stroke="#365569" stroke-width="2"/>
+  </g>
+</svg>

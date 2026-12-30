@@ -1,0 +1,70 @@
+* { box-sizing: border-box; }
+html, body, #root { display: flex; width: 100%; height: 100%; min-height: 0; margin: 0; }
+body {
+  font: 13px Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --color-brand: #ae0b2a;
+  --color-text: #26292d;
+  --color-text-secondary: #4c5157;
+  --color-border: #d4d7db;
+  color: var(--color-text);
+}
+button { font: inherit; }
+.nmr-result-view {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: auto;
+}
+.nmr-structure { min-height: 240px; flex: 0 0 240px; overflow: hidden; }
+.nmr-structure svg { display: block; }
+.nmr-atom-hit { cursor: pointer; stroke-width: 0; fill-opacity: 0; pointer-events: all; }
+.nmr-structure [data-nmr-signal].active .nmr-atom-hit { stroke-width: 2.5; }
+.nmr-structure [data-nmr-signal].active .nmr-shift-label { font-weight: 800; }
+.nmr-structure [data-nmr-signal], .nmr-shift-label { pointer-events: all; }
+.nmr-structure [data-highlighted-signal=''] .nmr-atom-hit { stroke-width: 0; }
+.nmr-shift-label { font-size: 12px; font-weight: 600; cursor: pointer; }
+.nmr-spectrum-wrap { position: relative; min-height: 300px; flex: 1 0 300px; padding: 0 20px; border-top: 1px solid var(--color-border); }
+.nmr-spectrum { display: block; width: 100%; height: 100%; overflow: visible; }
+.nmr-peak-tooltip { position: absolute; top: 8px; right: 12px; max-width: min(340px, calc(100% - 24px)); padding: 6px 9px; border: 1px solid var(--color-border); border-radius: 6px; background: #fff; color: var(--color-text); font-size: 12px; line-height: 1.5; pointer-events: none; box-shadow: 0 2px 8px rgb(15 22 36 / 12%); }
+.nmr-spectrum text { fill: var(--color-text-secondary); font-size: 11px; }
+.nmr-axis { fill: none; stroke: #727b86; stroke-width: 1; }
+.nmr-spectrum-line { fill: none; stroke: #263746; stroke-width: 1; }
+.nmr-peak { opacity: .75; stroke-width: 1.5; }
+.nmr-peak.active { opacity: 1; stroke-width: 3; filter: drop-shadow(0 0 3px currentColor); }
+.nmr-footer { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 4px 14px; position: relative; padding: 8px 14px; border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 11px; }
+.nmr-footer-license { display: inline-flex; align-items: center; gap: 4px; }
+.nmr-license-help {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nmr-license-help:focus-visible, .nmr-license-popover:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.nmr-license-popover {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 4px);
+  z-index: 2;
+  width: min(580px, calc(100% - 16px));
+  max-height: min(360px, calc(100vh - 54px));
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(25 28 32 / 18%);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.nmr-license-popover code { display: block; margin: 4px 0; word-break: break-all; user-select: text; }
+.nmr-license-popover pre { margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; user-select: text; }
+/* NMR 载入/失败三态：先开窗再计算，避免首次 33 MB 谱库读取时界面看起来卡死。 */

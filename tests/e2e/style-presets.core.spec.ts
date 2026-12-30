@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { closeApps, launchApp, waitForTabEditor } from './helpers'
+import { closeApps, launchApp, waitForTabEditor, continueFromSavedCopy } from './helpers'
 import {
   VERIFICATION_KET,
   exportSvg,
@@ -144,6 +144,7 @@ test('A/B 图稿：预览只改草稿，取消保留，应用只写目标稿，�
   const target = test.info().outputPath('style-a.mold')
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
   await saveMold(page, app, target)
+  await continueFromSavedCopy(page, target)
   await expect(page.getByTestId('document-state')).toHaveText('文档已保存')
   const aBytes = await readFile(target)
   const aScale = await scale(page)

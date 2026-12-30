@@ -73,7 +73,7 @@ test('T06 enhanced stereo creates two real groups on two stereocenters', async (
   }
   await page.getByRole('button', { name: '菜单' }).click()
   await page.locator('.menu-primary').getByRole('button', { name: '文件 ▸', exact: true }).click()
-  await page.locator('.full-menu-popup').getByRole('button', { name: /^打开/ }).click()
+  await page.locator('.full-menu-popup').getByRole('button', { name: /^打开(?:\s|$)/ }).click()
   await expect(page).toHaveTitle('t06-stereo-groups.mold - 分子设计（MolDesign）')
   await expect(page.locator('[data-ketcher-editor]:visible')).toContainText('&1')
   await expect(page.locator('[data-ketcher-editor]:visible')).toContainText('or1')

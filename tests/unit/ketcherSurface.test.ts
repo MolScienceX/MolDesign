@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import ts from 'typescript'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import * as boundary from '../../packages/core/src/ketcher'
@@ -27,10 +28,6 @@ const UPSTREAM_SURFACE = [
   'Generics',
   'Icon',
   'KetSerializer',
-  'KetcherEditor',
-  'MolSerializer',
-  'RenderStruct',
-  'StandaloneStructServiceProvider',
   'SupportedFormat',
   'Vec2',
   'exceedsMolfileV2000Limit',
@@ -48,6 +45,18 @@ describe('Ketcher 上游导出面', () => {
   it('不通过 export * 暴露上游包', () => {
     const indexSource = readFileSync(path.resolve('packages/core/src/ketcher/index.ts'), 'utf8')
     expect(/export\s+\*\s+from\s+['"]ketcher-/.test(indexSource)).toBe(false)
+  })
+
+  it('上游类型也只能按清单转交', () => {
+    const source = readFileSync('packages/core/src/ketcher/index.ts', 'utf8')
+    const file = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest)
+    const types = file.statements.flatMap(statement => {
+      if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier
+        || !ts.isStringLiteral(statement.moduleSpecifier) || !statement.moduleSpecifier.text.startsWith('ketcher-')) return []
+      if (!statement.exportClause || !ts.isNamedExports(statement.exportClause)) return ['*']
+      return statement.exportClause.elements.filter(item => statement.isTypeOnly || item.isTypeOnly).map(item => item.name.text)
+    })
+    expect(types.sort()).toEqual(['ButtonsConfig', 'GenericsType', 'IconName', 'Ketcher', 'Struct'])
   })
 
   it('运行时上游符号与白名单完全一致', () => {

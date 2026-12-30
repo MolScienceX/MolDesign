@@ -283,6 +283,9 @@ export function ExperimentalTemplatePanel({ onClose }: { onClose: () => void }) 
   const panelRef = useRef<HTMLElement>(null)
   const [position, setPosition] = useState({ left: 0, top: 0 })
   const [category, setCategory] = useState<ExperimentalCategory | null>(null)
+  const [query, setQuery] = useState('')
+  const equipment = EQUIPMENT_CATALOG.filter(item =>
+    (message(item.labelKey) + ' ' + item.kind.replaceAll('-', ' ')).toLowerCase().includes(query.trim().toLowerCase()))
   const { beginDrag, armed, preview } = useExperimentalDrag(onClose)
 
   const start = (event: React.PointerEvent<HTMLButtonElement>, kind?: EquipmentKind) => {
@@ -346,8 +349,13 @@ export function ExperimentalTemplatePanel({ onClose }: { onClose: () => void }) 
             </button>
           )}
           {active.id === 'equipment' && (
+            <input type="search" className="equipment-search" placeholder={message('template.search')}
+              aria-label={message('template.search')} value={query} onChange={event => setQuery(event.target.value)} />
+          )}
+          {active.id === 'equipment' && (
             <div className="experimental-equipment-grid" data-testid="experimental-equipment-grid">
-              {EQUIPMENT_CATALOG.map((item) => (
+              {!equipment.length && <p>{message('equipment.noMatches')}</p>}
+              {equipment.map((item) => (
                 <button
                   key={item.kind}
                   type="button"

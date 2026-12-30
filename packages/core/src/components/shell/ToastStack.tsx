@@ -2,10 +2,16 @@ import { message } from '../../../../../shared/i18n'
 
 export type ToastLevel = 'info' | 'warning' | 'error'
 
+export interface ToastAction {
+  label: string
+  onActivate: () => void
+}
+
 export interface ToastMessage {
   id: number
   level: ToastLevel
   text: string
+  action?: ToastAction
 }
 
 const ICONS: Record<ToastLevel, string> = {
@@ -40,7 +46,20 @@ export function ToastStack({ messages, onDismiss }: {
         <span className="toast-label">{levelLabel(current.level)}</span>
         {current.text}
       </span>
-      <button type="button" aria-label={message('toast.dismiss', '关闭提示')} onClick={() => onDismiss(current.id)}>×</button>
+      {current.action && (
+        <button
+          type="button"
+          className="toast-action"
+          onClick={() => {
+            const action = current.action
+            onDismiss(current.id)
+            action?.onActivate()
+          }}
+        >
+          {current.action.label}
+        </button>
+      )}
+      <button type="button" className="toast-dismiss" aria-label={message('toast.dismiss', '关闭提示')} onClick={() => onDismiss(current.id)}>×</button>
     </div>
   )
 }

@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { commandById, commandsForZone, menuGroups } from '../../packages/core/src/services/commands/commandRegistry'
+import { documentStore } from '../../packages/core/src/services/document/documentStore'
+import { editorService } from '../../packages/core/src/ketcher/editorService'
+import { getPlatform } from '../../packages/core/src/platform'
 import { registerToolCommands } from '../../packages/core/src/services/commands/toolCatalog'
 import { calculateStructBounds } from '../../packages/core/src/ketcher/editorAdapter'
 import { buildMoldContainer, parseMoldContainer } from '../../packages/core/src/services/document/mold/moldContainer'
@@ -8,6 +11,26 @@ import { decodeOleContainer, encodeOleContainer } from '../../packages/core/src/
 const fixedMtime = new Date(2026, 0, 1)
 
 describe('GUI services', () => {
+  it.each(['svg', 'png'])('图片命令 %s 进入时就读取发起稿，不等下一轮再找活动稿', async format => {
+    const boundBefore = documentStore.boundEditorTabId
+    documentStore.boundEditorTabId = documentStore.activeTabId
+    const snapshot = vi.spyOn(editorService, 'getCanvasSnapshot').mockResolvedValue({
+      scope: 'document', ket: '{}', dropped: 0,
+      presentation: { overrides: documentStore.colorOverrides, highlights: [], brackets: [] },
+    })
+    vi.spyOn(editorService, 'captureCanvasSvg').mockResolvedValue('<svg/>')
+    vi.spyOn(getPlatform().dialogs!, 'saveFileDialog').mockResolvedValue(null)
+    try {
+      const result = commandById('file.export.' + format).run()
+      const started = snapshot.mock.calls.length
+      await expect(result).resolves.toBe(false)
+      expect(started).toBe(1)
+    } finally {
+      documentStore.boundEditorTabId = boundBefore
+      vi.restoreAllMocks()
+    }
+  })
+
   it('generates menu and toolbar commands from one registry', () => {
     registerToolCommands()
     const save = commandById('file.save')

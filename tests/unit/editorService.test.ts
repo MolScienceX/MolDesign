@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { Struct, type Ketcher } from 'ketcher-core'
+import { fixture } from '../../packages/core/src/ketcher/testFixtures'
+type Ketcher = NonNullable<Window['ketcher']>
 import { editorService } from '../../packages/core/src/ketcher/editorService'
 
 const querySelector = vi.fn()
@@ -142,7 +143,7 @@ describe('editorService 上游兼容边界', () => {
   })
 
   it('部分选区进入 structSelected 前补全反应和文本分组', async () => {
-    const structSelected = vi.fn(() => new Struct())
+    const structSelected = vi.fn(() => fixture.empty())
     editorService.init({
       id: '1',
       structService: { addKetcherId: vi.fn() },

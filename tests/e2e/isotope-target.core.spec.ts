@@ -83,7 +83,7 @@ async function points(page: Page, ids: number[]) {
     const editor = window.ketcher!.editor
     const rect = editor.render.clientArea.getBoundingClientRect()
     return atoms.map((id) => {
-      const p = window.isotopeProbe.CoordinateTransformation.modelToView(editor.struct().atoms.get(id)!.pp, editor.render)
+      const p = window.isotopeProbe.atomPosition(editor, id)
       return { x: rect.left + p.x, y: rect.top + p.y }
     })
   }, ids)
@@ -364,13 +364,21 @@ test('AC-024 request: endpoint edit, presentation, saved state and undo redo sta
     await dialog.locator('input[name="filename"]').fill('request-readonly.mold')
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading!).saveAs(saved)
+    // Web downloads a copy (F-090). Reopen that copy to start from a real clean baseline.
+    await expect(page.getByTestId('document-state')).toHaveText('有未保存更改')
+    const choosing = page.waitForEvent('filechooser')
+    await page.locator('.open-document-button').click()
+    await (await choosing).setFiles(saved)
+    const copy = page.getByRole('tab', { name: /request-readonly/ })
+    await waitForTabEditor(page, copy)
+    await expect.poll(() => page.evaluate(() => window.ketcher!.editor.struct().atoms.size)).toBe(3)
   }
   await expect(page.getByTestId('document-state')).toHaveText('文档已保存')
   const ethanol = await requestProperties(page, 'request-saved-ethanol')
   await page.evaluate(() => {
     const editor = window.ketcher!.editor
     const id = [...editor.struct().atoms.entries()].find(([, atom]) => atom.label === 'O')![0]
-    editor.update(window.isotopeProbe.fromAtomsAttrs(editor.render.ctab, [id], { label: 'N' }, false))
+    window.isotopeProbe.changeAtomToNitrogen(editor, id)
   })
   await expect(page.getByTestId('document-state')).toHaveText('有未保存更改')
   const amine = await requestProperties(page, 'request-edited-amine')
@@ -479,7 +487,7 @@ test('07A2: fixed labels distinguish import loss from detectable hydrogen-conver
     const k = window.ketcher!
     const results = []
     for (const smiles of ['[13CH3]CO', '[2H]OC', '[1H]OC', 'explicit-H1-KET']) {
-      const converted = await k.structService.convert({ struct: smiles === 'explicit-H1-KET' ? '[1H]OC' : smiles, output_format: window.isotopeProbe.ChemicalMimeType.KET })
+      const converted = await k.structService.convert({ struct: smiles === 'explicit-H1-KET' ? '[1H]OC' : smiles, output_format: window.isotopeProbe.ketFormat })
       let input = smiles
       if (smiles === 'explicit-H1-KET') {
         const doc = JSON.parse(converted.struct)

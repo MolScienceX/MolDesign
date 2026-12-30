@@ -5,11 +5,11 @@ import { closeApps, expectStructure, launchApp } from './helpers'
 
 test.afterEach(closeApps)
 
-async function openManager(page: Page) {
+async function openManager(page: Page, name = '样本模板插件') {
   await page.getByRole('button', { name: '≡ 菜单' }).click()
-  await page.locator('.menu-primary').getByRole('button', { name: /^插件管理/ }).click()
-  await page.getByRole('button', { name: '插件管理', exact: true }).click()
-  return page.getByRole('dialog', { name: '插件管理' })
+  await page.locator('.menu-primary').getByRole('button', { name: /^插件/ }).click()
+  await page.locator('.menu-command-list').getByRole('button', { name, exact: true }).click()
+  return page.getByRole('dialog', { name })
 }
 
 test('安装本地模板插件，固定到顶栏并在停用后恢复原位置', async () => {
@@ -31,8 +31,11 @@ test('安装本地模板插件，固定到顶栏并在停用后恢复原位置',
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [directory] })
   }, source)
 
+  const installer = await openManager(page, '插件安装')
+  await installer.getByRole('button', { name: '安装模板插件', exact: true }).click()
+  await expect(installer.getByRole('status')).toContainText('样本模板插件')
+  await installer.getByRole('button', { name: '关闭', exact: true }).click()
   const manager = await openManager(page)
-  await manager.getByRole('button', { name: '安装模板插件', exact: true }).click()
   await manager.getByRole('button', { name: '启用', exact: true }).click()
   await expect(manager.getByRole('button', { name: '停用', exact: true })).toBeEnabled()
   await manager.getByRole('button', { name: '关闭', exact: true }).click()

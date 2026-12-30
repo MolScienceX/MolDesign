@@ -6,6 +6,7 @@ import type { DialogFilter as DesktopDialogFilter, OpenedFile as DesktopOpenedFi
 export type { DesktopDialogFilter, DesktopOpenedFile, OfficeCopyRequest, OfficeInsertRequest }
 
 export interface DesktopApi {
+  readonly keyPlatform: 'windows' | 'macOS' | 'linux'
   readonly officeAvailable: boolean
   readonly isOleWindow: boolean
   /** 诊断/回归可关闭原生基本属性窗，退回工作区只读对话框；生产默认开启。 */
@@ -15,7 +16,7 @@ export interface DesktopApi {
   setTemplatePluginEnabled(id: string, enabled: boolean): Promise<TemplatePlugin[]>
   removeTemplatePlugin(id: string): Promise<TemplatePlugin[]>
   isWriteAuthorized(path: string): Promise<boolean>
-  /** Win：可用；mac/Linux：未提供安装包；移动端/鸿蒙：不可用；取消时返回 null。 */
+  /** Win、Linux：可用；mac：未提供安装包；移动端/鸿蒙：不可用；取消时返回 null。 */
   openFileDialog(
     filters: DesktopDialogFilter[],
   ): Promise<DesktopOpenedFile | null>
@@ -43,6 +44,8 @@ export interface DesktopApi {
   /** Win：仅允许 https 链接，用系统默认浏览器打开（如反馈表）；其他平台不提供。 */
   openExternal(url: string): Promise<void>
   /** Win：创建独立只读核磁结果窗（B7-09B）；其他平台不提供。 */
+  officialPackage: import('../../../shared/desktopContracts').OfficialPackage
+  temporaryNmr: import('../../../shared/desktopContracts').TemporaryNmr
   openNmrResultWindow(payload: { nucleus: '1H' | '13C'; structure: string; options?: Record<string, unknown>; locale?: 'zh-CN' | 'en' }): Promise<{ windowId: number }>
   openPropertiesResultWindow(payload: { state: unknown; locale?: 'zh-CN' | 'en' }): Promise<{ windowId: number }>
   updatePropertiesResultWindow(windowId: number, state: unknown): Promise<void>

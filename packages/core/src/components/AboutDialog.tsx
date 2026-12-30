@@ -30,9 +30,9 @@ export function AboutDialog() {
 
   useEffect(() => aboutService.subscribe(setIsOpen), [])
 
-  const platform = getPlatform().capabilities.officeOle
-    ? message('about.platformDesktop')
-    : message('about.platformWeb')
+  const host = getPlatform().keyPlatform
+  const platform = host === 'linux' ? message('about.platformLinux')
+    : host === 'windows' ? message('about.platformDesktop') : message('about.platformWeb')
   const engine = message('about.engineDetail').replace('{version}', EDITOR_ENGINE_BASELINE_VERSION)
   const versionText = [
     `${message('about.product')}：${PRODUCT_FULL_NAME}`,

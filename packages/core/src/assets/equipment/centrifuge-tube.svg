@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="247" viewBox="0 0 110 247" role="img" aria-labelledby="title desc">
+  <title id="title">离心管</title>
+  <desc id="desc">Centrifuge tube · MolDesign</desc>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#80b3c7" stop-opacity="0.65"/>
+      <stop offset="23%" stop-color="#eefbff" stop-opacity="0.65"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#9dcbda" stop-opacity="0.65"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="centrifuge-tube" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M23 40h64v112L60 229q-5 11-10 0l-27-77Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <rect x="17" y="11" width="76" height="32" rx="3" fill="#18798a" stroke="#365569" stroke-width="2"/>
+    <path d="M22 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M27 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M32 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M37 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M42 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M47 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M52 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M57 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M62 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M67 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M72 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M77 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M82 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M87 16v21" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M24 58h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 66h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 74h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 82h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 90h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 98h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 106h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 114h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 122h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 130h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 138h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M24 146h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M23 152h64M31 174h48M39 196h32" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M74 57v90" fill="none" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>

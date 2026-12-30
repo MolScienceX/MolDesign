@@ -1,3 +1,4 @@
+import extendedTemplateData from './templatesExtended.json'
 import builtinTemplateData from './templatesBuiltin.json'
 import { functionalGroupTemplates } from './functionalGroups'
 
@@ -48,4 +49,4 @@ function layoutBuiltIn(template: TemplateRecord): TemplateRecord {
   return { ...template, content: lines.join('\n') }
 }
 
-export const builtInTemplates = [...builtinTemplateData.map(layoutBuiltIn), ...functionalGroupTemplates] as TemplateRecord[]
+export const builtInTemplates = [...builtinTemplateData.map(layoutBuiltIn), ...functionalGroupTemplates, ...extendedTemplateData] as TemplateRecord[]

@@ -1,3 +1,5 @@
+import { connectNmr } from '../../../packages/core/src/services/nmr/nmrOperation'
+import { createNmrTrial } from '../../../packages/core/src/plugins/officialNmr'
 import { initializeLanguage } from '../../../packages/core/src/i18n/initializeLanguage'
 import ReactDOM from 'react-dom/client'
 import { initPlatform } from '../../../packages/core/src/platform'
@@ -7,9 +9,15 @@ import { NmrResultWindowApp } from '../../../packages/core/src/components/nmr/Nm
 import { ChemicalPropertiesResultWindowApp } from '../../../packages/core/src/components/dialogs/ChemicalPropertiesResultWindowApp'
 import { ErrorBoundary } from '../../../packages/core/src/components/ErrorBoundary'
 import '../../../packages/core/src/styles/tokens.css'
+import './linuxSave.css'
 import '../../../packages/core/src/styles.css'
 import '../../../packages/core/src/styles/editor-layout.css'
 import '../../../packages/core/src/styles/app-shell.css'
+
+declare const __BUILD_DIAGNOSTICS__: boolean
+
+const service = window.nmrResultApi?.officialPackage ?? window.desktopApi?.officialPackage
+if (service) connectNmr(host => createNmrTrial({ ...host, service }), service)
 
 const root = document.getElementById('root')!
 const nmrResultApi = window.nmrResultApi
@@ -23,8 +31,13 @@ if (nmrResultApi) {
   document.body.classList.add('properties-result-body')
   ReactDOM.createRoot(root).render(<ErrorBoundary><ChemicalPropertiesResultWindowApp api={propertiesResultApi} /></ErrorBoundary>)
 } else {
-  const platform = createElectronPlatform(window.desktopApi.officeAvailable)
+  const platform = createElectronPlatform(window.desktopApi.officeAvailable, window.desktopApi.keyPlatform)
   initPlatform(platform)
+  if (__BUILD_DIAGNOSTICS__) {
+    void import('../../../packages/core/src/services/document/formulaDiagnostics').then(({ createFormulaProbe }) => {
+      Object.assign(window, { __MOLDESIGN_DIAG_FORMULA__: createFormulaProbe() })
+    })
+  }
   void initializeLanguage(platform.store).then(() => {
     ReactDOM.createRoot(root).render(<ErrorBoundary><App /></ErrorBoundary>)
   })

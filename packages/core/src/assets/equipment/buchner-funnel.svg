@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="215" viewBox="0 0 172 215" role="img" aria-labelledby="title desc">
+  <title id="title">布氏漏斗</title>
+  <desc id="desc">Büchner funnel · MolDesign</desc>
+  <defs>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="buchner-funnel" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 18h140v71c0 12-36 28-59 48v65H75v-65C52 117 16 101 16 89Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="86" cy="18" rx="70" ry="9" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="86" cy="18" rx="63" ry="5" fill="#ccd9e3" stroke="#365569" stroke-width="2"/>
+    <path d="M16 82Q86 94 156 82M16 89Q86 101 156 89M79 198h14" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M31 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M41 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M51 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M61 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M71 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M81 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M91 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M101 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M111 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M121 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M131 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+    <path d="M141 88v3" fill="none" stroke="#365569" stroke-width="1.2"/>
+  </g>
+</svg>

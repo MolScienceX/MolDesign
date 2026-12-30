@@ -49,6 +49,7 @@ export const MENU_ACTION_COMMANDS: Record<string, string> = {
   'zoom-reset': 'view.zoomReset',
   'office-insert-word': 'tools.insertWord',
   'office-insert-powerpoint': 'tools.insertPowerpoint',
+  'official-nmr': 'plugins.officialNmr',
   'template-plugins': 'tools.templatePlugins',
   feedback: 'help.feedback',
   about: 'tools.about',

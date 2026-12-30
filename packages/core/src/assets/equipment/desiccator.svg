@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="255" height="228" viewBox="0 0 255 228" role="img" aria-labelledby="title desc">
+  <title id="title">干燥器</title>
+  <desc id="desc">Desiccator · MolDesign</desc>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#80b3c7" stop-opacity="0.65"/>
+      <stop offset="23%" stop-color="#eefbff" stop-opacity="0.65"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#9dcbda" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#738b9b" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#cbd5e0" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#eef4f8" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#708898" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="desiccator" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 94h219l-28 108q-3 14-18 14H64q-15 0-18-14Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <path d="M20 91Q42 42 114 40V24h27v16q72 2 94 51Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="127.5" cy="20" rx="24" ry="11" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <rect x="9" y="88" width="237" height="9" rx="3" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <rect x="10" y="99" width="235" height="8" rx="3" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <path d="M35 150h185l-2 10H37Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="47" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="61.5" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="76" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="90.5" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="105" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="119.5" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="134" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="148.5" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="163" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="177.5" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="192" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <ellipse cx="206.5" cy="155" rx="3" ry="1.7" fill="url(#metal)" stroke="#365569" stroke-width="1"/>
+    <path d="M48 201h159M45 80q19-22 63-28" fill="none" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>

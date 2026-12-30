@@ -68,3 +68,35 @@ test('键长取消还原已应用值，应用后画布采用；预设载入仍�
   await dialog3.getByRole('spinbutton', { name: '键长', exact: true }).fill('0')
   await expect(dialog3.getByTestId('apply-settings')).toBeDisabled()
 })
+
+test('样式设计允许小字号，应用后保留字号和上下标并限制边界', async () => {
+  const { page } = await launchApp()
+  await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
+  const dialog = await openSettings(page)
+  const size = dialog.getByRole('spinbutton', { name: '字号', exact: true })
+  const sub = dialog.getByRole('spinbutton', { name: '上下标字号', exact: true })
+  for (const input of [size, sub]) {
+    await input.fill('0')
+    await expect(input).toHaveValue('1')
+    await input.fill('97')
+    await expect(input).toHaveValue('96')
+  }
+  await dialog.getByRole('combobox', { name: '字号单位', exact: true }).selectOption('px')
+  await dialog.getByRole('combobox', { name: '上下标单位', exact: true }).selectOption('px')
+  await size.fill('4')
+  await size.clear()
+  await size.blur()
+  await expect(size).toHaveValue('4')
+  await sub.fill('1')
+  await dialog.getByRole('button', { name: '应用', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => {
+    const options = window.ketcher!.editor.render.options
+    return [options.fontszInPx, options.fontszsubInPx]
+  })).toEqual([4, 1])
+  await expect.poll(() => page.locator('.editor-tab-content.active svg text').evaluateAll(labels =>
+    labels.filter(el => el.textContent?.includes('O')).map(el => getComputedStyle(el).fontSize)
+  )).toContain('4px')
+  await openSettings(page)
+  await expect(size).toHaveValue('4')
+  await expect(sub).toHaveValue('1')
+})

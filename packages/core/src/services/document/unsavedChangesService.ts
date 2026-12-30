@@ -1,6 +1,8 @@
-export type UnsavedChoice = 'save' | 'discard' | 'cancel'
+export type UnsavedChoice = 'save' | 'retain' | 'discard' | 'cancel'
 
-type UnsavedRequestListener = () => void
+export type UnsavedCloseMode = 'save' | 'download'
+
+type UnsavedRequestListener = (mode: UnsavedCloseMode) => void
 
 let listener: UnsavedRequestListener | null = null
 let resolver: ((choice: UnsavedChoice) => void) | null = null
@@ -15,14 +17,14 @@ export const unsavedChangesService = {
     }
   },
 
-  request(): Promise<UnsavedChoice> {
+  request(mode: UnsavedCloseMode = 'save'): Promise<UnsavedChoice> {
     if (resolver) {
       resolver('cancel')
     }
 
     return new Promise((resolve) => {
       resolver = resolve
-      listener?.()
+      listener?.(mode)
     })
   },
 

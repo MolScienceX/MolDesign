@@ -1,3 +1,5 @@
+import { pluginTrust } from './pluginTrust'
+import { nmrPage } from '../nmrPage'
 import path from 'node:path'
 import { execSync } from 'node:child_process'
 import react from '@vitejs/plugin-react'
@@ -73,8 +75,11 @@ function productionCsp(): Plugin {
 
 export default defineConfig({
   main: {
-    define: BUILD_FLAGS,
-    plugins: [externalizeDepsPlugin()],
+    define: {
+      ...BUILD_FLAGS,
+      __PLUGIN_TRUST__: JSON.stringify(pluginTrust(BUILD_DIAGNOSTICS, process.env)),
+    },
+    plugins: [nmrPage(oclNoEvalShim(), true), externalizeDepsPlugin()],
     build: {
       outDir: path.resolve(__dirname, `../../${OUTPUT_ROOT}/main`),
       rollupOptions: { input: { index: path.resolve(__dirname, 'main/main.ts') } },
@@ -100,12 +105,13 @@ export default defineConfig({
     publicDir: path.resolve(__dirname, '../../packages/core/src/public'),
     define: {
       global: 'globalThis',
+
       __KETCHER_RUNTIME_VERSION__: JSON.stringify(KETCHER_RUNTIME_VERSION),
       __BUILD_ID__: JSON.stringify(BUILD_ID),
       ...BUILD_FLAGS,
     },
     resolve: { alias: { events: 'events/' } },
-    plugins: [react(), productionCsp(), oclNoEvalShim()],
+    plugins: [nmrPage(oclNoEvalShim()), react(), productionCsp(), oclNoEvalShim()],
     build: {
       outDir: path.resolve(__dirname, `../../${OUTPUT_ROOT}/renderer`),
       rollupOptions: { input: path.resolve(__dirname, './renderer/index.html') },

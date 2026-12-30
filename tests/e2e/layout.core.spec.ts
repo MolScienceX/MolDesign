@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { parseMoldContainer } from '../../packages/core/src/services/document/mold/moldContainer'
-import { closeApps, expectStructure, isBrowser, launchApp, waitForTabEditor } from './helpers'
+import { closeApps, expectStructure, isBrowser, launchApp, waitForTabEditor, closeTab } from './helpers'
 
 test.afterEach(closeApps)
 
@@ -129,7 +129,7 @@ test('键长可改为 39、40、41 px，并分别验证预览、画布和保存�
     await (await downloading).saveAs(saved)
   }
   expect(parseMoldContainer(await readFile(saved)).style).toMatchObject({ bondLength: 30.5, bondLengthUnit: 'pt' })
-  await a.locator('.document-tab-close').click()
+  await closeTab(page, a)
   await expect(page.getByRole('tab')).toHaveCount(1)
   await page.getByTestId('new-document-tab').click()
   await waitForTabEditor(page, page.getByRole('tab').nth(1))
@@ -139,10 +139,10 @@ test('键长可改为 39、40、41 px，并分别验证预览、画布和保存�
       await app.evaluate(({ dialog }, filePath) => {
         dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
       }, file)
-      await fileCommand(/^打开/)
+      await fileCommand(/^打开(?:\s|$)/)
     } else {
       const choosing = page.waitForEvent('filechooser', { timeout: 15_000 })
-      await fileCommand(/^打开/)
+      await fileCommand(/^打开(?:\s|$)/)
       await (await choosing).setFiles(file)
     }
     await expect(page).toHaveTitle(new RegExp(path.basename(file).replace('.', '\\.')))
@@ -460,6 +460,8 @@ test('窄窗折叠的下一个标签在两个不同文稿间真正切换', async
   await expect(page.locator('[data-testid^="document-tab-"]')).toHaveCount(2)
   await expect.poll(() => activeTabId(page)).not.toBe(firstTab)
   const secondTab = await activeTabId(page)
+  // 新标签要等上一份图稿的草稿写完才建好，先等它的编辑器就绪再写入。
+  await waitForTabEditor(page, page.getByRole('tab').nth(1))
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
   await expect.poll(() => page.evaluate(() => window.ketcher!.editor.struct().atoms.size)).toBe(3)
 

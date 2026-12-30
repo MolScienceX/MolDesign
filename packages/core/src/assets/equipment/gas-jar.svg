@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="236" viewBox="0 0 154 236" role="img" aria-labelledby="title desc">
+  <title id="title">集气瓶</title>
+  <desc id="desc">Gas collection jar · MolDesign</desc>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#80b3c7" stop-opacity="0.65"/>
+      <stop offset="23%" stop-color="#eefbff" stop-opacity="0.65"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#9dcbda" stop-opacity="0.65"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="gas-jar" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 16h98v30q16 9 16 25v139q0 15-16 15H28q-16 0-16-15V71q0-16 16-25Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="77" cy="16" rx="55" ry="6" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <path d="M28 30h98M15 211q55 11 124 0" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M23 73v116" fill="none" stroke="white" stroke-width="4"/>
+  </g>
+</svg>

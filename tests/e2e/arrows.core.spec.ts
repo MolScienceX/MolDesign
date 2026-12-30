@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
-import { closeApps, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor } from './helpers'
+import { closeApps, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor, closeTab, expectTitleAfterSave } from './helpers'
 import { arrowKinds } from '../../packages/core/src/services/canvas/arrowKinds'
 
 test.afterEach(closeApps)
@@ -167,18 +167,18 @@ test('箭头 mode 写入 .mold 并在保存重开后保持', async () => {
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading).saveAs(target)
   }
-  await expect(page).toHaveTitle('arrow-mode.mold - 分子设计（MolDesign）')
+  await expectTitleAfterSave(page, 'arrow-mode.mold')
   const files = unzipSync(await readFile(target))
   expect(strFromU8(files['content.ket'])).toContain('"mode": "retrosynthetic"')
 
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   if (app) {
     await app.evaluate(({ dialog }, filePath) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
     }, target)
   }
   const choosing = app ? undefined : page.waitForEvent('filechooser')
-  await fileMenu(page, /^打开/)
+  await fileMenu(page, /^打开(?:\s|$)/)
   if (choosing) await (await choosing).setFiles(target)
   await waitForTabEditor(page, page.getByRole('tab', { selected: true }))
   await expect.poll(() => lastMode(page)).toBe('retrosynthetic')

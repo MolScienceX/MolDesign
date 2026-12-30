@@ -1,10 +1,9 @@
-import { DocumentHistory } from './documentHistory'
 import { editorService } from '../../ketcher/editorService'
-import { getDocumentFiles, type DialogFilter } from '../../platform'
+import { getDocumentFiles, getPlatform, type DialogFilter } from '../../platform'
 import { moldBase64ToBytes, parseMoldContainer, sniffMoldFile, type MoldManifest } from './mold/moldContainer'
 import { DEFAULT_SAVE_FORMAT, writableFormatForPath } from './chemicalFormats'
 import { NATIVE_DOCUMENT_EXTENSION } from '../../../../../shared/branding'
-import { applyDocumentPresentation } from './documentPresentation'
+import { emptyColorOverrides, loadDocumentPresentation } from './documentPresentation'
 import { detachOleSession, saveDocument } from './documentPersistence'
 import { documentStore, emit, hasUnsavedDocuments, resetDocumentIdentity, syncDirty, waitForActiveEditor, withSuppressedChanges } from './documentStore'
 import { alignFromKet } from './presentationIds'
@@ -13,7 +12,8 @@ import { emitShellEvent } from '../commands/shellEvents'
 import { message } from '../../../../../shared/i18n'
 import type { DocumentStyle } from '../../../../../shared/preferences'
 import type { ColorOverrideMap, HighlightData } from '../../ketcher/editorAdapter'
-import { type BracketObject, type PlateObject, clonePlate, type EquipmentObject } from './graphics'
+import type { BracketObject, PlateObject, EquipmentObject } from './graphics'
+import { preserveBoundCoordinates } from './mold/structureBinding'
 import type { MoldPluginData } from './mold/pluginData'
 
 import type { DocumentReference, DocumentSource } from '../../platform/documents'
@@ -74,12 +74,16 @@ async function loadParsedIntoActiveTab(source: DocumentSource, parsed: ParsedDoc
   const editor = editorService.get()
   const current = () => documentStore.activeTabId === tabId && documentStore.boundEditorTabId === tabId &&
     documentStore.revision === revisionAtStart && editorService.get() === editor
-  const struct = await editorService.convertDocument(parsed.sourceContent)
+  const converted = await editorService.convertDocument(parsed.sourceContent)
   if (!current()) {
     documentStore.errorHandler('打开文件已中止：文档在打开过程中发生了更改，当前文档未被替换。')
     await syncDirty()
     return false
   }
+  const bindings = parsed.pluginData?.flatMap(({ descriptor }) => descriptor.binding ? [descriptor.binding] : [])
+  const struct = bindings?.length && !parsed.recoveryCopy
+    ? preserveBoundCoordinates(parsed.sourceContent, converted, bindings)
+    : converted
   const hasPresentation = parsed.styling !== undefined || parsed.highlights.length > 0
   const preserveCoordinates = hasPresentation && parsed.sourceContent.trimStart().startsWith('{')
   await withSuppressedChanges(() => preserveCoordinates
@@ -91,16 +95,16 @@ async function loadParsedIntoActiveTab(source: DocumentSource, parsed: ParsedDoc
     if (typeof restore === 'function') restore(parsed.sourceContent)
   })
   if (!current()) return false
-  const styling = parsed.styling ?? { mol: 'mol0', atoms: {}, bonds: {}, bondWidths: {} }
   const aligned = hasPresentation
-    ? alignFromKet(parsed.sourceContent, editor!.editor.struct(), { overrides: styling, highlights: parsed.highlights })
+    ? alignFromKet(parsed.sourceContent, editor!.editor.struct(), {
+      overrides: parsed.styling ?? emptyColorOverrides(), highlights: parsed.highlights,
+    })
     : undefined
   if (aligned && aligned.dropped > 0) parsed.warnings.push('部分颜色或高亮无法对应到结构，已忽略')
   editorService.clearHistory()
   await detachOleSession()
   const selected = { ...source, path: source.ref.displayName }
   const writableFormat = writableFormatForPath(selected.path, parsed.sourceContent)
-  documentStore.pluginData = parsed.pluginData ?? []
   documentStore.recoverySource = parsed.recoveryCopy ? source.ref : null
   documentStore.documentRef = writableFormat && !parsed.recoveryCopy ? source.ref : null
   documentStore.filePath = documentStore.documentRef?.localPath ?? null
@@ -112,14 +116,7 @@ async function loadParsedIntoActiveTab(source: DocumentSource, parsed: ParsedDoc
   } else {
     resetDocumentIdentity()
   }
-  documentStore.documentStyle = parsed.style ?? { showStereoFlags: false }
-  documentStore.colorOverrides = aligned?.overrides ?? styling
-  documentStore.highlightData = aligned?.highlights ?? parsed.highlights
-  documentStore.bracketObjects = parsed.brackets
-  documentStore.plateObjects = (parsed.plates ?? []).map((plate) => clonePlate(plate))
-  documentStore.equipmentObjects = parsed.equipment ?? []
-  documentStore.history = new DocumentHistory()
-  applyDocumentPresentation()
+  loadDocumentPresentation(parsed, aligned)
   // 视图复位只是体验优化：没有真实编辑器（单测/无头）时不能影响打开结果
   try { editorService.centerView(preserveCoordinates) } catch { /* 忽略 */ }
   documentStore.dirty = false
@@ -174,9 +171,14 @@ export async function openDocumentReference(ref: DocumentReference): Promise<boo
 }
 
 export async function saveAllAndCloseCore(): Promise<boolean> {
+  const downloadOnly = !getPlatform().capabilities.fileSystem
   for (const id of [...documentStore.tabOrder]) {
-    if (id !== documentStore.activeTabId && !(await activateDocumentCore(id))) return false
-    if (documentStore.dirty && !(await saveDocument({ leavingDocument: true }))) return false
+    const switching = id !== documentStore.activeTabId
+    if (switching && !(await activateDocumentCore(id))) return false
+    if (downloadOnly) {
+      if (switching) await syncDirty()
+      if (!(await closeActiveDocumentCore())) return false
+    } else if (documentStore.dirty && !(await saveDocument({ leavingDocument: true }))) return false
   }
   if (hasUnsavedDocuments()) return false
   await syncDirty()

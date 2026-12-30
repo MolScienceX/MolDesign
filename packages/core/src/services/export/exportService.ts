@@ -1,26 +1,43 @@
-import { documentService } from '../document/documentService'
 import { editorService } from '../../ketcher/editorService'
 import { getDocumentFiles } from '../../platform'
 import type { DocumentReference } from '../../platform/documents'
+import { documentStore } from '../document/documentStore'
+import { enqueueDocumentCopy, writeDocumentFile } from '../document/documentPersistence'
+import { captureDocumentOrigin, isActiveDocumentOrigin, isDocumentEditorCurrent, type DocumentOperationOrigin } from '../document/documentFileTargets'
 
-async function exportPath(extension: 'svg' | 'png'): Promise<DocumentReference | null> {
-  const name = documentService.getState().documentName.replace(/\.[^.]+$/, '') || '未命名'
+async function exportPath(name: string, extension: 'svg' | 'png'): Promise<DocumentReference | null> {
   const selection = await getDocumentFiles().chooseTarget(`${name}.${extension}`, [
     { name: extension === 'svg' ? 'SVG 矢量图' : 'PNG 图片', extensions: [extension] },
   ], 'as-selected')
   return selection?.ref ?? null
 }
 
-async function selectionCanvasSvg(): Promise<string> {
+async function selectionCanvasSvg(origin: DocumentOperationOrigin): Promise<string> {
+  if (documentStore.boundEditorTabId !== origin.tabId) {
+    throw new Error('导出已中止：编辑器绑定不属于发起图稿。')
+  }
   const snapshot = await editorService.getCanvasSnapshot()
+  // captureCanvasSvg 会读取当前适配器的样式；快照返回后若来源已切走、编辑或解绑，不能拼接两份图稿。
+  if (!isActiveDocumentOrigin(origin) || documentStore.boundEditorTabId !== origin.tabId
+    || documentStore.revision !== origin.revision || !isDocumentEditorCurrent(origin)) {
+    throw new Error('导出已中止：发起图稿在取快照期间发生切换或修改，请重试。')
+  }
   return editorService.captureCanvasSvg(snapshot.ket, snapshot.presentation)
 }
 
 export async function exportCanvasSvg(): Promise<boolean> {
-  const targetPath = await exportPath('svg')
+  const origin = captureDocumentOrigin()
+  const name = documentStore.documentName.replace(/\.[^.]+$/, '') || '未命名'
+  // 在等待保存框之前启动发起稿的快照；其后切标签或关闭，不得再读取另一图稿。
+  const content = selectionCanvasSvg(origin)
+  void content.catch(() => undefined)
+  const targetPath = await exportPath(name, 'svg')
   if (!targetPath) return false
-  await getDocumentFiles().write(targetPath, { content: await selectionCanvasSvg() })
-  return true
+  const svg = await content
+  return enqueueDocumentCopy(async () => {
+    await writeDocumentFile(targetPath, { content: svg }, { origin, rejectInitiatorBinding: true, requireActiveOrigin: false })
+    return true
+  })
 }
 
 export async function canvasSvgToPng(svg: string, scale = 2): Promise<Blob> {
@@ -48,14 +65,25 @@ export async function canvasSvgToPng(svg: string, scale = 2): Promise<Blob> {
 }
 
 export async function exportCanvasPng(scale = 2): Promise<boolean> {
-  const targetPath = await exportPath('png')
+  const origin = captureDocumentOrigin()
+  const name = documentStore.documentName.replace(/\.[^.]+$/, '') || '未命名'
+  const svg = selectionCanvasSvg(origin)
+  void svg.catch(() => undefined)
+  const targetPath = await exportPath(name, 'png')
   if (!targetPath) return false
-  const png = await canvasSvgToPng(await selectionCanvasSvg(), scale)
+  const png = await pngBase64(await svg, scale)
+  return enqueueDocumentCopy(async () => {
+    await writeDocumentFile(targetPath, { content: png, encoding: 'base64' }, { origin, rejectInitiatorBinding: true, requireActiveOrigin: false })
+    return true
+  })
+}
+
+async function pngBase64(svg: string, scale: number): Promise<string> {
+  const png = await canvasSvgToPng(svg, scale)
   const bytes = new Uint8Array(await png.arrayBuffer())
   let binary = ''
   for (let offset = 0; offset < bytes.length; offset += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000))
   }
-  await getDocumentFiles().write(targetPath, { content: btoa(binary), encoding: 'base64' })
-  return true
+  return btoa(binary)
 }

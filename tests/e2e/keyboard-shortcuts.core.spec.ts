@@ -1,5 +1,5 @@
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { closeApps, expectStructure, isBrowser, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor } from './helpers'
+import { closeApps, expectStructure, isBrowser, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor, continueFromSavedCopy } from './helpers'
 
 interface DialogCounts {
   open: number
@@ -18,6 +18,7 @@ async function prepareTwoDocuments(page: Page, app?: ElectronApplication) {
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading).saveAs(test.info().outputPath('a.mold'))
   }
+  await continueFromSavedCopy(page, test.info().outputPath('a.mold'))
   const tabA = page.getByRole('tab').first()
   await expect(page).toHaveTitle('a.mold - 分子设计（MolDesign）')
   await expect(page.locator('.toolbar-dropdown')).toHaveCount(0)

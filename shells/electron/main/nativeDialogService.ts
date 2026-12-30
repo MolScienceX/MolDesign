@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { sessionLocale } from '../../../shared/i18n'
 import { dialog, type BaseWindow, type FileFilter } from 'electron'
 import { officeResourcePath, runOfficeProcess } from './officeService'
 
@@ -13,11 +14,31 @@ type NativeSaveResponse = {
   filterIndex: number
 }
 
+// Confirm the final path in the native picker, including any overwrite prompt.
+// IPC authorizes only this exact path. Never append an extension after consent.
+export async function linuxSaveDialog(owner: BaseWindow | null, defaultPath: string, filters: FileFilter[]): Promise<SaveDialogSelection | null> {
+  const extension = filters[0]?.extensions[0]
+  if (filters.length !== 1 || filters[0].extensions.length !== 1 || !/^[a-z0-9]+$/i.test(extension ?? '')) {
+    throw new Error('保存前须明确选择一种文件类型')
+  }
+  const suffix = '.' + extension.toLowerCase()
+  let title: string | undefined
+  for (;;) {
+    const options = { defaultPath, filters, title }
+    const result = owner ? await dialog.showSaveDialog(owner, options) : await dialog.showSaveDialog(options)
+    if (result.canceled || !result.filePath) return null
+    if (result.filePath.toLowerCase().endsWith(suffix)) return { path: result.filePath, formatIndex: 0 }
+    defaultPath = result.filePath + suffix
+    title = (sessionLocale() === 'en' ? 'Confirm filename ending in ' : '请确认文件名以此扩展名结尾 ') + suffix
+  }
+}
+
 export async function showSaveFileDialog(
   owner: BaseWindow | null,
   defaultName: string,
   filters: FileFilter[],
 ): Promise<SaveDialogSelection | null> {
+  if (process.platform === 'linux') return linuxSaveDialog(owner, defaultName, filters)
   if (process.platform !== 'win32' || process.env.MOLDESIGN_DIALOG_BACKEND === 'electron' || process.env.VITEST) {
     const options = { defaultPath: defaultName, filters }
     const result = owner

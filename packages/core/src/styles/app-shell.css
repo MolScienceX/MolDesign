@@ -162,6 +162,24 @@
   font-size: 16px;
 }
 
+.document-tab.has-draft-warning {
+  max-width: 380px;
+}
+
+.document-tab-draft-warning {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  margin-right: 2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #fff1d6;
+  color: #7a4300;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
 .new-document-button,
 .open-document-button {
   flex: 0 0 30px;
@@ -177,9 +195,35 @@
 }
 
 .window-controls button {
-  width: 44px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 46px;
+  height: var(--shell-title-height);
+  padding: 0;
+  border: 0;
   border-radius: 0;
-  font-size: 16px;
+  background: transparent;
+  color: #253143;
+  cursor: pointer;
+}
+
+.window-controls button:hover {
+  background: #e2e8f1;
+}
+
+.plugin-menu-heading {
+  margin: 5px 6px 2px;
+  padding: 10px 6px 4px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.menu-command-list .plugin-menu-items .menu-command {
+  padding-inline-start: 26px;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .window-controls .window-close:hover {
@@ -1341,23 +1385,42 @@
   height: auto;
 }
 
-.nmr-result-view {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-  overflow: auto;
-}
 
-/* B7-09B：独立只读核磁结果窗（系统标题栏负责移出主窗与边缘改宽高）。 */
+
+/* 只读结果窗复用主窗标题栏，窗口仍由系统负责移动和缩放。 */
 body.nmr-result-body { min-width: 0; min-height: 0; }
 /* 基本属性独立窗同样不能继承主编辑窗的 1024×700 最小页面尺寸。 */
 body.properties-result-body { min-width: 0; min-height: 0; }
 body.properties-result-body #root { min-width: 0; min-height: 0; }
 .nmr-native-result { position: relative; display: flex; width: 100%; height: 100%; min-height: 0; flex-direction: column; background: #fff; }
-.nmr-native-toolbar { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--color-border); }
-.nmr-native-toolbar strong { flex: 1; min-width: 0; font-size: 13px; color: var(--color-text); }
-.nmr-native-toolbar button { cursor: pointer; }
+.result-titlebar {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  user-select: none;
+}
+
+.result-titlebar .nmr-export-actions {
+  align-items: center;
+  margin-right: 10px;
+  -webkit-app-region: no-drag;
+}
+
+.result-titlebar .nmr-export-actions + .window-controls { margin-left: 0; }
+.result-titlebar .nmr-export-actions button { cursor: pointer; }
+
+@media (max-width: 540px) {
+  .result-titlebar .nmr-export-actions {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: flex-end;
+    padding: 0 2px 6px;
+  }
+
+  .result-titlebar .nmr-export-actions + .window-controls { margin-left: auto; }
+}
 .nmr-native-body { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 .nmr-native-body > .nmr-loading-body { flex: 1; justify-content: center; }
 /* 导出/复制提示用覆盖层，不占布局高度：避免第一次导出后滚动条或结构整体位移，
@@ -1366,69 +1429,17 @@ body.properties-result-body #root { min-width: 0; min-height: 0; }
 
 .nmr-titlebar {
   display: flex;
-  min-height: 46px;
+  min-height: var(--shell-title-height);
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 6px 12px;
+  background: #f8faff;
   border-bottom: 1px solid var(--color-border);
   cursor: move;
   user-select: none;
 }
 
-.nmr-titlebar strong { flex: 1; }
-.nmr-titlebar button { cursor: pointer; font-size: 22px; }
-.nmr-legend { display: flex; align-items: center; gap: 5px; color: var(--color-text-secondary); font-size: 12px; }
-.nmr-legend i { width: 8px; height: 8px; border-radius: 50%; }
-.nmr-structure { min-height: 240px; flex: 0 0 240px; overflow: hidden; }
-.nmr-structure svg { display: block; }
-.nmr-atom-hit { cursor: pointer; stroke-width: 0; fill-opacity: 0; pointer-events: all; }
-.nmr-structure [data-nmr-signal].active .nmr-atom-hit { stroke-width: 2.5; }
-.nmr-structure [data-nmr-signal].active .nmr-shift-label { font-weight: 800; }
-.nmr-structure [data-nmr-signal], .nmr-shift-label { pointer-events: all; }
-.nmr-structure [data-highlighted-signal=''] .nmr-atom-hit { stroke-width: 0; }
-.nmr-shift-label { font-size: 12px; font-weight: 600; cursor: pointer; }
-.nmr-spectrum-wrap { position: relative; min-height: 300px; flex: 1 0 300px; padding: 0 20px; border-top: 1px solid var(--color-border); }
-.nmr-spectrum { display: block; width: 100%; height: 100%; overflow: visible; }
-.nmr-peak-tooltip { position: absolute; top: 8px; right: 12px; max-width: min(340px, calc(100% - 24px)); padding: 6px 9px; border: 1px solid var(--color-border); border-radius: 6px; background: #fff; color: var(--color-text); font-size: 12px; line-height: 1.5; pointer-events: none; box-shadow: 0 2px 8px rgb(15 22 36 / 12%); }
-.nmr-spectrum text { fill: var(--color-text-secondary); font-size: 11px; }
-.nmr-axis { fill: none; stroke: #727b86; stroke-width: 1; }
-.nmr-spectrum-line { fill: none; stroke: #263746; stroke-width: 1; }
-.nmr-peak { opacity: .75; stroke-width: 1.5; }
-.nmr-peak.active { opacity: 1; stroke-width: 3; filter: drop-shadow(0 0 3px currentColor); }
-.nmr-footer { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 4px 14px; position: relative; padding: 8px 14px; border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 11px; }
-.nmr-footer-license { display: inline-flex; align-items: center; gap: 4px; }
-.nmr-license-help {
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-}
-.nmr-license-help:focus-visible, .nmr-license-popover:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
-.nmr-license-popover {
-  position: absolute;
-  right: 8px;
-  bottom: calc(100% + 4px);
-  z-index: 2;
-  width: min(580px, calc(100% - 16px));
-  max-height: min(360px, 60vh);
-  overflow: auto;
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 10px 28px rgb(25 28 32 / 18%);
-  font-size: 11px;
-  line-height: 1.5;
-}
-.nmr-license-popover code { display: block; margin: 4px 0; word-break: break-all; user-select: text; }
-.nmr-license-popover pre { margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; user-select: text; }
+.nmr-titlebar .shell-brand { flex: 1; }
 /* NMR 载入/失败三态：先开窗再计算，避免首次 33 MB 谱库读取时界面看起来卡死。 */
 .nmr-loading {
   width: min(520px, calc(100vw - 48px));
@@ -1519,8 +1530,6 @@ body.properties-result-body #root { min-width: 0; min-height: 0; }
 .nmr-export-actions button { padding: 2px 7px; font-size: 11px; }
 .nmr-export-menu { position: relative; }
 .nmr-export-dropdown { position: absolute; top: calc(100% + 4px); right: 0; z-index: 3; display: grid; min-width: 92px; padding: 4px; border: 1px solid var(--color-border); border-radius: 5px; background: #fff; box-shadow: 0 8px 20px rgb(25 28 32 / 18%); }
-.nmr-window-controls { display: flex; gap: 2px; }
-.nmr-window-controls button { padding: 0 6px; font-size: 13px; }
 .nmr-export-message { margin: 4px 14px 0; font-size: 11px; color: var(--color-text-secondary); }
 .nmr-export-message.error { color: var(--color-danger); }
 
@@ -2009,8 +2018,47 @@ body.properties-result-body #root { min-width: 0; min-height: 0; }
   padding: 0;
 }
 
+.drawing-hotspot {
+  position: fixed;
+  pointer-events: none;
+  z-index: 3;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #168662;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px #fff9;
+}
+
+.shortcut-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 18px 6px;
+  flex-wrap: wrap;
+}
+
+.shortcut-nav input, .drawing-key {
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  padding: 6px 8px;
+  background: #f8faff;
+  color: inherit;
+}
+
+.shortcut-nav input { margin-left: auto; width: 155px; }
+.shortcut-nav button, .shortcut-scroll button { padding: 6px 8px; }
+.shortcut-nav button[aria-pressed="true"] { background: #e4eefc; color: #174ea6; }
+.shortcut-hint { padding: 4px 18px 10px; font-size: 12px; margin: 0; }
+.shortcut-scroll { min-height: 0; overflow: auto; flex: 1; }
+.shortcut-scroll th { position: sticky; top: 0; background: #f5f7fb; }
+.shortcut-scroll td:first-child { width: 48%; }
+.drawing-key { width: 92px; text-align: center; cursor: pointer; margin-right: 6px; }
+.drawing-key:focus { outline: 2px solid #3574ce; }
+.shortcuts-dialog footer button:first-child { margin-right: auto; }
 .shortcuts-dialog {
-  width: min(560px, calc(100vw - 48px));
+  height: min(660px, calc(100vh - 48px));
+  width: min(620px, calc(100vw - 48px));
 }
 
 .shortcuts-dialog table {
@@ -2530,6 +2578,15 @@ body.properties-result-body #root { min-width: 0; min-height: 0; }
   letter-spacing: 0.08em;
 }
 
+.equipment-search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+}
+
 .experimental-equipment-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2878,3 +2935,11 @@ body.properties-result-body #root { min-width: 0; min-height: 0; }
   height: 28px;
   font-size: 16px;
 }
+
+.official-nmr-options dl, .official-nmr-options > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.official-nmr-options dl { margin: 6px 0; }
+.official-nmr-options dl > div { flex: 1; padding: 12px; border: 1px solid var(--color-border); border-radius: 6px; }
+.official-nmr-options dt { color: var(--color-text-secondary); }
+.official-nmr-options dd { margin: 5px 0 0; font-size: 18px; }
+.official-nmr-options p { line-height: 1.6; margin: 0; }
+.official-nmr-options button.danger { color: var(--color-danger); }

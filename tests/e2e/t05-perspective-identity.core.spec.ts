@@ -280,6 +280,8 @@ test('历史重做稿重开后氧着色和完整目标选区保持', async ({}, 
     await page.getByRole('button', { name: '≡ 菜单' }).click()
     await page.locator('.menu-primary').getByRole('button', { name: '文件' }).click()
     await page.locator('.menu-command-list').getByRole('button', { name: /^关闭标签页/ }).click()
+    // Web 下载不算已保存，关闭时会询问，放弃修改后从下载的文件重开（F-090）。
+    await page.getByTestId('unsaved-discard').click()
   }
   await expect(page).not.toHaveTitle(/marked-redo-reopen\.mold/)
   await openFile(page, app, file)
@@ -350,6 +352,8 @@ test('预览另存与取消保留已确认氧颜色、键宽和投影前坐标',
     await page.getByRole('button', { name: '≡ 菜单' }).click()
     await page.locator('.menu-primary').getByRole('button', { name: '文件' }).click()
     await page.locator('.menu-command-list').getByRole('button', { name: /^关闭标签页/ }).click()
+    // Web 下载不算已保存，关闭时会询问，放弃修改后从下载的文件重开（F-090）。
+    await page.getByTestId('unsaved-discard').click()
   }
   await expect(page).not.toHaveTitle(/preview-cancel\.mold/)
   await openFile(page, app, cancelFile)

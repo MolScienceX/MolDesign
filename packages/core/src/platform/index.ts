@@ -12,6 +12,12 @@ export function getPlatform(): PlatformServices {
   return platform
 }
 
+export function hasCapability(name: keyof PlatformServices['capabilities']): boolean {
+  const capabilities = getPlatform().capabilities
+  if (name === 'imageCopy') return capabilities.imageCopy ?? capabilities.officeStaticCopy
+  return capabilities[name] === true
+}
+
 export function resetPlatformForTests(): void {
   platform = null
 }

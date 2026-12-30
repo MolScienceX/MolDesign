@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
 import { openFile, saveMold } from './helpers/documentStyle'
-import { closeApps, launchApp, mockSaveDialog, saveThroughToolbar } from './helpers'
+import { closeApps, launchApp, mockSaveDialog, saveThroughToolbar, closeTab, expectTitleAfterSave } from './helpers'
 
 test.afterEach(closeApps)
 
@@ -409,10 +409,10 @@ test('预览横放不改变放入画布的葡萄糖结构、方向与尺寸，�
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     saved = (await (await download!).path())!
   }
-  await expect(page).toHaveTitle('glucose-preview-placement.mold - 分子设计（MolDesign）')
+  await expectTitleAfterSave(page, 'glucose-preview-placement.mold')
   const savedBytes = await readFile(saved)
 
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await expect(page).toHaveTitle('未命名 - 分子设计（MolDesign）')
   if (app) {
     await app.evaluate(({ dialog }, source) => {
@@ -420,7 +420,7 @@ test('预览横放不改变放入画布的葡萄糖结构、方向与尺寸，�
     }, target)
   }
   const chooser = app ? undefined : page.waitForEvent('filechooser')
-  await fileMenuCommand(page, /^打开/)
+  await fileMenuCommand(page, /^打开(?:\s|$)/)
   if (chooser) await (await chooser).setFiles({ name: 'glucose-preview-placement.mold', mimeType: 'application/octet-stream', buffer: savedBytes })
   await expect(page).toHaveTitle('glucose-preview-placement.mold - 分子设计（MolDesign）')
   await expect.poll(() => page.evaluate(() => window.ketcher!.editor.struct().atoms.size), { timeout: 15_000 }).toBe(12)
@@ -467,7 +467,7 @@ test('结构模板落图保留连接和价态检查，鸟嘌呤和冠醚使用�
   await page.screenshot({ path: info.outputPath('templates-unit-bonds.png') })
   const file = info.outputPath('templates-unit-bonds.mold')
   await saveMold(page, app, file)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await openFile(page, app, file)
   await verify()
 })

@@ -1,6 +1,8 @@
+import { nmrContent } from './helpers'
 import { expect, test, type Page } from '@playwright/test'
 import {
   closeApps,
+  closeNmrSurface,
   controlNativeNmrWindow,
   isNativeNmrSurface,
   launchApp,
@@ -13,10 +15,6 @@ import {
 test.afterEach(closeApps)
 
 const windows = (page: Page) => page.locator('[data-nmr-window-id]')
-
-async function closeSurface(surface: Page): Promise<void> {
-  await surface.getByRole('button', { name: '关闭 NMR 预测' }).click()
-}
 
 /** 桌面壳的独立结果窗数量；工作区内窗口返回 null。 */
 async function nativeCount(main: Page, surface: Page): Promise<number | null> {
@@ -34,15 +32,15 @@ test('可同时打开 ¹H 与 ¹³C 两个非模态窗口', async () => {
     // B7-09B：桌面壳为两扇独立只读结果窗，主窗不再有工作区内窗口。
     await expect.poll(async () => (await nativeNmrWindowSnapshots(page)).length).toBe(2)
     expect(await page.locator('[data-nmr-window-id]').count()).toBe(0)
-    await expect(proton.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
-    await expect(carbon.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+    await expect(nmrContent(proton).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+    await expect(nmrContent(carbon).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
     return
   }
   await expect(windows(page)).toHaveCount(2)
   // 首窗保留 legacy testid，第二窗改用窗口 id，避免 strict mode 重名
   await expect(page.getByTestId('nmr-modal')).toHaveCount(1)
-  await expect(page.locator('.nmr-shift-label').first()).toBeVisible({ timeout: 60_000 })
-  await expect(page.locator('.nmr-shift-label')).not.toHaveCount(0)
+  await expect(nmrContent(page.getByTestId('nmr-modal')).locator('.nmr-shift-label').first()).toBeVisible({ timeout: 60_000 })
+  await expect(nmrContent(page.getByTestId('nmr-modal')).locator('.nmr-shift-label')).not.toHaveCount(0)
 })
 
 test('关闭首窗不影响第二窗，Esc 只关最上层', async () => {
@@ -54,10 +52,11 @@ test('关闭首窗不影响第二窗，Esc 只关最上层', async () => {
   const carbon = await openNmr(page, '13C')
   if (isNativeNmrSurface(page, carbon)) {
     await expect.poll(async () => (await nativeNmrWindowSnapshots(page)).length).toBe(2)
-    await expect(proton.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
-    await closeSurface(proton)
+    await expect(nmrContent(proton).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+    await expect(proton.getByRole('button', { name: '关闭 NMR 预测' })).toHaveCount(0)
+    await closeNmrSurface(page, proton)
     await expect.poll(async () => (await nativeNmrWindowSnapshots(page)).length).toBe(1)
-    await expect(carbon.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+    await expect(nmrContent(carbon).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
     await carbon.bringToFront()
     await carbon.keyboard.press('Escape').catch(() => undefined)
     await expect.poll(async () => (await nativeNmrWindowSnapshots(page)).length).toBe(0)
@@ -69,7 +68,7 @@ test('关闭首窗不影响第二窗，Esc 只关最上层', async () => {
   // 剩余窗口变成 index 0，继续沿用 legacy testid，保证旧用例/无障碍文案不失效
   await expect(page.getByTestId('nmr-modal')).toHaveCount(1)
   // 等剩余窗口完成渲染（加载态与结果态监听器不同），再验证 Esc
-  await expect(page.locator('[data-nmr-window-id] .nmr-shift-label')).not.toHaveCount(0, { timeout: 60_000 })
+  await expect(nmrContent(page.locator('[data-nmr-window-id]')).locator('.nmr-shift-label')).not.toHaveCount(0, { timeout: 60_000 })
   await page.locator('[data-nmr-window-id] .nmr-titlebar').first().click({ position: { x: 20, y: 20 } })
   await page.keyboard.press('Escape')
   await expect(windows(page)).toHaveCount(0)
@@ -82,8 +81,8 @@ test('窗口用打开瞬间的结构快照，之后清空画布仍能出峰', as
   const nmr = await openNmr(page, '1H')
   await expect(nmr.getByTestId('nmr-modal')).toBeVisible({ timeout: 30_000 })
   await page.evaluate(() => window.ketcher!.setMolecule(''))
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
-  expect(await nmr.locator('.nmr-shift-label').evaluate((node) => node.childNodes[0]?.textContent)).toBe('7.36')
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
+  expect(await nmrContent(nmr).locator('.nmr-shift-label').evaluate((node) => node.childNodes[0]?.textContent)).toBe('7.36')
 })
 
 test('最小化只显示标题条，还原后结果与高亮不重算', async () => {
@@ -91,23 +90,23 @@ test('最小化只显示标题条，还原后结果与高亮不重算', async ()
   const { page } = await launchApp()
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   const nmr = await openNmr(page, '1H')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
   if (isNativeNmrSurface(page, nmr)) {
     const id = (await nativeNmrWindowId(nmr))!
     expect((await controlNativeNmrWindow(page, id, 'minimize')).minimized).toBe(true)
     // 系统最小化不销毁渲染内容：还原后结果仍在，不发生重算。
-    await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1)
+    await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1)
     expect((await controlNativeNmrWindow(page, id, 'restore')).minimized).toBe(false)
-    await nmr.locator('[data-nmr-signal="s0"] .nmr-atom-hit').first().hover()
-    await expect(nmr.locator('[data-nmr-peak="s0"]')).toHaveClass(/active/)
+    await nmrContent(nmr).locator('[data-nmr-signal="s0"] .nmr-atom-hit').first().hover()
+    await expect(nmrContent(nmr).locator('[data-nmr-peak="s0"]')).toHaveClass(/active/)
     return
   }
   await page.getByTestId('nmr-minimize').click()
   await expect(page.locator('.nmr-window.minimized')).toHaveCount(1)
-  await expect(page.locator('.nmr-shift-label')).toHaveCount(0)
+  await expect(nmrContent(page.getByTestId('nmr-modal')).locator('.nmr-shift-label')).toHaveCount(0)
   await page.getByTestId('nmr-minimize').click()
   await expect(page.locator('.nmr-window.minimized')).toHaveCount(0)
-  await expect(page.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
+  await expect(nmrContent(page.getByTestId('nmr-modal')).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
 })
 
 test('最大化铺满工作区并可还原', async () => {
@@ -115,13 +114,13 @@ test('最大化铺满工作区并可还原', async () => {
   const { page } = await launchApp()
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   const nmr = await openNmr(page, '1H')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
   if (isNativeNmrSurface(page, nmr)) {
     const id = (await nativeNmrWindowId(nmr))!
     expect((await controlNativeNmrWindow(page, id, 'maximize')).maximized).toBe(true)
-    await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1)
+    await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1)
     expect((await controlNativeNmrWindow(page, id, 'restore')).maximized).toBe(false)
-    await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1)
+    await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1)
     return
   }
   await page.getByTestId('nmr-maximize').click()
@@ -135,7 +134,7 @@ test('首次窗口靠可用画布右侧，导出 Esc 先关菜单再关窗口', 
   const { page } = await launchApp()
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   const nmr = await openNmr(page, '1H')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
   if (!isNativeNmrSurface(page, nmr)) {
     const bounds = await page.evaluate(() => {
       const canvas = document.querySelector('.canvas-region')!.getBoundingClientRect()
@@ -167,7 +166,7 @@ test('最小化后导出按钮禁用', async ({}, testInfo) => {
   const { page } = await launchApp()
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   const nmr = await openNmr(page, '1H')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 60_000 })
   await page.getByTestId('nmr-minimize').click()
   await expect(page.locator('.nmr-window.minimized')).toHaveCount(1)
   await expect(page.getByTestId('nmr-export-toggle')).toBeDisabled()
@@ -187,7 +186,8 @@ test('三窗并存，关闭首窗后其余 stable id 不变，点击哪窗 Esc �
     const snapshots = await nativeNmrWindowSnapshots(page)
     const [firstId, secondId, thirdId] = snapshots.map(item => item.id)
     await expect(first.getByTestId('nmr-modal')).toBeVisible({ timeout: 30_000 })
-    await closeSurface(first)
+    await expect(first.getByRole('button', { name: '关闭 NMR 预测' })).toHaveCount(0)
+    await closeNmrSurface(page, first)
     await expect.poll(async () => (await nativeNmrWindowSnapshots(page)).length).toBe(2)
     const remaining = (await nativeNmrWindowSnapshots(page)).map(item => item.id)
     expect(remaining).toContain(secondId)

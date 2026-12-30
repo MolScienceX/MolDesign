@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="了解如何在 Windows 上安装分子设计 MolDesign、查找结构与器材模板、使用快捷键，以及在 Word、PowerPoint 和 WPS 中编辑结构式。">
+  <meta name="description" content="解决 Windows 安装、实验器材、结构模板、快捷键、核磁插件和 Office 或 WPS 中编辑结构式的常见问题。">
   <title>常见问题 · 分子设计 MolDesign</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='white'/%3E%3Cpath d='M22 15h19q5 0 2 5l-9 16q-2.5 4-5 0l-10-16q-3-5 3-5M4 44l10-17q2-4 5 0l9 17q2 5-3 5H7q-5 0-3-5M37 44l9-17q2-4 5 0l10 17q2 5-3 5H40q-5 0-3-5' fill='black'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -84,9 +84,10 @@
         <details id="install" open>
           <summary><b aria-hidden="true">01</b><span>Windows 提示权限不足怎么办？</span><i aria-hidden="true"></i></summary>
           <div class="answer">
+            <p>以下步骤适用于 Windows 10 / 11 的 64 位版本。macOS 和 Linux 版正在开发中。</p>
             <ol>
               <li>从<a href="index.html#download">官网下载 MolDesign</a>。保存文件，退出 MolDesign 和办公软件。</li>
-              <li>右键单击安装包 <span class="filename">MolDesign-1.12.6-x64.exe</span>，选择<strong class="run-admin">「以管理员身份运行」</strong>。</li>
+              <li>右键单击安装包 <span class="filename">MolDesign-1.12.8-x64.exe</span>，选择<strong class="run-admin">「以管理员身份运行」</strong>。</li>
               <li>Windows 询问是否允许更改设备时，核对文件名和来源。确认可信后，选择「是」并按向导安装。</li>
             </ol>
             <p class="note">学校或单位电脑请联系管理员。若 Windows 报告风险或已拦截文件，请暂停安装，核实来源，切勿关闭安全防护。</p>
@@ -96,8 +97,8 @@
         <details id="templates">
           <summary><b aria-hidden="true">02</b><span>有哪些模板？在哪里找到？</span><i aria-hidden="true"></i></summary>
           <div class="answer">
-            <p><strong>结构模板有 15 类，共 279 个。</strong>包括芳香族、杂环、氨基酸、糖类和核酸碱基等。单击左侧工具栏的 <strong>SL</strong>，输入“苯”，选中「苯 Benzene」，再单击画布即可放置苯环。</p>
-            <p><strong>另有 30 件化学器材。</strong>长按 SL 左侧的 <strong>TLC</strong> 图标，在「实验模板」中选择「化学器材」，可以找到烧杯、锥形瓶、冷凝管等。单击 TLC 图标还可以绘制薄层色谱板。</p>
+            <p><strong>结构模板有 25 类，共 399 个。</strong>包括芳香族、杂环、氨基酸、糖类和核酸碱基等。单击左侧工具栏的 <strong>SL</strong>，输入“苯”，选中「苯 Benzene」，再单击画布即可放置苯环。</p>
+            <p><strong>另有 54 件化学器材。</strong>长按 SL 左侧的 <strong>TLC</strong> 图标，在「实验模板」中选择「化学器材」，可以找到烧杯、锥形瓶、冷凝管等。单击 TLC 图标还可以绘制薄层色谱板。</p>
             <p>要复用自己绘制的结构，先框选它，右键选择「存储到模板库」，以后从「我的模板」调用。</p>
             <div class="further"><a href="guide/index.html#catalog">完整清单<span aria-hidden="true">→</span></a> <a href="guide/index.html#templates">结构模板<span aria-hidden="true">→</span></a> <a href="guide/index.html#equipment">化学器材<span aria-hidden="true">→</span></a> <a href="guide/index.html#tlc">绘制 TLC<span aria-hidden="true">→</span></a></div>
           </div>
@@ -105,7 +106,8 @@
         <details id="shortcuts">
           <summary><b aria-hidden="true">03</b><span>常用快捷键有哪些？</span><i aria-hidden="true"></i></summary>
           <div class="answer">
-            <p>打开<strong>「菜单 → 帮助 → 快捷键一览」</strong>可查看全部快捷键。按键之间的加号表示同时按下。</p>
+            <p>要改绘图按键，打开「帮助 → 快捷键一览」，选择画布工具、原子或化学键。单击要改的按键，按下新键，解决同一页内的冲突后单击「保存快捷键」。</p>
+            <p>按键之间的加号表示同时按下。</p>
             <dl class="keylist">
               <div><dt>新建</dt><dd><kbd>Ctrl+N</kbd></dd></div>
               <div><dt>打开</dt><dd><kbd>Ctrl+O</kbd></dd></div>
@@ -135,6 +137,14 @@
             </ol>
             <p class="note">粘贴为图片后无法双击修改分子。请从 MolDesign 重新复制，并确认用于编辑的电脑已安装 MolDesign。</p>
             <div class="further"><a href="guide/index.html#office">Word<span aria-hidden="true">→</span></a> <a href="guide/index.html#powerpoint">PowerPoint<span aria-hidden="true">→</span></a> <a href="guide/index.html#wps">WPS<span aria-hidden="true">→</span></a> <a href="guide/index.html#officefix">粘贴与预览排查<span aria-hidden="true">→</span></a></div>
+          </div>
+        </details>
+        <details id="plugins">
+          <summary><b aria-hidden="true">05</b><span>核磁预测为什么是灰色的？</span><i aria-hidden="true"></i></summary>
+          <div class="answer">
+            <p>打开「菜单 → 插件」，在「插件管理」下选择 MolSpect-NMR-offline。已停用时单击「启用」。如果已卸载，请先重新安装，再回到「分析」选择核种。</p>
+            <p>「安装模板插件」只用于扩充结构模板。核磁插件的安装和修复都在它自己的管理窗口里操作。</p>
+            <div class="further"><a href="guide/index.html#plugins">管理和恢复插件<span aria-hidden="true">→</span></a></div>
           </div>
         </details>
       </div>

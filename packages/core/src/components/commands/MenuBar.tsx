@@ -1,5 +1,6 @@
+import { usePackageMode, unavailableReason } from '../../services/nmr/packageStatus'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { allCommands, commandsForZone, menuGroups, type Command } from '../../services/commands/commandRegistry'
+import { allCommands, commandById, commandsForZone, menuGroups, type Command } from '../../services/commands/commandRegistry'
 import { toolGroups } from '../../services/commands/toolCatalog'
 import { useToolPress } from './useToolPress'
 import { ShellIcon } from '../shell/ShellIcon'
@@ -11,6 +12,7 @@ import { DEFAULT_COMMAND_LAYOUT, moveCommand, normalizeCommandLayout, pinCommand
 interface MenuBarProps {
   onRun: (command: Command, trigger?: HTMLButtonElement) => void
   pluginCommands?: readonly Command[]
+  installedPlugins?: readonly Command[]
   /** 固定后的「字体与排列」整条横框；由 App 渲染并传入，复用画布上的同一组件。 */
   textFormatToolbar?: ReactNode
 }
@@ -48,6 +50,7 @@ const commandTestIds: Record<string, string> = {
 // 但指向同一功能，在这里写明对应的面板入口。
 const panelEquivalentCommands = new Map<string, string>([
   ['tools.templates', 'template.library'],
+  ['draw.text', 'text'],
   ['edit.rotate', 'reaction.rotate'],
   ['tools.periodic', 'mold-period-table'],
   ['view.zoomIn', 'mold-zoom-in'],
@@ -91,7 +94,9 @@ export function toolbarGroups(): ToolbarGroup[] {
 
 const noPluginCommands: readonly Command[] = []
 
-export function MenuBar({ onRun, pluginCommands = noPluginCommands, textFormatToolbar }: MenuBarProps) {
+export function MenuBar({ onRun, pluginCommands = noPluginCommands, installedPlugins = noPluginCommands, textFormatToolbar }: MenuBarProps) {
+  usePackageMode()
+  const reason = (command: Command) => command.toolbarGroup === 'group.nmr' ? unavailableReason(sessionLocale() === 'en') : undefined
   const [openGroup, setOpenGroup] = useState<string | null>(null)
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null)
   const [lastTool, setLastTool] = useState<Record<string, string>>({})
@@ -330,7 +335,7 @@ export function MenuBar({ onRun, pluginCommands = noPluginCommands, textFormatTo
   }
 
   const commandButton = (command: Command, nested = false, pinId?: string) => {
-    const button = <button type="button" key={command.id} data-command-id={command.id} disabled={command.enabled?.() === false} className={nested ? 'menu-command nested' : 'menu-command'} onClick={(event) => {
+    const button = <button type="button" key={command.id} data-command-id={command.id} title={reason(command)} aria-description={reason(command)} disabled={command.enabled?.() === false} className={nested ? 'menu-command nested' : 'menu-command'} onClick={(event) => {
       const trigger = event.currentTarget.closest('.toolbar-command')?.querySelector<HTMLButtonElement>(':scope > button')
       const key = trigger?.dataset.toolbarTrigger
       if (key === 'group.nmr' || key === 'group.arrange') {
@@ -435,6 +440,15 @@ export function MenuBar({ onRun, pluginCommands = noPluginCommands, textFormatTo
                   })}
                   <small data-testid="menu-language-hint">{languageError || message('settings.nextStart')}</small>
                 </div>
+              ) : openGroup === 'menu.plugins' ? (
+                <>
+                  {commandButton(commandById('tools.templatePlugins'))}
+                  <div className="plugin-menu-heading" id="plugin-management-title">{message('plugins.management')}</div>
+                  <div className="plugin-menu-items" role="group" aria-labelledby="plugin-management-title">
+                    {commandButton(commandById('plugins.officialNmr'))}
+                    {installedPlugins.map(command => commandButton(command))}
+                  </div>
+                </>
               ) : menuGroups().filter((group) => group.id === openGroup).map((group) => (
                 commandGroups(group.commands, true).map(([title, commands]) => (
                   <div key={title} className="menu-submenu">
@@ -522,7 +536,7 @@ export function MenuBar({ onRun, pluginCommands = noPluginCommands, textFormatTo
                   expand={group.commands.length > 1 ? () => setOpenToolbar(openToolbar === key ? null : key) : undefined}
                   aria-description={group.commands.length > 1 ? primary.title + ' · ' + message('tool.longPress') : undefined}
                   data-primary-command={primary.id}
-                  title={`${group.title}${active ? ' · ' + primary.title : ''}${first.shortcut ? `（${first.shortcut}）` : ''}`}
+                  title={reason(first) ?? `${group.title}${active ? ' · ' + primary.title : ''}${first.shortcut ? `（${first.shortcut}）` : ''}`}
                   aria-label={`${group.title}${first.shortcut ? `（${first.shortcut}）` : ''}`}
                   aria-haspopup={group.commands.length > 1 ? 'menu' : undefined}
                   aria-expanded={group.commands.length > 1 ? openToolbar === key : undefined}

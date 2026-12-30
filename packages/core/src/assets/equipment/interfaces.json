@@ -504,6 +504,102 @@
     {
       "kind": "burette-clamp",
       "joints": []
+    },
+    {
+      "kind": "buchner-funnel",
+      "joints": []
+    },
+    {
+      "kind": "filter-flask",
+      "joints": []
+    },
+    {
+      "kind": "chromatography-column",
+      "joints": []
+    },
+    {
+      "kind": "wash-bottle",
+      "joints": []
+    },
+    {
+      "kind": "volumetric-pipette",
+      "joints": []
+    },
+    {
+      "kind": "graduated-pipette",
+      "joints": []
+    },
+    {
+      "kind": "micropipette",
+      "joints": []
+    },
+    {
+      "kind": "nmr-tube",
+      "joints": []
+    },
+    {
+      "kind": "cuvette",
+      "joints": []
+    },
+    {
+      "kind": "petri-dish",
+      "joints": []
+    },
+    {
+      "kind": "sample-vial",
+      "joints": []
+    },
+    {
+      "kind": "centrifuge-tube",
+      "joints": []
+    },
+    {
+      "kind": "drying-tube",
+      "joints": []
+    },
+    {
+      "kind": "gas-jar",
+      "joints": []
+    },
+    {
+      "kind": "gas-wash-bottle",
+      "joints": []
+    },
+    {
+      "kind": "desiccator",
+      "joints": []
+    },
+    {
+      "kind": "crucible",
+      "joints": []
+    },
+    {
+      "kind": "mortar-pestle",
+      "joints": []
+    },
+    {
+      "kind": "heating-mantle",
+      "joints": []
+    },
+    {
+      "kind": "stir-bar",
+      "joints": []
+    },
+    {
+      "kind": "water-bath",
+      "joints": []
+    },
+    {
+      "kind": "electronic-balance",
+      "joints": []
+    },
+    {
+      "kind": "syringe",
+      "joints": []
+    },
+    {
+      "kind": "spatula",
+      "joints": []
     }
   ]
 }

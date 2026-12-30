@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { RxnArrow, RxnArrowMode, Vec2 } from 'ketcher-core'
+import { fixture } from '../../packages/core/src/ketcher/testFixtures'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
@@ -23,10 +23,7 @@ function reactionEditor(arrows = 1) {
         multitailArrows: { size: 0 },
         rxnArrows: {
           size: arrows,
-          values: () => Array.from({ length: arrows }, () => new RxnArrow({
-            mode: RxnArrowMode.OpenAngle,
-            pos: [new Vec2(0, 0), new Vec2(1, 0)],
-          })),
+          values: () => Array.from({ length: arrows }, () => fixture.arrow(0, 1)),
         },
       }),
     },

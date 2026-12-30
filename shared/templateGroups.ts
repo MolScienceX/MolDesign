@@ -4,6 +4,16 @@
 import { message, sessionLocale } from './i18n'
 
 export const templateGroupNamesZh: Record<string, string> = {
+  'Laboratory Solvents': '实验溶剂',
+  'Organic Building Blocks': '有机砌块',
+  'Ligands and Bases': '配体与碱',
+  'Medicinal Chemistry': '药物分子',
+  'Cellular Metabolites': '代谢物',
+  'Neurotransmitters': '神经递质及相关分子',
+  'Polymer Monomers': '聚合物单体',
+  'Scaffolds': '稠合与螺环骨架',
+  'Plant Compounds': '天然芳香化合物',
+  'Linkers and Protecting Reagents': '连接与保护试剂',
   Rings: '环烷烃',
   Aromatics: '芳香族',
   Bicycles: '双环化合物',

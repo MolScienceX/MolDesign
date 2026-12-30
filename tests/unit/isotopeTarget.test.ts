@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { Atom, Bond, KetSerializer, RxnArrow, RxnArrowMode, RxnPlus, SGroup, Struct, Vec2, type Ketcher } from 'ketcher-core'
+import { fixture } from '../../packages/core/src/ketcher/testFixtures'
+type Ketcher = NonNullable<Window['ketcher']>
+type Struct = ReturnType<typeof fixture.empty>
 import { getIsotopeTarget, type IsotopeTargetOrigin, type IsotopeTargetResult } from '../../packages/core/src/ketcher/isotopeTarget'
 
 type Selection = Record<string, number[]>
@@ -9,7 +11,7 @@ type Molecule = {
   atoms: Array<{ label: string; location: number[]; isotope?: number; charge?: number }>
   bonds: Array<{ type: number; atoms: number[]; stereo?: number }>
 }
-const serializer = new KetSerializer()
+const serializer = fixture
 const benzene = (JSON.parse(readFileSync(new URL('../fixtures/isotope-editor-benzene.json', import.meta.url), 'utf8')) as { mol0: Molecule }).mol0
 const ringAtoms = [0, 1, 2, 3, 4, 5]
 const ringBonds = [0, 1, 2, 3, 4, 5]
@@ -73,8 +75,8 @@ function graph(struct: Struct, atomIds = [...struct.atoms.keys()], bondIds = [..
     }),
   }
 }
-function addGroup(struct: Struct, type: string, atoms: number[]): SGroup {
-  const group = new SGroup(type)
+function addGroup(struct: Struct, type: string, atoms: number[]) {
+  const group = fixture.group(type)
   group.atoms = [...atoms]
   group.id = struct.sgroups.add(group)
   for (const id of atoms) struct.atoms.get(id)?.sgs.add(group.id)
@@ -84,7 +86,7 @@ function addGroup(struct: Struct, type: string, atoms: number[]): SGroup {
 
 describe('getIsotopeTarget: exact original atom and bond membership', () => {
   it('returns an empty document snapshot without a selection', () => {
-    const result = capture(new Struct())
+    const result = capture(fixture.empty())
     expect(result).toMatchObject({ status: 'empty', scope: 'document', atomIds: [], bondIds: [], componentCount: 0, selection: {} })
     if (result.status !== 'empty') throw new Error(JSON.stringify(result))
     expect(result.ket).toBe(result.sourceKet)
@@ -94,8 +96,8 @@ describe('getIsotopeTarget: exact original atom and bond membership', () => {
   })
 
   it('accepts one isolated atom constructed with the real Struct and Atom', () => {
-    const struct = new Struct()
-    const atomId = struct.atoms.add(new Atom({ label: 'He', pp: new Vec2(2, 3) }))
+    const struct = fixture.empty()
+    const atomId = struct.atoms.add(fixture.atom({ label: 'He', pp: fixture.point(2, 3) }))
     const result = ready(capture(struct))
     expect(result).toMatchObject({ scope: 'document', atomIds: [atomId], bondIds: [], componentCount: 1 })
     expect(graph(serializer.deserialize(result.ket))).toEqual(graph(struct))
@@ -249,7 +251,7 @@ describe('F-055 explicit graphs behind condensed labels', () => {
     }
     group.data.name = 'Et'
     struct.atoms.get(2)!.label = 'C'
-    struct.bonds.set(1, new Bond({ begin: 1, end: 2, type: 2 }))
+    struct.bonds.set(1, fixture.bond({ begin: 1, end: 2, type: 2 }))
     rejected(read(struct), 'unsupported-composition')
   })
 })
@@ -295,18 +297,18 @@ describe('getIsotopeTarget: rejection before extraction', () => {
 
   it.each(['Q', 'R', 'Ab', 'X'])('does not hide an unselected query or pseudoatom %s', (label) => {
     const struct = twoMolecules()
-    struct.atoms.set(8, new Atom({ label, pp: new Vec2(25, 0) }))
+    struct.atoms.set(8, fixture.atom({ label, pp: fixture.point(25, 0) }))
     rejected(capture(struct, { atoms: ringAtoms, bonds: ringBonds }), 'unsupported-composition')
   })
 
   it.each<[string, (struct: Struct) => void, string]>([
-    ['query atom', (struct) => { struct.atoms.set(8, new Atom({ label: 'A', pp: new Vec2(25, 0) })) }, 'query-features'],
-    ['query bond', (struct) => { struct.bonds.set(6, new Bond({ begin: 6, end: 7, type: Bond.PATTERN.TYPE.ANY })) }, 'query-features'],
+    ['query atom', (struct) => { struct.atoms.set(8, fixture.atom({ label: 'A', pp: fixture.point(25, 0) })) }, 'query-features'],
+    ['query bond', (struct) => { struct.bonds.set(6, fixture.bond({ begin: 6, end: 7, type: fixture.bondTypes.ANY })) }, 'query-features'],
     ['reaction flag', (struct) => { struct.isReaction = true }, 'reaction'],
-    ['reaction arrow', (struct) => { struct.rxnArrows.add(new RxnArrow({ mode: RxnArrowMode.OpenAngle, pos: [new Vec2(20, 0), new Vec2(22, 0)] })) }, 'reaction'],
-    ['reaction plus', (struct) => { struct.rxnPluses.add(new RxnPlus({ pp: new Vec2(20, 0) })) }, 'reaction'],
-    ['mapped spectator atom', (struct) => { struct.atoms.set(8, new Atom({ label: 'O', aam: 3, pp: new Vec2(25, 0) })) }, 'reaction'],
-    ['reacting spectator bond', (struct) => { struct.bonds.set(6, new Bond({ begin: 6, end: 7, type: 1, reactingCenterStatus: 1 })) }, 'reaction'],
+    ['reaction arrow', (struct) => { struct.rxnArrows.add(fixture.arrow(20, 22)) }, 'reaction'],
+    ['reaction plus', (struct) => { struct.rxnPluses.add(fixture.plus(20, 0)) }, 'reaction'],
+    ['mapped spectator atom', (struct) => { struct.atoms.set(8, fixture.atom({ label: 'O', aam: 3, pp: fixture.point(25, 0) })) }, 'reaction'],
+    ['reacting spectator bond', (struct) => { struct.bonds.set(6, fixture.bond({ begin: 6, end: 7, type: 1, reactingCenterStatus: 1 })) }, 'reaction'],
     ['SUP spectator group', (struct) => { addGroup(struct, 'SUP', ethanolAtoms) }, 'variable-composition'],
     ['SRU spectator group', (struct) => { addGroup(struct, 'SRU', ethanolAtoms) }, 'variable-composition'],
   ])('rejects whole-canvas %s even when the selected benzene is clean', (_name, change, detail) => {
@@ -331,7 +333,7 @@ describe('getIsotopeTarget: rejection before extraction', () => {
 
   it.each(['missing endpoint', 'self bond'])('rejects an invalid graph: %s', (kind) => {
     const struct = twoMolecules()
-    struct.bonds.add(new Bond({ begin: 0, end: kind === 'self bond' ? 0 : 999, type: 1 }))
+    struct.bonds.add(fixture.bond({ begin: 0, end: kind === 'self bond' ? 0 : 999, type: 1 }))
     const result = capture(struct, { atoms: ethanolAtoms, bonds: ethanolBonds })
     rejected(result, 'invalid-structure')
     expect(result).toHaveProperty('detail', 'Invalid bond endpoints')
@@ -343,7 +345,7 @@ describe('getIsotopeTarget: lossless snapshots', () => {
     const molecule = chain(['C', 'N', 'D'], 10)
     molecule.atoms[0].isotope = 13
     molecule.atoms[1].charge = 1
-    molecule.bonds[0].stereo = Bond.PATTERN.STEREO.UP
+    molecule.bonds[0].stereo = fixture.stereo.UP
     const struct = fromMolecules(chain(['O']), molecule)
     const result = ready(capture(struct, { atoms: [1, 2, 3], bonds: [0, 1] }))
     const decoded = serializer.deserialize(result.ket)
@@ -351,23 +353,23 @@ describe('getIsotopeTarget: lossless snapshots', () => {
     expect(decoded.atoms.get(0)).toMatchObject({ label: 'C', isotope: 13 })
     expect(decoded.atoms.get(1)).toMatchObject({ label: 'N', charge: 1 })
     expect(decoded.atoms.get(2)).toMatchObject({ label: 'D' })
-    expect(decoded.bonds.get(0)).toMatchObject({ begin: 0, end: 1, stereo: Bond.PATTERN.STEREO.UP })
+    expect(decoded.bonds.get(0)).toMatchObject({ begin: 0, end: 1, stereo: fixture.stereo.UP })
     expect(graph(serializer.deserialize(result.sourceKet))).toEqual(graph(struct))
   })
 
   it.each([
-    [Bond.PATTERN.TYPE.SINGLE, Bond.PATTERN.STEREO.UP],
-    [Bond.PATTERN.TYPE.SINGLE, Bond.PATTERN.STEREO.DOWN],
-    [Bond.PATTERN.TYPE.SINGLE, Bond.PATTERN.STEREO.EITHER],
-    [Bond.PATTERN.TYPE.DOUBLE, Bond.PATTERN.STEREO.CIS_TRANS],
-    [Bond.PATTERN.TYPE.TRIPLE, Bond.PATTERN.STEREO.NONE],
-    [Bond.PATTERN.TYPE.AROMATIC, Bond.PATTERN.STEREO.NONE],
+    [fixture.bondTypes.SINGLE, fixture.stereo.UP],
+    [fixture.bondTypes.SINGLE, fixture.stereo.DOWN],
+    [fixture.bondTypes.SINGLE, fixture.stereo.EITHER],
+    [fixture.bondTypes.DOUBLE, fixture.stereo.CIS_TRANS],
+    [fixture.bondTypes.TRIPLE, fixture.stereo.NONE],
+    [fixture.bondTypes.AROMATIC, fixture.stereo.NONE],
   ])('preserves original bond type %s and stereo %s', (type, stereo) => {
-    const struct = new Struct()
-    struct.atoms.add(new Atom({ label: 'O', pp: new Vec2(-5, 0) }))
-    struct.atoms.add(new Atom({ label: 'C', pp: new Vec2(0, 0) }))
-    struct.atoms.add(new Atom({ label: 'C', pp: new Vec2(1, 0) }))
-    struct.bonds.add(new Bond({ begin: 2, end: 1, type, stereo }))
+    const struct = fixture.empty()
+    struct.atoms.add(fixture.atom({ label: 'O', pp: fixture.point(-5, 0) }))
+    struct.atoms.add(fixture.atom({ label: 'C', pp: fixture.point(0, 0) }))
+    struct.atoms.add(fixture.atom({ label: 'C', pp: fixture.point(1, 0) }))
+    struct.bonds.add(fixture.bond({ begin: 2, end: 1, type, stereo }))
     struct.initHalfBonds()
     struct.initNeighbors()
     struct.markFragments()

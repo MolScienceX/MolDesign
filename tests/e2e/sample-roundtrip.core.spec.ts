@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
-import { closeApps, expectStructure, launchApp, mockSaveDialog } from './helpers'
+import { closeApps, expectStructure, launchApp, mockSaveDialog, closeTab } from './helpers'
 import { canvasAtomFill } from './helpers/presentation'
 import { sampleMold } from '../fixtures/pluginMold'
 
@@ -168,6 +168,7 @@ async function fileCommand(page: Page, name: RegExp) {
 
 async function saveAsMold(app: ElectronApplication | undefined, page: Page, fileName: string, filePath: string) {
   const trigger = () => fileCommand(page, /^另存为/)
+  const before = await page.title()
   if (app) {
     await mockSaveDialog(app, filePath, 'mold')
     await trigger()
@@ -180,11 +181,12 @@ async function saveAsMold(app: ElectronApplication | undefined, page: Page, file
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloadEvent).saveAs(filePath)
   }
-  await expect(page).toHaveTitle(`${fileName} - 分子设计（MolDesign）`)
+  // Web 只下载副本，标题和星号不变（F-090）。
+  await expect(page).toHaveTitle(app ? `${fileName} - 分子设计（MolDesign）` : before)
 }
 
 async function closeActiveTabToBlank(page: Page) {
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await expect(page).toHaveTitle('未命名 - 分子设计（MolDesign）')
   await expect(page.getByTestId('editor-status')).toHaveText('分子结构编辑器已就绪', { timeout: 45_000 })
 }
@@ -194,10 +196,10 @@ async function openFile(app: ElectronApplication | undefined, page: Page, filePa
     await app.evaluate(({ dialog }, source) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [source] })
     }, filePath)
-    await fileCommand(page, /^打开/)
+    await fileCommand(page, /^打开(?:\s|$)/)
   } else {
     const choosing = page.waitForEvent('filechooser')
-    await fileCommand(page, /^打开/)
+    await fileCommand(page, /^打开(?:\s|$)/)
     await (await choosing).setFiles(filePath)
   }
   await expect(page).toHaveTitle(`${expectedTitlePrefix} - 分子设计（MolDesign）`, { timeout: 30_000 })

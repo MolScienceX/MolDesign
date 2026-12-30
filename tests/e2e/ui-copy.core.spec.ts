@@ -1,3 +1,4 @@
+import { nmrContent, moveInNmr } from './helpers'
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { closeApps, launchApp, openNmr } from './helpers'
@@ -97,9 +98,9 @@ test('NMR 谱图 hover 命中峰值，位移标签互不重叠', async () => {
   const nmrPage = await openNmr(page, '1H')
   const modal = nmrPage.getByTestId('nmr-modal')
   await expect(modal).toBeVisible({ timeout: 30_000 })
-  await expect(modal.locator('.nmr-shift-label')).toHaveCount(3)
+  await expect(nmrContent(modal).locator('.nmr-shift-label')).toHaveCount(3)
 
-  const boxes = await modal.locator('.nmr-shift-label').evaluateAll((elements) => elements.map((element) => {
+  const boxes = await nmrContent(modal).locator('.nmr-shift-label').evaluateAll((elements) => elements.map((element) => {
     const rect = element.getBoundingClientRect()
     return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
   }))
@@ -112,8 +113,8 @@ test('NMR 谱图 hover 命中峰值，位移标签互不重叠', async () => {
     }
   }
 
-  const spectrum = modal.locator('svg.nmr-spectrum')
-  const peakPath = await modal.locator('path[data-nmr-peak]').first().getAttribute('d')
+  const spectrum = nmrContent(modal).locator('svg.nmr-spectrum')
+  const peakPath = await nmrContent(modal).locator('path[data-nmr-peak]').first().getAttribute('d')
   const peakX = Number(/^M([-\d.]+)/.exec(peakPath ?? '')?.[1] ?? '0')
   // 用 SVG 自己的 CTM 换算（含 preserveAspectRatio 留白），不要手算 viewBox 映射
   const point = await spectrum.evaluate((element, x) => {
@@ -123,8 +124,8 @@ test('NMR 谱图 hover 命中峰值，位移标签互不重叠', async () => {
     return { x: mapped.x, y: mapped.y }
   }, peakX)
   if (!point) throw new Error('谱图不可见')
-  await nmrPage.mouse.move(point.x, point.y)
-  await expect(modal.locator('.nmr-peak.active')).toHaveCount(1)
+  await moveInNmr(nmrPage, modal, point)
+  await expect(nmrContent(modal).locator('.nmr-peak.active')).toHaveCount(1)
 })
 
 test('NMR 弹窗标题用 ¹H，页脚单行且许可说明可展开', async () => {
@@ -136,24 +137,24 @@ test('NMR 弹窗标题用 ¹H，页脚单行且许可说明可展开', async () 
   const modal = nmrPage.getByTestId('nmr-modal')
   await expect(modal).toBeVisible({ timeout: 30_000 })
   await expect(modal).toContainText('¹H NMR 预测')
-  await expect(modal).not.toContainText('HOSE 本地查表')
-  const footer = modal.locator('footer')
+  await expect(nmrContent(modal)).not.toContainText('HOSE 本地查表')
+  const footer = nmrContent(modal).locator('footer')
   await expect(footer).toContainText('nmrshiftdb2 Database License')
   await expect(footer).not.toContainText('sourceforge.net')
-  await modal.getByRole('button', { name: '数据许可说明' }).click()
-  const popover = modal.locator('.nmr-license-popover')
+  await nmrContent(modal).getByRole('button', { name: '数据许可说明' }).click()
+  const popover = nmrContent(modal).locator('.nmr-license-popover')
   await expect(popover).toContainText('nmrshiftdb2 Database License')
   await expect(popover).toContainText('sourceforge.net')
 })
 
-test('完整菜单：分析一级、结构只留改图、文本直接列命令、插件管理一级预留', async () => {
+test('完整菜单：分析一级、结构只留改图、文本直接列命令、插件分组列出管理入口', async () => {
   const { app, page } = await launchApp()
   await page.getByRole('button', { name: '≡ 菜单' }).click()
   const primary = page.locator('.menu-primary')
   const list = page.locator('.menu-command-list')
   const primaryNames = await primary.getByRole('button').allTextContents()
   expect(primaryNames.map((name) => name.replace(/[▸\s]/g, ''))).toEqual([
-    '文件', '编辑', '视图', '结构', '分析', '文本', '工具', '插件管理', '窗口', '帮助', '语言',
+    '文件', '编辑', '视图', '结构', '分析', '文本', '工具', '插件', '窗口', '帮助', '语言',
   ])
 
   await primary.getByRole('button', { name: /^结构/ }).click()
@@ -187,10 +188,17 @@ test('完整菜单：分析一级、结构只留改图、文本直接列命令�
   await expect(list.locator('[data-command-id="text.alignJustify"]')).toBeDisabled()
   await expect(list.locator('[data-command-id="text.format"]')).toBeEnabled()
 
-  await primary.getByRole('button', { name: /^插件管理/ }).click()
-  await expect(list.locator('[data-command-id="plugins.general"]')).toContainText('通用插件（预留）')
-  await expect(list.locator('[data-command-id="plugins.general"]')).toBeDisabled()
-  if (app) await expect(list.locator('[data-command-id="tools.templatePlugins"]')).toBeVisible()
+  await primary.getByRole('button', { name: /^插件/ }).click()
+  await expect(list.locator('[data-command-id="plugins.general"]')).toHaveCount(0)
+  await expect(list.getByRole('button').first()).toHaveText('插件安装')
+  const pluginHeading = list.getByText('插件管理', { exact: true })
+  await expect(pluginHeading).toBeVisible()
+  await expect(pluginHeading).toHaveCSS('border-top-width', '0px')
+  await expect(list.getByRole('button').first()).toHaveCSS('border-bottom-width', '0px')
+  await expect(list.getByRole('separator')).toHaveCount(0)
+  await expect(list.getByRole('button', { name: '插件管理', exact: true })).toHaveCount(0)
+  await expect(list.getByRole('group', { name: '插件管理' }).getByRole('button', { name: 'MolSpect-NMR-offline' })).toBeVisible()
+  if (app) await expect(page.locator('.window-controls button svg')).toHaveCount(3)
   await page.screenshot({ path: test.info().outputPath(`menu-groups-${test.info().project.name}.png`) })
 })
 

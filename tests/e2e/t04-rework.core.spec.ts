@@ -1,3 +1,4 @@
+import { nmrContent } from './helpers'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
@@ -157,7 +158,7 @@ test('T04 rework: two native menu invocations keep only the latest property wind
   if (!app) throw new Error('需要桌面壳')
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   const nmr = await openNmr(page, '1H')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
   const mainId = await app.browserWindow(page).then(handle => handle.evaluate(window => window.id))
   await app.evaluate(({ Menu, BrowserWindow }, id) => {
     const item = Menu.getApplicationMenu()!.getMenuItemById('structure.compute')!
@@ -178,7 +179,7 @@ test('T04 rework: two native menu invocations keep only the latest property wind
   if (!properties) throw new Error('缺少属性窗页面')
   await expect(properties.locator('.chemical-properties-result__basic')).toContainText('C6 H6', { timeout: 30_000 })
   await expect.poll(async () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(3)
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1)
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1)
 })
 
 test('T04 rework: failed native property-page load releases the window and falls back to workspace result', async () => {
@@ -245,13 +246,13 @@ test('T04 rework: NMR axis text stays readable at 920/620/460 and narrow exports
   const measurements: unknown[] = []
   for (const nucleus of ['1H', '13C'] as const) {
     const nmr = await openNmr(page, nucleus)
-    await expect(nmr.locator('.nmr-shift-label').first()).toBeVisible({ timeout: 90_000 })
+    await expect(nmrContent(nmr).locator('.nmr-shift-label').first()).toBeVisible({ timeout: 90_000 })
     const handle = await app.browserWindow(nmr)
     for (const [width, height] of [[920, 660], [620, 720], [460, 420]] as const) {
       await handle.evaluate((window, bounds) => window.setBounds({ ...window.getBounds(), ...bounds }), { width, height })
       await expect.poll(() => nmr.evaluate(() => window.innerWidth)).toBeLessThanOrEqual(width)
-      await nmr.locator('.nmr-spectrum').scrollIntoViewIfNeeded()
-      const readAxis = () => nmr.locator('.nmr-spectrum').evaluate((svg) => {
+      await nmrContent(nmr).locator('.nmr-spectrum').scrollIntoViewIfNeeded()
+      const readAxis = () => nmrContent(nmr).locator('.nmr-spectrum').evaluate((svg) => {
         const text = svg.querySelector('text')!
         const matrix = text.getScreenCTM()!
         const bounds = text.getBoundingClientRect()
@@ -280,7 +281,7 @@ test('T04 rework: NMR axis text stays readable at 920/620/460 and narrow exports
     }
     await handle.evaluate(window => window.maximize())
     await expect.poll(() => nmr.evaluate(() => window.innerWidth)).toBeGreaterThan(920)
-    expect((await nmr.locator('.nmr-spectrum').evaluate(svg => (svg.querySelector('text')!.getScreenCTM()?.a ?? 1) * parseFloat(getComputedStyle(svg.querySelector('text')!).fontSize)))).toBeGreaterThan(9.5)
+    expect((await nmrContent(nmr).locator('.nmr-spectrum').evaluate(svg => (svg.querySelector('text')!.getScreenCTM()?.a ?? 1) * parseFloat(getComputedStyle(svg.querySelector('text')!).fontSize)))).toBeGreaterThan(9.5)
     await handle.evaluate(window => window.unmaximize())
     await expect.poll(() => nmr.evaluate(() => window.innerWidth)).toBeLessThanOrEqual(460)
   }

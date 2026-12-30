@@ -11,5 +11,7 @@ export interface ChemicalPropertiesResultWindowInit {
 export interface ChemicalPropertiesResultWindowApi {
   getInit(): Promise<ChemicalPropertiesResultWindowInit | null>
   onState(listener: (state: ChemicalPropertiesState) => void): () => void
+  minimize(): Promise<void>
+  maximize(): Promise<void>
   close(): Promise<void>
 }

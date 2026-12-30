@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
 import { expect, test, type Page } from '@playwright/test'
-import { closeApps, isBrowser, launchApp } from './helpers'
+import { closeApps, isBrowser, launchApp, closeTab, waitForTabEditor } from './helpers'
 import { exportSvg, openFile, saveMold } from './helpers/documentStyle'
 
 test.afterEach(closeApps)
@@ -303,7 +303,8 @@ test('T08.1: switching tabs during an equipment drag cancels A and never writes 
   const savedA = info.outputPath('equipment-switch-A.mold')
   await saveMold(page, app, savedA)
   await page.getByTestId('new-document-tab').click()
-  await page.waitForTimeout(400)
+  // 新标签要等上一份图稿的草稿写完才建好，固定等 400 毫秒不够。
+  await waitForTabEditor(page, page.getByRole('tab').nth(1))
   await page.evaluate(() => window.ketcher!.setMolecule('CCO'))
   const savedB = info.outputPath('equipment-switch-B.mold')
   await saveMold(page, app, savedB)
@@ -389,7 +390,7 @@ test('click places once, touch selection exports and deletes whole equipment in 
   await expect(items).toHaveCount(3)
   const file = info.outputPath('new-equipment.mold')
   await saveMold(page, app, file)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await openFile(page, app, file)
   await expect(items).toHaveCount(3)
   expect(await items.evaluateAll(nodes => nodes.map(n => n.getAttribute('data-equipment-id')))).toEqual(ids)

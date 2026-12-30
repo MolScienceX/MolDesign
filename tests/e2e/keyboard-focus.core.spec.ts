@@ -488,7 +488,7 @@ test('有损保存确认框组字 Enter 和 229 Esc 不确认或取消', async (
   }
   await page.getByRole('button', { name: '≡ 菜单' }).click()
   await page.locator('.menu-primary').getByRole('button', { name: '文件' }).click()
-  await page.locator('.menu-command-list').getByRole('button', { name: /^打开/ }).click()
+  await page.locator('.menu-command-list').getByRole('button', { name: /^打开(?:\s|$)/ }).click()
   if (choosing) await (await choosing).setFiles(source)
   await expect(page).toHaveTitle('source.mol - 分子设计（MolDesign）').catch(async () => {
     await expect(page).toHaveTitle('composition-source.mol - 分子设计（MolDesign）')

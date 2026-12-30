@@ -1,7 +1,8 @@
+import { nmrContent } from './helpers'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
-import { closeApps, launchApp, nativeNmrWindowSnapshots, openNmr, saveThroughToolbar } from './helpers'
+import { closeApps, launchApp, nativeNmrWindowSnapshots, openNmr, saveThroughToolbar, expectTitleAfterSave } from './helpers'
 
 /**
  * 「当前版本零联网」的行为级证据（S8）。
@@ -38,8 +39,8 @@ test('当前版本全链路零外网请求（云端开启前的对照基线）',
   // 2) 本地 NMR 预测（首次会载入 6.2 MB 本地谱库并通过 Worker 计算）
   const nmrPage = await openNmr(page, '1H')
   await expect(nmrPage.getByTestId('nmr-modal')).toBeVisible({ timeout: 30_000 })
-  await expect(nmrPage.locator('.nmr-shift-label')).toHaveCount(1)
-  expect(await nmrPage.locator('.nmr-shift-label').evaluate((node) => node.childNodes[0]?.textContent)).toBe('7.36')
+  await expect(nmrContent(nmrPage).locator('.nmr-shift-label')).toHaveCount(1)
+  expect(await nmrContent(nmrPage).locator('.nmr-shift-label').evaluate((node) => node.childNodes[0]?.textContent)).toBe('7.36')
   await nmrPage.keyboard.press('Escape').catch(() => undefined)
   if (nmrPage !== page) await expect.poll(async () => (await nativeNmrWindowSnapshots(page)).length).toBe(0)
   else await expect(page.getByTestId('nmr-modal')).toHaveCount(0)
@@ -62,7 +63,7 @@ test('当前版本全链路零外网请求（云端开启前的对照基线）',
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await downloadEvent
   }
-  await expect(page).toHaveTitle('offline.mold - 分子设计（MolDesign）')
+  await expectTitleAfterSave(page, 'offline.mold')
 
   // 4) 事件监听 + 资源时间线双重取证（后者覆盖页面加载早期、监听器挂载前发出的请求）
   const resourceExternal = await page.evaluate(() =>

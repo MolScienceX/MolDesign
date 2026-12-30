@@ -1,8 +1,8 @@
 import { mkdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import type { ChemicalMimeType } from 'ketcher-core'
-import { closeApps, launchApp, mockSaveDialog, saveThroughToolbar } from './helpers'
+type ChemicalMimeType = Parameters<NonNullable<Window['ketcher']>['structService']['automap']>[0]['output_format']
+import { closeApps, launchApp, mockSaveDialog, saveThroughToolbar, expectTitleAfterSave, closeTab } from './helpers'
 
 test.afterEach(closeApps)
 
@@ -241,7 +241,7 @@ async function openDocument(page: Page, app: ElectronApplication | undefined, fi
     const chooserEvent = page.waitForEvent('filechooser')
     await page.getByRole('button', { name: '≡ 菜单' }).click()
     await page.locator('.menu-primary').getByRole('button', { name: '文件' }).click()
-    await page.locator('.menu-command-list').getByRole('button', { name: /^打开/ }).click()
+    await page.locator('.menu-command-list').getByRole('button', { name: /^打开(?:\s|$)/ }).click()
     await (await chooserEvent).setFiles({ name: displayName, mimeType: 'application/octet-stream', buffer: Buffer.from(bytes) })
   }
   await expect(page).toHaveTitle(`${displayName} - 分子设计（MolDesign）`, { timeout: 30_000 })
@@ -290,9 +290,9 @@ test('映射随 MOLD 关闭重开及 RXN 导出重读保持', async () => {
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     actualMoldPath = (await (await downloadEvent!).path())!
   }
-  await expect(page).toHaveTitle('mapped-reaction.mold - 分子设计（MolDesign）')
+  await expectTitleAfterSave(page, 'mapped-reaction.mold')
   const moldBytes = await readFile(actualMoldPath)
-  await page.locator('.document-tab-close').first().click()
+  await closeTab(page, page.locator('.document-tab').first())
   await openDocument(page, app, actualMoldPath, moldBytes, 'mapped-reaction.mold')
   await expect.poll(() => readMappings(page)).toEqual([[1, 2, 3], [1, 2, 3]])
 

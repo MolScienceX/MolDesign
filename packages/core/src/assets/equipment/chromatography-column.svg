@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="420" viewBox="0 0 104 420" role="img" aria-labelledby="title desc">
+  <title id="title">层析柱</title>
+  <desc id="desc">Chromatography column · MolDesign</desc>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#80b3c7" stop-opacity="0.65"/>
+      <stop offset="23%" stop-color="#eefbff" stop-opacity="0.65"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#9dcbda" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop offset="0%" stop-color="#738b9b" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#cbd5e0" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#eef4f8" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#708898" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="chromatography-column" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M26 17h52v280l-19 24v63l-4 24h-6l-4-24v-63l-19-24Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="52" cy="16" rx="29" ry="5" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <path d="M27 46h50M27 54h50M27 281h50M27 290h50" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M28 70h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 78h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 86h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 94h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 102h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 110h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 118h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 126h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 134h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 142h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 150h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 158h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 166h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 174h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 182h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 190h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 198h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 206h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 214h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 222h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 230h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 238h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 246h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 254h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 262h10" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <path d="M28 270h18" fill="none" stroke="#365569" stroke-width="1.4"/>
+    <rect x="18" y="338" width="65" height="13" rx="3" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <rect x="76" y="327" width="12" height="35" rx="3" fill="#18798a" stroke="#365569" stroke-width="2"/>
+    <rect x="15" y="335" width="8" height="19" rx="3" fill="url(#metal)" stroke="#365569" stroke-width="2"/>
+    <path d="M33 73v195" fill="none" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>

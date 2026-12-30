@@ -5,7 +5,7 @@ import { normalizedSelection } from '../../packages/core/src/ketcher/editorSelec
 import { selectionSubset } from '../../packages/core/src/ketcher/editorClipboard'
 import { convertRenderOptions } from '../../packages/core/src/ketcher/renderOptions'
 import { findTextIdAtEvent } from '../../packages/core/src/ketcher/hitTest'
-import { StructServicePool } from '../../packages/core/src/services/structServicePool'
+import { StructServicePool } from '../../packages/core/src/ketcher/structServicePool'
 
 const groups = ['atoms', 'bonds', 'texts', 'rxnArrows', 'rxnPluses', 'simpleObjects', 'images', 'multitailArrows', 'rgroupAttachmentPoints', 'enhancedFlags', 'frags']
 

@@ -2,14 +2,18 @@ import type { DocumentStyle } from '../../../../../shared/preferences'
 import type { ColorOverrideMap, HighlightData } from '../../ketcher/editorAdapter'
 import { editorService } from '../../ketcher/editorService'
 import { pathReference, type DocumentReference } from '../../platform/documents'
-import { documentStore } from './documentStore'
+import { documentStore, emit } from './documentStore'
+import { markDraftSaveFailure, markDraftSaveSuccess, resetDraftSaveNotices, retireDraftSaveNotice } from './draftSaveNotice'
 import type { BracketObject, EquipmentObject, PlateObject } from './graphics'
 import type { MoldPluginData } from './mold/pluginData'
+import { finishRetainedDraftHandoff, keepRetainedDraft } from './retainedDrafts'
 
 export interface DraftRecord {
   version: 1
   draftId: string
   windowSessionId: string
+  /** Missing on historical records. New writes store the held session ID or null. */
+  lockedSessionId?: string | null
   savedAt: string
   revision: number
   documentName: string
@@ -33,12 +37,27 @@ export interface DraftStore {
   list(): Promise<DraftRecord[]>
   heartbeat(windowSessionId: string, at: number): Promise<void>
   liveSessions(now: number, maxAgeMs: number): Promise<Set<string>>
+  heldSessionLocks(): Promise<Set<string> | null>
+  removeRecoverableDrafts(records: readonly DraftRecord[], alsoCheck?: readonly DraftRecord[]): Promise<boolean>
 }
 
 type StoreName = 'drafts' | 'tab-drafts' | 'sessions'
 type SessionRecord = { windowSessionId: string; heartbeatAt: number }
 type CaptureResult = 'saved' | 'removed' | 'busy' | 'skipped'
+type CheckpointResult = 'saved' | 'pending' | 'nothing'
 const sessionLockPrefix = 'moldesign:autosave:'
+const acknowledgedDraftWriteFailures = new WeakSet<object>()
+
+function acknowledgeDraftWriteFailure(error: unknown): void {
+  if ((typeof error === 'object' && error !== null) || typeof error === 'function') {
+    acknowledgedDraftWriteFailures.add(error as object)
+  }
+}
+
+function isAcknowledgedDraftWriteFailure(error: unknown): boolean {
+  return ((typeof error === 'object' && error !== null) || typeof error === 'function') &&
+    acknowledgedDraftWriteFailures.has(error as object)
+}
 
 function openRecoveryDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -76,6 +95,76 @@ function recentSessions(records: Iterable<SessionRecord>, now: number, maxAgeMs:
   return live
 }
 
+export function sameDraftVersion(expected: DraftRecord, actual: DraftRecord | undefined): boolean {
+  return actual?.draftId === expected.draftId && actual.windowSessionId === expected.windowSessionId &&
+    actual.revision === expected.revision && actual.savedAt === expected.savedAt &&
+    Object.hasOwn(actual, 'lockedSessionId') === Object.hasOwn(expected, 'lockedSessionId') &&
+    Object.is(actual.lockedSessionId, expected.lockedSessionId)
+}
+
+export function canRetireDraft(record: DraftRecord): boolean {
+  const { windowSessionId, lockedSessionId } = record
+  if (!windowSessionId) return false
+  // A missing field retains historical behavior. A present, invalid marker never authorizes deletion.
+  return !Object.hasOwn(record, 'lockedSessionId') ||
+    (typeof lockedSessionId === 'string' && lockedSessionId.trim().length > 0 && lockedSessionId === windowSessionId)
+}
+
+async function heldSessionLocks(): Promise<Set<string> | null> {
+  try {
+    const snapshot = await navigator.locks?.query()
+    if (!snapshot?.held) return null
+    return new Set(snapshot.held.flatMap(({ name }) =>
+      name?.startsWith(sessionLockPrefix) ? [name.slice(sessionLockPrefix.length)] : []))
+  } catch {
+    return null
+  }
+}
+
+async function deleteMatchingDrafts(records: readonly DraftRecord[], alsoCheck: readonly DraftRecord[]): Promise<boolean> {
+  const expected = [...records, ...alsoCheck]
+  let removed = false
+  await withRecoveryStore('tab-drafts', 'readwrite', (store) => {
+    const reads = expected.map(({ draftId }) => store.get(draftId))
+    let remaining = reads.length
+    let changed = false
+    reads.forEach((request, index) => {
+      request.onsuccess = () => {
+        changed ||= !sameDraftVersion(expected[index], request.result)
+        if (--remaining !== 0 || changed) return
+        for (const { draftId } of records) store.delete(draftId)
+        removed = true
+      }
+    })
+    return reads[0]
+  })
+  return removed
+}
+
+async function removeRecoverableDrafts(records: readonly DraftRecord[], alsoCheck: readonly DraftRecord[] = []): Promise<boolean> {
+  if (!records.length) return true
+  const locks = navigator.locks
+  if (!locks || !records.every(canRetireDraft)) return false
+  const sessions = [...new Set(records.map(({ windowSessionId }) => windowSessionId))]
+
+  async function removeWithLocks(index: number): Promise<boolean> {
+    if (index === sessions.length) return deleteMatchingDrafts(records, alsoCheck)
+    let entered = false
+    try {
+      // Hold each source session's lock through the conditional transaction.
+      return await locks.request(sessionLockPrefix + sessions[index], { ifAvailable: true }, (lock) => {
+        entered = true
+        return lock ? removeWithLocks(index + 1) : false
+      })
+    } catch (error) {
+      if (entered) throw error
+      return false
+    }
+  }
+
+  return removeWithLocks(0)
+}
+
 export function createIndexedDbDraftStore(): DraftStore {
   return {
     async put(record) { await withRecoveryStore('tab-drafts', 'readwrite', (store) => store.put(record)) },
@@ -86,13 +175,10 @@ export function createIndexedDbDraftStore(): DraftStore {
     },
     async liveSessions(now, maxAgeMs) {
       const sessions = await withRecoveryStore('sessions', 'readonly', (store) => store.getAll())
-      const recent = recentSessions(sessions, now, maxAgeMs)
-      if (!navigator.locks) return recent
-      // Heartbeats survive a crash or reload. A browser-held lock does not.
-      const { held } = await navigator.locks.query()
-      const names = new Set(held?.map(({ name }) => name))
-      return new Set([...recent].filter((id) => names.has(sessionLockPrefix + id)))
+      return recentSessions(sessions, now, maxAgeMs)
     },
+    heldSessionLocks,
+    removeRecoverableDrafts,
   }
 }
 
@@ -105,6 +191,13 @@ export function createMemoryDraftStore(): DraftStore {
     async list() { return structuredClone([...drafts.values()]) },
     async heartbeat(windowSessionId, heartbeatAt) { sessions.set(windowSessionId, { windowSessionId, heartbeatAt }) },
     async liveSessions(now, maxAgeMs) { return recentSessions(sessions.values(), now, maxAgeMs) },
+    async heldSessionLocks() { return null },
+    async removeRecoverableDrafts(records, alsoCheck = []) {
+      if (!records.every(canRetireDraft) ||
+        ![...records, ...alsoCheck].every((record) => sameDraftVersion(record, drafts.get(record.draftId)))) return false
+      for (const { draftId } of records) drafts.delete(draftId)
+      return true
+    },
   }
 }
 
@@ -114,23 +207,38 @@ export function getRendererSessionId(): string {
   return rendererSessionId ??= crypto.randomUUID()
 }
 
-function holdSessionLock(windowSessionId: string, onError: (error: unknown) => void): () => void {
-  const locks = navigator.locks
-  if (!locks) return () => undefined
-  const controller = new AbortController()
-  let release: (() => void) | undefined
-  void locks.request(sessionLockPrefix + windowSessionId, { signal: controller.signal }, () =>
-    new Promise<void>((resolve) => { release = resolve }),
-  ).catch((error: unknown) => {
-    if (!controller.signal.aborted) onError(error)
-  })
-  return () => {
-    if (release) release()
-    else controller.abort()
+let rendererSessionLock: { held: boolean } | undefined
+
+export function protectRecoverySession(onError: (error: unknown) => void): void {
+  if (rendererSessionLock) return
+  const state = { held: false }
+  rendererSessionLock = state
+  const report = (error: unknown) => {
+    state.held = false
+    onError(error)
+  }
+  try {
+    void navigator.locks?.request(sessionLockPrefix + getRendererSessionId(), { mode: 'exclusive' }, (lock) => {
+      if (!lock) return
+      state.held = true
+      // The browser releases this lock when the renderer exits. Starting or stopping
+      // autosave must not create a gap, even during an IndexedDB write or recovery.
+      return new Promise<void>(() => undefined)
+    }).catch(report)
+  } catch (error) {
+    report(error)
   }
 }
 
-async function captureDraft(store: DraftStore, windowSessionId: string, now: () => number, beforeTabSwitch = false): Promise<CaptureResult> {
+/** Stamp the current renderer's lock at each write, never the lock of a copied source. */
+export async function writeRendererDraft(store: Pick<DraftStore, 'put'>, record: DraftRecord): Promise<void> {
+  const lockedSessionId = rendererSessionLock?.held && rendererSessionId === record.windowSessionId
+    ? record.windowSessionId : null
+  await store.put({ ...record, lockedSessionId })
+  void finishRetainedDraftHandoff(record.draftId, record.revision)
+}
+
+async function captureDraft(store: Pick<DraftStore, 'put' | 'remove'>, windowSessionId: string, now: () => number, beforeTabSwitch = false): Promise<CaptureResult> {
   const { activeTabId, boundEditorTabId, draftId, revision, history, dirty } = documentStore
   const editor = editorService.get()
   if (!editor || activeTabId !== boundEditorTabId) return 'skipped'
@@ -169,9 +277,31 @@ async function captureDraft(store: DraftStore, windowSessionId: string, now: () 
   return 'saved'
 }
 
+export async function retainActiveDraft(): Promise<boolean> {
+  const result = await captureDraft({
+    put: keepRetainedDraft,
+    remove: async () => undefined,
+  }, getRendererSessionId(), Date.now, true)
+  return result === 'saved'
+}
+
 /** 保存活动标签的草稿；未修改时删除对应草稿。 */
 export function captureActiveDraft(store: DraftStore): Promise<CaptureResult> {
-  return captureDraft(store, getRendererSessionId(), Date.now)
+  protectRecoverySession((error) => documentStore.errorHandler(String(error)))
+  return captureDraft({
+    put: async (record) => {
+      try {
+        await writeRendererDraft(store, record)
+        if (markDraftSaveSuccess(record.draftId, record.revision)) emit()
+      } catch (error) {
+        if (markDraftSaveFailure(record.draftId, record.revision)) emit()
+        acknowledgeDraftWriteFailure(error)
+        throw error
+      }
+    },
+    remove: (id) => store.remove(id),
+  },
+    getRendererSessionId(), Date.now)
 }
 
 export interface AutosaveOptions {
@@ -186,9 +316,11 @@ export function startAutosave({ store, idleMs = 5000, maxWaitMs = 60_000, now = 
   let idle: ReturnType<typeof setTimeout> | undefined
   let deadline: ReturnType<typeof setTimeout> | undefined
   let retry: ReturnType<typeof setTimeout> | undefined
+  let draftRetry: ReturnType<typeof setTimeout> | undefined
   let stopped = false
   let discarding = false
   let pending = Promise.resolve()
+  const pendingDrafts = new Map<string, DraftRecord>()
   let previous: { draftId: string; activeTabId: string; revision: number; dirty: boolean } | undefined
 
   function clearTimers(): void {
@@ -199,13 +331,64 @@ export function startAutosave({ store, idleMs = 5000, maxWaitMs = 60_000, now = 
   }
 
   function report(error: unknown): void {
+    // 实际写入失败已由对应标签的持久提示接管，不再占用只显示最新一条的通用 Toast。
+    if (isAcknowledgedDraftWriteFailure(error)) return
     if (!stopped) documentStore.errorHandler(String(error))
   }
 
-  function enqueue(operation: () => Promise<void>): Promise<void> {
+  function enqueue<T>(operation: () => Promise<T>): Promise<T> {
     const result = pending.then(operation)
-    pending = result.catch(() => undefined)
+    pending = result.then(() => undefined, () => undefined)
     return result
+  }
+
+  async function retryPendingDrafts(exceptDraftId?: string): Promise<boolean> {
+    let saved = false
+    for (const [id, record] of pendingDrafts) {
+      if (stopped || discarding) break
+      if (id === exceptDraftId) continue
+      try {
+        await writeRendererDraft(store, record)
+        if (markDraftSaveSuccess(record.draftId, record.revision)) emit()
+        pendingDrafts.delete(id)
+        saved = true
+      } catch (error) {
+        // Preserve the captured revision until storage recovers. Do not re-read the active canvas.
+        if (markDraftSaveFailure(record.draftId, record.revision)) emit()
+        acknowledgeDraftWriteFailure(error)
+      }
+    }
+    scheduleDraftRetry()
+    return saved
+  }
+
+  function scheduleDraftRetry(): void {
+    if (stopped || discarding || draftRetry !== undefined || pendingDrafts.size === 0) return
+    draftRetry = setTimeout(() => {
+      draftRetry = undefined
+      void enqueue(retryPendingDrafts).catch(report)
+    }, 1000)
+  }
+
+  const captureStore: Pick<DraftStore, 'put' | 'remove'> = {
+    async put(record) {
+      const snapshot = structuredClone(record)
+      pendingDrafts.set(snapshot.draftId, snapshot)
+      try {
+        await writeRendererDraft(store, snapshot)
+        if (markDraftSaveSuccess(snapshot.draftId, snapshot.revision)) emit()
+        pendingDrafts.delete(snapshot.draftId)
+      } catch (error) {
+        if (markDraftSaveFailure(snapshot.draftId, snapshot.revision)) emit()
+        acknowledgeDraftWriteFailure(error)
+        scheduleDraftRetry()
+        throw error
+      }
+    },
+    remove(draftId) {
+      pendingDrafts.delete(draftId)
+      return store.remove(draftId)
+    },
   }
 
   function flush(reason?: 'tab-switch'): Promise<void> {
@@ -213,7 +396,7 @@ export function startAutosave({ store, idleMs = 5000, maxWaitMs = 60_000, now = 
     return enqueue(async () => {
       if (stopped || discarding) return
       // A tab operation already owns busy. Its source canvas is still bound here.
-      const result = await captureDraft(store, windowSessionId, now, reason === 'tab-switch')
+      const result = await captureDraft(captureStore, windowSessionId, now, reason === 'tab-switch')
       if (result === 'busy' && !stopped && !discarding) {
         clearTimeout(retry)
         retry = setTimeout(scheduleFlush, 1000)
@@ -221,7 +404,38 @@ export function startAutosave({ store, idleMs = 5000, maxWaitMs = 60_000, now = 
     })
   }
 
-  function queueRemoveDraft(draftId: string): Promise<void> {
+  function checkpoint(): Promise<CheckpointResult> {
+    clearTimers()
+    return enqueue(async () => {
+      const { dirty, activeTabId, draftId, revision, history } = documentStore
+      if (stopped || discarding) return dirty || pendingDrafts.size ? 'pending' : 'nothing'
+
+      let savedActive = false
+      let savedPending = false
+      try {
+        if (dirty) savedActive = await captureDraft(captureStore, windowSessionId, now) === 'saved'
+      } finally {
+        savedPending = await retryPendingDrafts(dirty ? draftId : undefined)
+      }
+      if (pendingDrafts.size || (dirty && !savedActive)) return 'pending'
+      if (documentStore.dirty && (!savedActive || activeTabId !== documentStore.activeTabId ||
+        draftId !== documentStore.draftId || revision !== documentStore.revision ||
+        history !== documentStore.history || activeTabId !== documentStore.boundEditorTabId)) return 'pending'
+      return savedActive || savedPending ? 'saved' : 'nothing'
+    })
+  }
+
+  function resume(): void {
+    if (stopped || discarding) return
+    clearTimeout(draftRetry)
+    draftRetry = undefined
+    scheduleDraftRetry()
+    if (documentStore.dirty) scheduleFlush()
+  }
+
+  function queueRemoveDraft(draftId: string, revision = documentStore.revision): Promise<void> {
+    pendingDrafts.delete(draftId)
+    if (retireDraftSaveNotice(draftId, revision)) emit()
     return enqueue(() => removeDraft(store, draftId))
   }
 
@@ -237,7 +451,7 @@ export function startAutosave({ store, idleMs = 5000, maxWaitMs = 60_000, now = 
     if (!dirty) {
       if (existing?.dirty && existing.draftId === draftId) {
         clearTimers()
-        void queueRemoveDraft(draftId).catch(report)
+        void queueRemoveDraft(draftId, documentStore.revision).catch(report)
       }
       return
     }
@@ -261,27 +475,38 @@ export function startAutosave({ store, idleMs = 5000, maxWaitMs = 60_000, now = 
   window.addEventListener('blur', scheduleFlush)
   document.addEventListener('visibilitychange', onVisibilityChange)
   window.addEventListener('pagehide', scheduleFlush)
-  const releaseSessionLock = holdSessionLock(windowSessionId, report)
+  protectRecoverySession(report)
   heartbeat()
   const heartbeatTimer = setInterval(heartbeat, 10_000)
 
   return {
     windowSessionId,
     flush,
+    checkpoint,
+    resume,
     removeDraft: queueRemoveDraft,
     removeSessionDrafts() {
       discarding = true
       clearTimers()
-      return enqueue(() => removeSessionDrafts(store, windowSessionId)).catch((error: unknown) => {
+      clearTimeout(draftRetry)
+      draftRetry = undefined
+      return enqueue(async () => {
+        await removeSessionDrafts(store, windowSessionId)
+        pendingDrafts.clear()
+        resetDraftSaveNotices()
+        emit()
+      }).catch((error: unknown) => {
         discarding = false
+        scheduleDraftRetry()
         throw error
       })
     },
     stop() {
       stopped = true
       clearTimers()
+      clearTimeout(draftRetry)
+      pendingDrafts.clear()
       clearInterval(heartbeatTimer)
-      releaseSessionLock()
       documentStore.listeners.delete(observeDocument)
       window.removeEventListener('blur', scheduleFlush)
       document.removeEventListener('visibilitychange', onVisibilityChange)

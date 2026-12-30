@@ -1,3 +1,4 @@
+import { nmrContent } from './helpers'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
@@ -44,7 +45,7 @@ async function prepareDocument(page: Page, smiles: string): Promise<void> {
 }
 
 async function shiftLabels(page: Page): Promise<string[]> {
-  return page.locator('.nmr-shift-label').evaluateAll(nodes => nodes.map(node => node.childNodes[0]?.textContent ?? ''))
+  return nmrContent(page).locator('.nmr-shift-label').evaluateAll(nodes => nodes.map(node => node.childNodes[0]?.textContent ?? ''))
 }
 
 test('B7-09B 独立结果窗：真实核种入口、移出主窗、独立调宽调高', async ({}, testInfo) => {
@@ -60,7 +61,7 @@ test('B7-09B 独立结果窗：真实核种入口、移出主窗、独立调宽�
   expect(nmr).not.toBe(page)
   const modal = nmr.getByTestId('nmr-modal')
   await expect(modal).toBeVisible({ timeout: 30_000 })
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
   expect(await shiftLabels(nmr)).toEqual(['1.21', '2.33', '2.60', '7.16', '7.50'])
   // 主窗里不再出现工作区内的核磁窗口。
   expect(await page.locator('[data-nmr-window-id]').count()).toBe(0)
@@ -86,11 +87,11 @@ test('B7-09B 独立结果窗：真实核种入口、移出主窗、独立调宽�
   expect(resized.width).toBe(620)
   expect(resized.height).toBe(720)
   await nmr.waitForTimeout(200)
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(5)
-  await expect(nmr.locator('.nmr-spectrum')).toBeVisible()
-  expect(await nmr.locator('.nmr-axis').count()).toBeGreaterThan(0)
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(5)
+  await expect(nmrContent(nmr).locator('.nmr-spectrum')).toBeVisible()
+  expect(await nmrContent(nmr).locator('.nmr-axis').count()).toBeGreaterThan(0)
   await expect(modal.locator('.nmr-native-close')).toHaveCount(0)
-  const inside = await nmr.evaluate(() => {
+  const inside = await nmrContent(nmr).evaluate(() => {
     const frame = document.querySelector('.nmr-structure')!.getBoundingClientRect()
     const labels = [...document.querySelectorAll('.nmr-shift-label')].map(node => node.getBoundingClientRect())
     return labels.every(label => label.left >= frame.left - 0.5 && label.top >= frame.top - 0.5
@@ -103,7 +104,7 @@ test('B7-09B 独立结果窗：真实核种入口、移出主窗、独立调宽�
   expect(narrow.width).toBe(460)
   await nmr.waitForTimeout(200)
   await expect(modal.locator('.nmr-native-close')).toHaveCount(0)
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(5)
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(5)
   await test.info().attach('native-1H-resized.png', { body: await nmr.screenshot(), contentType: 'image/png' })
   await test.info().attach('native-window-bounds.json', {
     body: JSON.stringify({ main: main.bounds, before, moved, resized, narrow }, null, 2),
@@ -119,13 +120,13 @@ test('B7-09B 两份图稿：每窗固定打开时快照，关一窗不影响另�
   const app = desktop
   await prepareDocument(page, DENSE)
   const proton = await openNmr(page, '1H')
-  await expect(proton.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
-  const protonStructure = await proton.locator('.nmr-structure svg').evaluate(svg => svg.outerHTML)
+  await expect(nmrContent(proton).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
+  const protonStructure = await nmrContent(proton).locator('.nmr-structure svg').evaluate(svg => svg.outerHTML)
 
   // B 稿：换成另一份结构并重新框选，¹³C 窗读取 B。
   await prepareDocument(page, 'CCO')
   const carbon = await openNmr(page, '13C')
-  await expect(carbon.locator('.nmr-shift-label')).toHaveCount(2, { timeout: 90_000 })
+  await expect(nmrContent(carbon).locator('.nmr-shift-label')).toHaveCount(2, { timeout: 90_000 })
   expect(await resultWindows(app)).toHaveLength(2)
   const protonId = await nativeNmrWindowId(proton)
   const carbonId = await nativeNmrWindowId(carbon)
@@ -147,14 +148,14 @@ test('B7-09B 两份图稿：每窗固定打开时快照，关一窗不影响另�
   // 主稿继续编辑/清空，两扇结果窗都保持各自快照。
   await page.evaluate(() => window.ketcher!.setMolecule('c1ccccc1'))
   await page.waitForTimeout(300)
-  expect(await proton.locator('.nmr-structure svg').evaluate(svg => svg.outerHTML)).toBe(protonStructure)
+  expect(await nmrContent(proton).locator('.nmr-structure svg').evaluate(svg => svg.outerHTML)).toBe(protonStructure)
   expect(await shiftLabels(proton)).toHaveLength(5)
   expect(await shiftLabels(carbon)).toHaveLength(2)
 
   // 关闭 ¹³C 窗，¹H 窗不受影响。
   await closeNmrSurface(page, carbon)
   await expect.poll(async () => (await resultWindows(app)).length).toBe(1)
-  await expect(proton.locator('.nmr-shift-label')).toHaveCount(5)
+  await expect(nmrContent(proton).locator('.nmr-shift-label')).toHaveCount(5)
   const remaining = await resultWindows(app)
   expect(remaining[0].nucleus).toBe('1H')
   expect(await page.evaluate(() => window.ketcher!.editor.struct().atoms.size)).toBe(6)
@@ -182,7 +183,7 @@ test('B7-09B 登记接口：同签名回调在创建时登记、关闭时注销'
     })
   })
   const nmr = await openNmr(page, '1H')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
   const [result] = await resultWindows(app)
   const events = await app.evaluate(() => (globalThis as unknown as { __registrationEvents: [string, number][] }).__registrationEvents)
   expect(events).toEqual([['register', result.id]])
@@ -201,7 +202,7 @@ test('B7-09B 只读边界：无桌面文档通道，复制峰表与导出仍走�
   await prepareDocument(page, 'c1ccccc1')
   const nmr = await openNmr(page, '1H')
   const modal = nmr.getByTestId('nmr-modal')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(1, { timeout: 90_000 })
   const surface = await nmr.evaluate(() => ({
     desktopApi: typeof (window as unknown as { desktopApi?: unknown }).desktopApi,
     resultApi: typeof (window as unknown as { nmrResultApi?: unknown }).nmrResultApi,
@@ -263,7 +264,7 @@ test('B7-09B 迟到预测与关闭：计算中关窗不留新窗，重开仍可�
   expect(await page.locator('[data-nmr-window-id]').count()).toBe(0)
 
   const second = await openNmr(page, '1H')
-  await expect(second.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
+  await expect(nmrContent(second).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
   expect(await resultWindows(app)).toHaveLength(1)
 })
 
@@ -275,7 +276,7 @@ test('B7-09B 主窗取消关闭保留结果窗，正常退出清理全部窗口'
   const app = desktop
   await prepareDocument(page, DENSE)
   const nmr = await openNmr(page, '1H')
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(5, { timeout: 90_000 })
 
   await app.evaluate(({ dialog }) => {
     dialog.showMessageBox = async () => ({ response: 2, checkboxChecked: false })
@@ -283,6 +284,6 @@ test('B7-09B 主窗取消关闭保留结果窗，正常退出清理全部窗口'
   await page.evaluate(() => window.desktopApi.windowControl('close'))
   await page.waitForTimeout(800)
   expect(await resultWindows(app)).toHaveLength(1)
-  await expect(nmr.locator('.nmr-shift-label')).toHaveCount(5)
+  await expect(nmrContent(nmr).locator('.nmr-shift-label')).toHaveCount(5)
   await expect(page.getByTestId('editor-status')).toHaveText('分子结构编辑器已就绪')
 })

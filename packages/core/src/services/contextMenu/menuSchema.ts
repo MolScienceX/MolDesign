@@ -2,7 +2,7 @@ import { message } from '../../../../../shared/i18n'
 import { documentService } from '../document/documentService'
 import { editorService } from '../../ketcher/editorService'
 import { HIGHLIGHT_COLORS } from '../../ketcher/editorAdapter'
-import { getPlatform, type PlatformCapabilities } from '../../platform'
+import { hasCapability, type PlatformCapabilities } from '../../platform'
 import type { HitResult } from './contextMenuService'
 
 export interface MenuEntry {
@@ -24,10 +24,10 @@ const copyChildren: MenuEntry[] = [
   { id: 'rxnV3000', title: '复制为 RXN V3000' },
   { id: 'cdxml', title: '复制为 CDXML' },
   { id: 'ket', title: '复制为 KET' },
-  { id: 'png', title: '复制为图片（PNG）', requiredCapability: 'officeStaticCopy' },
+  { id: 'png', title: '复制为图片（PNG）', requiredCapability: 'imageCopy' },
 ]
 
-const availableCopyChildren = () => copyChildren.filter((entry) => !entry.requiredCapability || getPlatform().capabilities[entry.requiredCapability] === true)
+const availableCopyChildren = () => copyChildren.filter(({ requiredCapability }) => !requiredCapability || hasCapability(requiredCapability))
 
 const highlightChildren = HIGHLIGHT_COLORS.map((color, index) => ({
   id: `highlight-${index}`,

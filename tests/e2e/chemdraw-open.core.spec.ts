@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { closeApps, isBrowser, launchApp } from './helpers'
+import { closeApps, isBrowser, launchApp, closeTab } from './helpers'
 import { fileCommand, openFile, saveMold } from './helpers/documentStyle'
 
 test.afterEach(closeApps)
@@ -45,7 +45,7 @@ for (const ext of ['CDX', 'CDXML']) {
     await expect.poll(() => graph(page)).toEqual(expected)
     const saved = info.outputPath('roundtrip.mold')
     await saveMold(page, app, saved, /^另存为/)
-    await page.locator('.document-tab.active .document-tab-close').click()
+    await closeTab(page)
     await openFile(page, app, saved)
     await expect.poll(() => graph(page)).toEqual(expected)
     expect(await readFile(source)).toEqual(original)
@@ -74,7 +74,7 @@ test('零字节 CDX 和伪装成 CDXML 的字符串不新增空稿或覆盖当�
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [target] })
     }, source)
     const choosing = app ? undefined : page.waitForEvent('filechooser')
-    await fileCommand(page, /^打开/)
+    await fileCommand(page, /^打开(?:\s|$)/)
     if (choosing) await (await choosing).setFiles(source)
     const error = page.getByTestId('toast')
     await expect(error).toContainText('打开文件失败：无法识别或解析该文件，当前文档未被修改。')

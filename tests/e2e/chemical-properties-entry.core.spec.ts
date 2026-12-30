@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import type { Ketcher } from 'ketcher-core'
-import { selectEnglishForNextLaunch, closeApps, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor } from './helpers'
+type Ketcher = NonNullable<Window['ketcher']>
+import { selectEnglishForNextLaunch, closeApps, launchApp, mockSaveDialog, saveThroughToolbar, waitForTabEditor, continueFromSavedCopy } from './helpers'
 import { chemicalPropertiesText } from '../../packages/core/src/components/dialogs/chemicalPropertiesText'
 
 type Locale = 'zh-CN' | 'en'
@@ -384,6 +384,7 @@ test('07B-2b: actual tab notifications A B A preserve saved file and background 
     await save.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading!).saveAs(saved)
   }
+  await continueFromSavedCopy(page, saved)
   await expect(page.getByTestId('document-state')).toHaveText('文档已保存')
   const hash = createHash('sha256').update(await readFile(saved)).digest('hex')
   await page.getByTestId('new-document-tab').click()

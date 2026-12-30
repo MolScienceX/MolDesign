@@ -1,7 +1,7 @@
 import { BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setSessionLocale } from '../../shared/i18n'
-import { installApplicationMenu } from '../../shells/electron/main/menu'
+import { installApplicationMenu, setNmrMenuMode } from '../../shells/electron/main/menu'
 
 const mocks = vi.hoisted(() => ({
   template: [] as MenuItemConstructorOptions[],
@@ -83,11 +83,14 @@ describe('application menu', () => {
     ])
   })
 
-  it('插件管理是一级菜单，通用插件只留禁用预留项', () => {
+  it('插件菜单从安装开始，管理标题不可点击，下面列出插件', () => {
     installApplicationMenu()
-    const items = submenu('插件管理')
-    expect(items[0]).toMatchObject({ label: '通用插件（预留）', enabled: false })
-    expect(items[1]).toMatchObject({ id: 'template-plugins', label: '插件管理' })
+    const items = submenu('插件')
+    expect(items[0]).toMatchObject({ id: 'template-plugins', label: '插件安装' })
+    expect(items[1]).toMatchObject({ label: '插件管理', enabled: false })
+    expect(items[1].click).toBeUndefined()
+    expect(items[2]).toMatchObject({ id: 'official-nmr', label: 'MolSpect-NMR-offline' })
+    expect(items).toHaveLength(3)
   })
 
   it('最近文件为空时显示禁用占位', () => {
@@ -170,4 +173,18 @@ describe('application menu', () => {
     const close = submenu('窗口').find((item) => item.role === 'close')
     expect(close).toMatchObject({ accelerator: 'Alt+F4' })
   })
+})
+
+it('reflects disabled and missing packages in both native actions, including menu rebuilds', () => {
+  for (const [mode, reason] of [['disabled', '已停用'], ['removed', '未安装'], ['revoked', '授权已撤销']] as const) {
+    setNmrMenuMode(mode)
+    installApplicationMenu()
+    const items = submenu('分析')[1].submenu as MenuItemConstructorOptions[]
+    expect(items.map(item => item.id)).toEqual(['nmr-h1', 'nmr-c13'])
+    for (const item of items) {
+      expect(item.enabled).toBe(false)
+      expect(item.label).toContain(reason)
+    }
+  }
+  setNmrMenuMode('enabled')
 })

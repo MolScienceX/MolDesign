@@ -35,9 +35,16 @@ describe('诊断面扫描器（S04-03）', () => {
       'process.env.MOLDESIGN_ENABLE_DIAGNOSTICS',
       'process.env.MOLDESIGN_DIAGNOSTICS',
       'globalThis.__MOLDESIGN_DIAG_NMR_CONVERT_DELAY__ = 800',
+      'globalThis.__MOLDESIGN_DIAG_FORMULA__ = probe',
+      'MD_TEST_TRUST_sample',
       '测试注入：OLE 服务不可用',
     ].join('\n')
     expect(findDiagnosticMarkers(fixture)).toEqual([...DIAGNOSTIC_MARKERS])
+  })
+
+  it('单独识别选区查询入口，不把分子式计算当作诊断入口', () => {
+    expect(findDiagnosticMarkers('window.__MOLDESIGN_DIAG_FORMULA__')).toEqual(['__MOLDESIGN_DIAG_FORMULA__'])
+    expect(findDiagnosticMarkers('calculate({ properties: ["gross"] })')).toEqual([])
   })
 
   it('普通业务 bundle 不误报', () => {

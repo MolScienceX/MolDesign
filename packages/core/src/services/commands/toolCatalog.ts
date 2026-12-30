@@ -4,6 +4,7 @@ import { editorService } from '../../ketcher/editorService'
 import { documentService } from '../document/documentService'
 import { templateService } from '../template/templateService'
 import { functionalGroupTemplates } from '../../../../../shared/functionalGroups'
+import { drawingBindings, drawingKeys, keyName } from './drawingKeys'
 import { registerCommand } from './commandRegistry'
 import { emitShellEvent } from './shellEvents'
 import { getActiveArrowMode } from '../canvas/arrowKinds'
@@ -136,17 +137,14 @@ const toolHelp: Record<string, string> = {
   'template.experimental': '短点后在画布拖出色谱板，长按展开实验模板。',
 }
 
-const toolShortcuts: Record<string, string> = {
-  'template.library': 'Shift+T',
-  'reaction.arrow': 'Shift+A',
-  'reaction.plus': 'Shift++',
-}
-
 export function toolTooltip(button: ToolButtonDefinition): string {
-  if (sessionLocale() === 'en') return [message(button.id, button.title), toolShortcuts[button.id]].filter(Boolean).join('\n')
+  const keys = drawingKeys()
+  const shortcut = drawingBindings.filter(row => row.scope === 'canvas' && row.action === button.id)
+    .map(row => keyName(keys[row.id])).filter(Boolean).join(' / ')
+  if (sessionLocale() === 'en') return [message(button.id, button.title), shortcut].filter(Boolean).join('\n')
   const drawingBold = button.id === 'bond.bold' && editorService.currentToolId() === 'bond.bold'
   const help = drawingBold ? '正在绘制粗键，Esc 退出。' : toolHelp[button.id] ?? `使用“${button.title}”完成对应的画布编辑操作。`
-  return [button.title, help, toolShortcuts[button.id] && `快捷键：${toolShortcuts[button.id]}`].filter(Boolean).join('\n')
+  return [button.title, help, shortcut && `快捷键：${shortcut}`].filter(Boolean).join('\n')
 }
 
 export function runToolButton(button: ToolButtonDefinition): void {
@@ -226,6 +224,7 @@ export function runToolButton(button: ToolButtonDefinition): void {
 }
 
 export function registerToolCommands(): void {
+  registerCommand({ id: 'draw.text', title: message('text'), menuPath: [], run: () => editorService.selectTool('text') })
   for (const group of toolGroups) {
     for (const button of group.buttons) {
       registerCommand({

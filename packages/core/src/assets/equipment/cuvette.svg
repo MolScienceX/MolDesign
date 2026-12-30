@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="210" viewBox="0 0 96 210" role="img" aria-labelledby="title desc">
+  <title id="title">比色皿</title>
+  <desc id="desc">Optical cuvette · MolDesign</desc>
+  <defs>
+    <linearGradient id="glass">
+      <stop offset="0%" stop-color="#80b3c7" stop-opacity="0.65"/>
+      <stop offset="23%" stop-color="#eefbff" stop-opacity="0.65"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#9dcbda" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="cuvette" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 24L64 30 82 16v168l-18 15-50-6Z" fill="url(#glass)" stroke="#365569" stroke-width="2"/>
+    <path d="M14 24L32 10l50 6-18 14Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <path d="M22 22l12-8 39 4-11 8Z" fill="#bad3df" stroke="#365569" stroke-width="2"/>
+    <path d="M64 30v169M14 180l50 6 18-15M14 50l50 6 18-15" fill="none" stroke="#365569" stroke-width="1.6"/>
+    <path d="M22 58v113" fill="none" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>

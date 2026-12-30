@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="154" viewBox="0 0 148 154" role="img" aria-labelledby="title desc">
+  <title id="title">带盖坩埚</title>
+  <desc id="desc">Crucible with lid · MolDesign</desc>
+  <defs>
+    <linearGradient id="porcelain">
+      <stop offset="0%" stop-color="#d0d9e3" stop-opacity="1"/>
+      <stop offset="23%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#f4f7fa" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c6d1db" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g data-equipment="crucible" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M13 54h122l-18 71q-5 16-43 16q-38 0-43-16Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="74" cy="55" rx="61" ry="8" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <path d="M9 52Q26 30 65 28V18h18v10q39 2 56 24Q74 65 9 52Z" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <ellipse cx="74" cy="17" rx="13" ry="6" fill="url(#porcelain)" stroke="#365569" stroke-width="2"/>
+    <path d="M30 76l11 40" fill="none" stroke="#fff" stroke-width="4"/>
+  </g>
+</svg>

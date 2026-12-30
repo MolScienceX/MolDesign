@@ -279,13 +279,39 @@ export async function measureCanvas(page: Page): Promise<RawSvg> {
   return canvasSvg(page).evaluate(collectSvg as unknown as (node: SVGElement | HTMLElement) => RawSvg)
 }
 
+/**
+ * 带电荷或孤对电子的图稿，预览是一张图片，里面装着同一份 SVG（起）。
+ * 量之前把图片里的 SVG 按图片显示的大小放回预览区，量的还是用户看到的那张图。预览重画时会连同它一起换掉。
+ */
+async function inlinePreview(page: Page): Promise<void> {
+  const host = page.getByTestId('style-preview-canvas')
+  await expect(host.locator('svg, img').first()).toBeAttached()
+  await host.evaluate(async (node) => {
+    const image = node.querySelector('img')
+    if (!image || node.querySelector('svg')) return
+    await image.decode()
+    const box = image.getBoundingClientRect()
+    const holder = document.createElement('div')
+    holder.innerHTML = decodeURIComponent(image.src.slice(image.src.indexOf(',') + 1))
+    const svg = holder.querySelector('svg')
+    if (!svg) throw new Error('预览图片里没有 SVG')
+    if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', `0 0 ${parseFloat(svg.getAttribute('width')!)} ${parseFloat(svg.getAttribute('height')!)}`)
+    svg.setAttribute('width', String(box.width))
+    svg.setAttribute('height', String(box.height))
+    image.style.display = 'none'
+    node.insertBefore(svg, image)
+  })
+}
+
 export async function measurePreview(page: Page): Promise<RawSvg> {
+  await inlinePreview(page)
   await expect(previewSvg(page).locator('path[data-bondid]').first()).toBeAttached()
   return previewSvg(page).evaluate(collectSvg as unknown as (node: SVGElement | HTMLElement) => RawSvg)
 }
 
 /** 把预览的 SVG 按视图框原尺寸显示（1 个用户单位 = 1 CSS px）后再量，量完恢复：与 100% 的画布和导出文件同尺度。 */
 export async function measurePreviewAtFullSize(page: Page): Promise<RawSvg> {
+  await inlinePreview(page)
   const svg = previewSvg(page)
   await expect(svg.locator('path[data-bondid]').first()).toBeAttached()
   const saved = await svg.evaluate((node) => {
@@ -571,6 +597,7 @@ export async function activateTab(page: Page, tab: Locator): Promise<void> {
 
 export async function saveMold(page: Page, app: ElectronApplication | undefined, filePath: string, command = /^保存(?:\s|$)/): Promise<void> {
   const fileName = path.basename(filePath)
+  const before = await page.title()
   if (app) {
     await app.evaluate(({ dialog }, target) => {
       dialog.showSaveDialog = async (...args: unknown[]) => {
@@ -589,7 +616,8 @@ export async function saveMold(page: Page, app: ElectronApplication | undefined,
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading).saveAs(filePath)
   }
-  await expect(page).toHaveTitle(`${fileName} - 分子设计（MolDesign）`, { timeout: 30_000 })
+  // Web 只下载一份副本，不算已保存，标题和星号保持原样（AC-003 的 F-090）。
+  await expect(page).toHaveTitle(app ? `${fileName} - 分子设计（MolDesign）` : before, { timeout: 30_000 })
   await expect.poll(() => readFile(filePath).then((bytes) => bytes.length > 0, () => false)).toBe(true)
 }
 
@@ -600,7 +628,7 @@ export async function openFile(page: Page, app: ElectronApplication | undefined,
     }, filePath)
   }
   const choosing = app ? undefined : page.waitForEvent('filechooser')
-  await fileCommand(page, /^打开/)
+  await fileCommand(page, /^打开(?=\s|$)/)
   if (choosing) await (await choosing).setFiles(filePath)
   await expect(page).toHaveTitle(new RegExp(`^\\*?${path.basename(filePath).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} - `), { timeout: 30_000 })
   await expect(page.getByTestId('document-state')).not.toHaveText('正在处理文档')

@@ -21,7 +21,7 @@ describe('Source distribution', () => {
     const db = text('build/NMRShiftDB-DATA-LICENSE.txt')
     expect(db).toContain('nmrshiftdb2 Database License')
     expect(db).toContain('4.5')
-    expect(text('packages/core/src/public/nmr-data/NMRShiftDB-DATA-LICENSE.txt')).toBe(db)
+    expect(text('packages/MolSpect-NMR-offline/nmr-data/NMRShiftDB-DATA-LICENSE.txt')).toBe(db)
   })
 
   it('keeps the source and attribution links readable', () => {

@@ -1,14 +1,16 @@
+import { packageMode } from '../nmr/packageStatus'
 import { message } from '../../../../../shared/i18n'
 import { arrangeDocument } from '../document/documentArrangement'
 import { functionalGroupTemplates } from '../../../../../shared/functionalGroups'
 import { templateService } from '../template/templateService'
 import { applyReactionMapping, startReactionMappingTool } from '../document/reactionMapping'
 import { documentService } from '../document/documentService'
-import { getPlatform, type PlatformCapabilities } from '../../platform'
+import { getPlatform, hasCapability, type PlatformCapabilities } from '../../platform'
 import { editorService } from '../../ketcher/editorService'
 import { emitShellEvent } from './shellEvents'
 import { runStructureCheck } from '../check/structureCheckService'
 import { officeService } from '../office/officeService'
+import { exportCanvasPng, exportCanvasSvg } from '../export/exportService'
 import { aboutService } from '../aboutService'
 import { SupportedFormat } from '../../ketcher'
 import { KEYMAP, shortcutForCommand, shortcutsForCommand } from '../../../../../shared/keymap'
@@ -30,19 +32,14 @@ export interface Command {
 }
 
 export function commandAvailable(command: Command): boolean {
-  return (!command.requiredCapability || getPlatform().capabilities[command.requiredCapability] === true) && (command.available?.() ?? true)
+  return (!command.requiredCapability || hasCapability(command.requiredCapability)) && (command.available?.() ?? true)
 }
 
 const registry = new Map<string, Command>()
 
 export function registerCommand(command: Command): void {
   const hasKeyBinding = KEYMAP.some((binding) => binding.commandId === command.id)
-  const commandKeyPlatform = () => {
-    const platform = getPlatform()
-    return platform.capabilities.windowControls
-      ? (typeof navigator !== 'undefined' && /Mac/.test(navigator.userAgent) ? 'macOS' : 'windows')
-      : 'web'
-  }
+  const commandKeyPlatform = () => getPlatform().keyPlatform ?? 'web'
   registry.set(command.id, {
     ...command,
     get shortcut() {
@@ -103,6 +100,9 @@ function action(id: string, title: string, menuPath: string[], run: Command['run
 
 action('file.new', '新建', ['menu.file'], () => documentService.createDocumentTab(), { shortcut: 'Ctrl+N', icon: 'plus' })
 action('file.open', '打开', ['menu.file'], () => documentService.openDocument(), { shortcut: 'Ctrl+O', icon: 'open' })
+action('file.openDrafts', '打开草稿', ['menu.file'], () => emitShellEvent('retained:open'), {
+  available: () => !getPlatform().capabilities.fileSystem,
+})
 action('file.import', '转化', ['menu.file'], () => emitShellEvent('import:open'), { toolbarZone: 1, icon: 'convert' })
 action('file.save', '保存', ['menu.file'], () => documentService.save(), { shortcut: 'Ctrl+S', toolbarZone: 1, icon: 'save' })
 action('file.saveAs', '另存为', ['menu.file'], () => documentService.saveAs(), { shortcut: 'Ctrl+Shift+S', toolbarZone: 1, toolbarGroup: 'file.save' })
@@ -121,14 +121,8 @@ for (const [id, title, format] of [
 ] as const) {
   action(`file.export.${id}`, title, ['menu.file', 'group.export'], () => documentService.export(format))
 }
-action('file.export.svg', '导出图片 SVG', ['menu.file', 'group.export'], async () => {
-  const { exportCanvasSvg } = await import('../export/exportService')
-  return exportCanvasSvg()
-})
-action('file.export.png', '导出图片 PNG', ['menu.file', 'group.export'], async () => {
-  const { exportCanvasPng } = await import('../export/exportService')
-  return exportCanvasPng()
-})
+action('file.export.svg', '导出图片 SVG', ['menu.file', 'group.export'], () => exportCanvasSvg())
+action('file.export.png', '导出图片 PNG', ['menu.file', 'group.export'], () => exportCanvasPng())
 action('file.close', '关闭标签页', ['menu.file'], () => documentService.closeActiveDocument(), { shortcut: 'Ctrl+W' })
 
 action('edit.undo', '撤销', ['menu.edit'], () => documentService.undo(), { shortcut: 'Ctrl+Z', toolbarZone: 1, icon: 'undo' })
@@ -140,7 +134,7 @@ action('edit.copyOffice', '复制到 Office', ['menu.edit', 'group.copy'], () =>
 })
 action('edit.copySmiles', '复制为 SMILES', ['menu.edit', 'group.copy'], () =>
   officeService.copySelectionText((ket) => editorService.formatKet(ket, SupportedFormat.smiles), 'smiles'), { toolbarZone: 1, toolbarGroup: 'group.copy' })
-action('edit.copyImage', '复制为图片', ['menu.edit', 'group.copy'], () => officeService.copyImage(), { toolbarZone: 1, toolbarGroup: 'group.copy', requiredCapability: 'officeStaticCopy' })
+action('edit.copyImage', '复制为图片', ['menu.edit', 'group.copy'], () => officeService.copyImage(), { toolbarZone: 1, toolbarGroup: 'group.copy', requiredCapability: 'imageCopy' })
 action('edit.copyCanvas', '复制整张画布', ['menu.edit', 'group.copyCanvas'], () => officeService.copyCanvas(), { toolbarZone: 1, toolbarGroup: 'group.copy' })
 action('edit.paste', '粘贴', ['menu.edit'], () => officeService.paste(), { shortcut: 'Ctrl+V', toolbarZone: 1, icon: 'paste' })
 action('edit.selectAll', '全选', ['menu.edit'], () => editorService.selectAll(), { shortcut: 'Ctrl+A' })
@@ -210,23 +204,16 @@ for (const [id, title, nucleus] of [['nmrH1', '¹H 预测', '1H'], ['nmrC13', '�
   action(`structure.${id}`, title, ['menu.analysis', 'group.nmr'], () => {
     // 只负责开窗；载入 6–33 MB 本地谱库与计算由 NmrDialogHost 接管，避免命令层卡住主线程。
     emitShellEvent('nmr:open', { nucleus })
-  }, { toolbarZone: 3, icon: 'nmr-spectrum', toolbarGroup: 'group.nmr' })
+  }, { toolbarZone: 3, icon: 'nmr-spectrum', toolbarGroup: 'group.nmr', enabled: () => packageMode() === 'enabled' })
 }
 action('structure.check', '检查结构', ['menu.analysis'], async () => {
   emitShellEvent('check:open', await runStructureCheck())
 }, { shortcut: 'Alt+S', toolbarZone: 3, icon: 'check' })
 
-// 一级「插件管理」：本批只预留通用插件入口，安装服务在后续版本提供；本地模板插件仍走已有命令。
-registerCommand({
-  id: 'plugins.general',
-  title: '通用插件（预留）',
-  menuPath: ['menu.plugins'],
-  enabled: () => false,
-  run: () => undefined,
+action('tools.templatePlugins', '插件安装', ['menu.plugins'], () => emitShellEvent('template-plugins:open'), {
+  icon: 'template-lib',
 })
-action('tools.templatePlugins', '插件管理', ['menu.plugins'], () => emitShellEvent('template-plugins:open'), {
-  icon: 'template-lib', available: () => Boolean(getPlatform().templatePlugins),
-})
+action('plugins.officialNmr', 'MolSpect-NMR-offline', ['menu.plugins'], () => emitShellEvent('official-nmr:open'))
 
 action('text.format', '字体与排列', ['menu.text'], () => emitShellEvent('text:format:open'))
 

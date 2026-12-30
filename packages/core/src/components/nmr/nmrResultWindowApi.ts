@@ -1,5 +1,5 @@
 import type { DialogFilter } from '../../platform/types'
-import type { Nucleus } from '../../services/nmr/src'
+import type { Nucleus } from '../../services/nmr/nmrOperation'
 
 /**
  * B7-09B：只读核磁结果窗与主进程之间的最小契约。
@@ -25,9 +25,13 @@ export interface NmrResultWindowSaveTarget {
 }
 
 export interface NmrResultWindowApi {
+  officialPackage: import('../../../../../shared/desktopContracts').OfficialPackage
+  temporary: import('../../../../../shared/desktopContracts').TemporaryNmr
   getInit(): Promise<NmrResultWindowInit | null>
   copyText(text: string): Promise<void>
   saveFile(defaultName: string, filters: DialogFilter[]): Promise<NmrResultWindowSaveTarget | null>
   writeFile(filePath: string, content: string, encoding: 'utf8' | 'base64'): Promise<void>
+  minimize(): Promise<void>
+  maximize(): Promise<void>
   close(): Promise<void>
 }

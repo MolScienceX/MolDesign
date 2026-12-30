@@ -11,7 +11,7 @@ import { APP_RENDERER_URL } from '../../../shared/branding'
 import { normalizeLocale, type UiLocale } from '../../../shared/i18n'
 import { isTrustedRendererUrl } from './ipcSecurity'
 import { handle } from './ipc/handle'
-import { isDocumentWindow } from './window'
+import { desktopWindowAppearance, isDocumentWindow } from './window'
 import { readonlyResultWindows } from './readonlyResultWindows'
 import type { ChemicalPropertiesState } from '../../../packages/core/src/ketcher/chemicalPropertiesRequest'
 
@@ -71,8 +71,7 @@ export function createPropertiesResultWindow(
     minWidth: MIN_WIDTH,
     minHeight: MIN_HEIGHT,
     show: false,
-    frame: true,
-    autoHideMenuBar: true,
+    ...desktopWindowAppearance(),
     backgroundColor: '#ffffff',
     title: windowTitle(locale),
     webPreferences: {

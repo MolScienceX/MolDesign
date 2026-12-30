@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { KetSerializer } from 'ketcher-core'
+import { fixture } from '../../packages/core/src/ketcher/testFixtures'
 import { functionalGroupTemplates } from '../../shared/functionalGroups'
 import { builtInTemplates } from '../../shared/templates'
 
@@ -10,7 +10,7 @@ describe('结构型基团资源', () => {
     ['group-ph', 'Ph', 6, 6],
   ] as const)('%s 保留缩写的真实内部结构', (id, label, atoms, bonds) => {
     const template = functionalGroupTemplates.find((item) => item.id === id)!
-    const struct = new KetSerializer().deserialize(template.content)
+    const struct = fixture.deserialize(template.content)
     expect(struct.atoms.size).toBe(atoms)
     expect(struct.bonds.size).toBe(bonds)
     expect(struct.sgroups.size).toBe(1)

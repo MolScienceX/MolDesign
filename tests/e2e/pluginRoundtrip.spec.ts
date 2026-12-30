@@ -35,7 +35,7 @@ test('含两个构象的 Windows 文档在 Web 改标题、恢复草稿、改键
       await app!.evaluate(({ dialog }, filePath) => {
         dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
       }, file)
-      await fileMenu(desktop, /^打开/)
+      await fileMenu(desktop, /^打开(?:\s|$)/)
       await expect(desktop).toHaveTitle(path.basename(file) + ' - 分子设计（MolDesign）')
     }
     await openDesktop(nativePath)
@@ -46,7 +46,7 @@ test('含两个构象的 Windows 文档在 Web 改标题、恢复草稿、改键
     const chooser = web.waitForEvent('filechooser')
     await web.reload()
     await expect(web.getByTestId('editor-status')).toHaveText('分子结构编辑器已就绪')
-    await fileMenu(web, /^打开/)
+    await fileMenu(web, /^打开(?:\s|$)/)
     await (await chooser).setFiles({ name: 'conformers.mold', mimeType: 'application/octet-stream', buffer: nativeBytes })
     await expect(web).toHaveTitle('conformers.mold - 分子设计（MolDesign）')
     await expectStructure(web, 2, 1)
@@ -78,7 +78,8 @@ test('含两个构象的 Windows 文档在 Web 改标题、恢复草稿、改键
     await web.locator('[data-ketcher-editor]:visible').getByTestId('ketcher-canvas').click({ position: { x: 300, y: 180 } })
     await web.getByTestId('inline-text-editor').fill('挂起前批注')
     await web.getByTestId('inline-text-editor').press('Enter')
-    await expect(web).toHaveTitle(/^\*title/)
+    // Web 上另存为只是下载一份副本，当前图稿仍是 conformers.mold（F-090）。
+    await expect(web).toHaveTitle(/^\*conformers/)
     await web.evaluate(async () => {
       const url = performance.getEntriesByType('resource').find(({ name }) => name.includes('/document/crashRecovery.ts'))!.name
       const recovery: typeof import('../../packages/core/src/services/document/crashRecovery') = await import(url)
@@ -92,9 +93,9 @@ test('含两个构象的 Windows 文档在 Web 改标题、恢复草稿、改键
     })
     await web.reload()
     const recovery = web.getByRole('dialog', { name: '恢复未保存的文档' })
-    await expect(recovery.getByTestId('recovery-draft')).toContainText('title.mold')
+    await expect(recovery.getByTestId('recovery-draft')).toContainText('conformers.mold')
     await recovery.getByTestId('recovery-restore-all').click()
-    await expect(web).toHaveTitle(/title-恢复副本/)
+    await expect(web).toHaveTitle(/conformers-恢复副本/)
     expect(await web.evaluate(() => window.ketcher!.getKet())).toContain('挂起前批注')
     await web.evaluate(async () => {
       const edited = JSON.parse(await window.ketcher!.getKet())

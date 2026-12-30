@@ -1,8 +1,8 @@
+type Ketcher = NonNullable<Window['ketcher']>
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EditorAdapter } from '../../packages/core/src/ketcher/editorAdapter'
 import { contextMenuGroups } from '../../packages/core/src/services/contextMenu/menuSchema'
 import { editorService } from '../../packages/core/src/ketcher/editorService'
-import type { Ketcher } from 'ketcher-core'
 
 beforeEach(() => {
   vi.stubGlobal('window', {})

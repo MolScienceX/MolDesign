@@ -111,7 +111,7 @@ test('T06 marks persist through .mold save and reopen', async ({}, testInfo) => 
   }
   await page.getByRole('button', { name: '菜单' }).click()
   await page.locator('.menu-primary').getByRole('button', { name: '文件 ▸', exact: true }).click()
-  await page.locator('.full-menu-popup').getByRole('button', { name: /^打开/ }).click()
+  await page.locator('.full-menu-popup').getByRole('button', { name: /^打开(?:\s|$)/ }).click()
   await expect(page).toHaveTitle('t06-marks.mold - 分子设计（MolDesign）')
   await expect(page.locator('.mold-charge-circle')).toHaveCount(1)
   await expect(page.locator('.mold-lone-pair')).toHaveCount(2)

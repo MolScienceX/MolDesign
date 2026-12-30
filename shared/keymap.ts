@@ -1,9 +1,10 @@
-export type KeyPlatform = 'windows' | 'macOS' | 'web'
+export type KeyPlatform = 'windows' | 'linux' | 'macOS' | 'web'
 export type KeyScope = 'global' | 'canvas' | 'system'
 
 export interface KeyBinding {
   commandId: string
   windows: string | null
+  linux: string | null
   macOS: string | null
   web: string | null
   scope: KeyScope
@@ -20,7 +21,8 @@ function binding(
   textInput = false,
   extraCodes?: string[],
 ): KeyBinding {
-  return { commandId, windows, macOS, web, scope, textInput, ...(extraCodes ? { extraCodes } : {}) }
+  const linux = commandId === 'edit.copyOffice' || commandId === 'edit.copy' ? web : windows
+  return { commandId, windows, linux, macOS, web, scope, textInput, ...(extraCodes ? { extraCodes } : {}) }
 }
 
 export const KEYMAP: KeyBinding[] = [

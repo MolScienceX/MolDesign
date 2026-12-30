@@ -2,9 +2,11 @@ import { DocumentHistory } from './documentHistory'
 import { LEGACY_DOCUMENT_STYLE, builtInDocumentStyle, pickDocumentStyle, type DocumentStyle } from '../../../../../shared/preferences'
 import { getPlatform } from '../../platform'
 import type { AtomLabelStyle, ColorOverrideMap, EntityRef, HighlightData } from '../../ketcher/editorAdapter'
-import type { BracketObject } from './graphics'
+import { clonePlate, type BracketObject, type EquipmentObject, type PlateObject } from './graphics'
 import { editorService } from '../../ketcher/editorService'
 import { cloneBrackets, documentStore, emit, markDirty, withSuppressedChanges } from './documentStore'
+import type { MoldPluginData } from './mold/pluginData'
+import type { AlignedPresentation } from './presentationIds'
 
 const startupDocumentStyle = documentStore.documentStyle
 
@@ -92,13 +94,32 @@ export function applyDocumentPresentation(): void {
   }
 }
 
-export function setDocumentPresentation(style?: DocumentStyle, styling?: ColorOverrideMap, highlights?: HighlightData[], brackets?: BracketObject[]): void {
-  documentStore.documentStyle = style ?? { showStereoFlags: false }
-  documentStore.colorOverrides = styling ?? emptyColorOverrides()
-  documentStore.highlightData = highlights ?? []
-  documentStore.bracketObjects = brackets?.map((bracket) => ({ ...bracket })) ?? []
+interface LoadedDocumentPresentation {
+  style?: DocumentStyle
+  styling?: ColorOverrideMap
+  highlights?: HighlightData[]
+  brackets?: readonly BracketObject[]
+  plates?: readonly PlateObject[]
+  equipment?: readonly EquipmentObject[]
+  pluginData?: readonly MoldPluginData[]
+}
+
+/** Replace the active document's presentation after its structure has been loaded. */
+export function loadDocumentPresentation(source: LoadedDocumentPresentation, aligned?: AlignedPresentation): void {
+  documentStore.documentStyle = source.style ?? { showStereoFlags: false }
+  documentStore.colorOverrides = aligned?.overrides ?? source.styling ?? emptyColorOverrides()
+  documentStore.highlightData = aligned?.highlights ?? source.highlights ?? []
+  documentStore.bracketObjects = source.brackets?.map((bracket) => ({ ...bracket })) ?? []
+  documentStore.plateObjects = source.plates?.map(clonePlate) ?? []
+  documentStore.equipmentObjects = source.equipment?.map((item) => ({ ...item })) ?? []
+  documentStore.pluginData = source.pluginData ?? []
   documentStore.history = new DocumentHistory()
   applyDocumentPresentation()
+}
+
+export function setDocumentPresentation(style?: DocumentStyle, styling?: ColorOverrideMap, highlights?: HighlightData[], brackets?: BracketObject[]): void {
+  const { plateObjects, equipmentObjects, pluginData } = documentStore
+  loadDocumentPresentation({ style, styling, highlights, brackets, plates: plateObjects, equipment: equipmentObjects, pluginData })
   emit()
 }
 

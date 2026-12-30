@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { BaseWindow } from 'electron'
+import { dialog, type BaseWindow } from 'electron'
 
 const mocks = vi.hoisted(() => ({
   runOfficeProcess: vi.fn(),
@@ -68,5 +68,25 @@ describe.skipIf(process.platform !== 'win32')('showSaveFileDialog', () => {
 
     const payload = mocks.runOfficeProcess.mock.calls[0][2] as { OwnerHandle: string }
     expect(payload.OwnerHandle).toBe('12345')
+  })
+})
+
+describe('Linux native path confirmation', () => {
+  const filter = { name: 'V2000', extensions: ['mol'] }
+  it('never authorizes a different path by silently appending a suffix', async () => {
+    const save = vi.mocked(dialog.showSaveDialog)
+    save.mockResolvedValueOnce({ canceled: false, filePath: '/d/sample' })
+      .mockResolvedValueOnce({ canceled: true, filePath: '' })
+    const { linuxSaveDialog } = await import('../../shells/electron/main/nativeDialogService')
+    expect(await linuxSaveDialog(null, 'sample.mol', [filter])).toBeNull()
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ defaultPath: '/d/sample.mol' }))
+    save.mockResolvedValueOnce({ canceled: false, filePath: '/d/a.MOL' })
+    expect(await linuxSaveDialog(null, 'a.mol', [filter])).toEqual({ path: '/d/a.MOL', formatIndex: 0 })
+  })
+
+  it('refuses ambiguous or missing native filters', async () => {
+    const { linuxSaveDialog } = await import('../../shells/electron/main/nativeDialogService')
+    await expect(linuxSaveDialog(null, 'x', [filter, filter])).rejects.toThrow()
+    await expect(linuxSaveDialog(null, 'x', [])).rejects.toThrow()
   })
 })

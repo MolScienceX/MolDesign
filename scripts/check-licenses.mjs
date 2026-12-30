@@ -57,10 +57,10 @@ const EXTRA_EVIDENCE = [
   { id: 'fonts', note: 'Noto 字体（OFL）', files: ['packages/core/src/assets/fonts/OFL.txt'] },
 ]
 
-const NMR_DATA_README = 'packages/core/src/public/nmr-data/README.md'
+const NMR_DATA_README = 'packages/MolSpect-NMR-offline/nmr-data/README.md'
 
-/** 与 HOSE JSON 同目录的许可全文：随 publicDir 进入桌面与 Web 两个构建（不走 extraResources）。 */
-const NMR_DATA_LICENSE_IN_PUBLIC = 'packages/core/src/public/nmr-data/NMRShiftDB-DATA-LICENSE.txt'
+/** 与 HOSE JSON 同目录的许可全文：随独立包进入桌面与 Web 构建。 */
+const NMR_DATA_LICENSE_IN_PACKAGE = 'packages/MolSpect-NMR-offline/nmr-data/NMRShiftDB-DATA-LICENSE.txt'
 
 function read(relativePath) {
   return readFileSync(path.join(root, relativePath), 'utf8')
@@ -123,7 +123,7 @@ if (!existsSync(path.join(root, NMR_DATA_README))) {
 }
 
 // HOSE 数据许可全文必须同时存在于 public（随两个构建）与 build（进安装包 licenses/）
-for (const file of [NMR_DATA_LICENSE_IN_PUBLIC, 'build/NMRShiftDB-DATA-LICENSE.txt']) {
+for (const file of [NMR_DATA_LICENSE_IN_PACKAGE, 'build/NMRShiftDB-DATA-LICENSE.txt']) {
   if (!existsSync(path.join(root, file))) {
     problems.push(`缺少 nmrshiftdb2 数据许可全文：${file}`)
   } else if (statSync(path.join(root, file)).size === 0) {

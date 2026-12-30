@@ -1,3 +1,4 @@
+import { matchesInstance } from '../../ketcher/sessionOperations'
 import { editorService } from '../../ketcher/editorService'
 import { documentStore } from './documentStore'
 
@@ -6,7 +7,7 @@ function reactionTarget() {
   const editor = editorService.get()
   const session = documentStore.editorSessions.get(activeTabId)
   if (!editor) throw new Error('编辑器尚未初始化完成，请稍后重试。')
-  if (!session || session.adapter.ketcher !== editor || documentStore.boundEditorTabId !== activeTabId) {
+  if (!session || !matchesInstance(session.adapter, editor) || documentStore.boundEditorTabId !== activeTabId) {
     throw new Error('编辑器会话尚未就绪，请稍后重试。')
   }
   const sessionRevision = session.revision

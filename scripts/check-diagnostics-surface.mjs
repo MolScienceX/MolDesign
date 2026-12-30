@@ -20,6 +20,8 @@ export const DIAGNOSTIC_MARKERS = [
   'MOLDESIGN_DIAGNOSTICS',
   // B7-09B-R2：核磁结果窗转换延迟只在诊断构建可注入，生产 Web/桌面渲染不得含该入口。
   '__MOLDESIGN_DIAG_NMR_CONVERT_DELAY__',
+  '__MOLDESIGN_DIAG_FORMULA__',
+  'MD_TEST_TRUST_',
   '测试注入：OLE 服务不可用',
 ]
 
@@ -71,6 +73,10 @@ function scan(files, expectation, missingHint) {
     }
     const text = readFileSync(absolute, 'utf8')
     const found = findDiagnosticMarkers(text)
+    const daily = process.env.MOLDESIGN_PLUGIN_TEST_KEY
+    const backup = process.env.MOLDESIGN_PLUGIN_TEST_BACKUP_KEY
+    if (daily && text.includes(daily)) found.push('plugin test public key')
+    if (backup && text.includes(backup)) found.push('plugin backup test public key')
     if (expectation === 'absent' && text.includes('dist-test/main/')) problems.push(relative + ' 引用了诊断入口')
     if (expectation === 'absent' && found.length > 0) {
       problems.push(`${relative} 仍包含诊断标记：${found.join(', ')}`)
@@ -115,8 +121,8 @@ function diagnosticsProblems() {
   }
   // 渲染资源可能拆成多个 chunk：只要任一 chunk 保留入口即可。
   const text = rendererFiles.map((relative) => readFileSync(path.join(root, relative), 'utf8')).join('\n')
-  if (!text.includes('__MOLDESIGN_DIAG_NMR_CONVERT_DELAY__')) {
-    problems.push('dist-test/renderer 缺少预期诊断标记：__MOLDESIGN_DIAG_NMR_CONVERT_DELAY__')
+  for (const marker of ['__MOLDESIGN_DIAG_NMR_CONVERT_DELAY__', '__MOLDESIGN_DIAG_FORMULA__']) {
+    if (!text.includes(marker)) problems.push('dist-test/renderer 缺少预期诊断标记：' + marker)
   }
   return problems
 }

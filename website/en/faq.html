@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="How to install MolDesign on Windows, find templates, use keyboard shortcuts and edit structures in Office and WPS.">
+  <meta name="description" content="Help with Windows installation, lab equipment, structure templates, custom shortcuts, NMR plugins and editable drawings in Office and WPS.">
   <title>FAQ · MolDesign</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='white'/%3E%3Cpath d='M22 15h19q5 0 2 5l-9 16q-2.5 4-5 0l-10-16q-3-5 3-5M4 44l10-17q2-4 5 0l9 17q2 5-3 5H7q-5 0-3-5M37 44l9-17q2-4 5 0l10 17q2 5-3 5H40q-5 0-3-5' fill='black'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../assets/css/style.css">
@@ -84,9 +84,10 @@
         <details id="install" open>
           <summary><b aria-hidden="true">01</b><span>What if Windows asks for administrator permission?</span><i aria-hidden="true"></i></summary>
           <div class="answer">
+            <p>These steps apply to 64-bit Windows 10 and 11. The macOS and Linux editions are in development.</p>
             <ol>
               <li><a href="index.html#download">Download MolDesign from the official site</a>. Save your work and close MolDesign, Word, PowerPoint and WPS.</li>
-              <li>In Downloads, right-click <span class="filename">MolDesign-1.12.6-x64.exe</span> and select <strong>Run as administrator</strong>.</li>
+              <li>In Downloads, right-click <span class="filename">MolDesign-1.12.8-x64.exe</span> and select <strong>Run as administrator</strong>.</li>
               <li>If Windows asks to allow changes to your device, check the file name and source. Select <strong>Yes</strong> only if you trust the installer, then follow the setup instructions.</li>
             </ol>
             <p class="note">On a managed computer, ask your IT administrator for help. If Windows warns that the file may be unsafe or blocks it, stop and verify the source. Leave security protections enabled.</p>
@@ -96,8 +97,8 @@
         <details id="templates">
           <summary><b aria-hidden="true">02</b><span>Which templates are available, and where can I find them?</span><i aria-hidden="true"></i></summary>
           <div class="answer">
-            <p><strong>279 structure templates in 15 categories</strong> include aromatics, heterocycles, amino acids, sugars and nucleobases. Click <strong>SL</strong> on the left toolbar, type “benz”, choose Benzene and click the canvas to place it.</p>
-            <p><strong>30 pieces of lab equipment</strong> are available separately. Press and hold the <strong>TLC</strong> icon next to SL, then choose Chemical equipment to find beakers, conical flasks, condensers and more. A short click on TLC lets you draw a thin-layer chromatography plate.</p>
+            <p><strong>399 structure templates in 25 categories</strong> include aromatics, heterocycles, amino acids, sugars and nucleobases. Click <strong>SL</strong> on the left toolbar, type “benz”, choose Benzene and click the canvas to place it.</p>
+            <p><strong>54 pieces of lab equipment</strong> are available separately. Press and hold the <strong>TLC</strong> icon next to SL, then choose Chemical equipment to find beakers, conical flasks, condensers and more. A short click on TLC lets you draw a thin-layer chromatography plate.</p>
             <p>To reuse a fragment, select it and right-click the selection to save it to your template library.</p>
             <div class="further"><a href="../guide/en/index.html#catalog">Full index<span aria-hidden="true">→</span></a> <a href="../guide/en/index.html#templates">Structure templates<span aria-hidden="true">→</span></a> <a href="../guide/en/index.html#equipment">Lab equipment<span aria-hidden="true">→</span></a> <a href="../guide/en/index.html#tlc">TLC plates<span aria-hidden="true">→</span></a></div>
           </div>
@@ -105,7 +106,8 @@
         <details id="shortcuts">
           <summary><b aria-hidden="true">03</b><span>Which keyboard shortcuts should I learn first?</span><i aria-hidden="true"></i></summary>
           <div class="answer">
-            <p>Open <strong>Menu → Help → Keyboard shortcuts</strong> for the full list. Press the keys joined by a plus sign together.</p>
+            <p>To change a drawing shortcut, open Help → Keyboard shortcuts. Choose Canvas, Atom or Bond, click a binding, press a key and resolve any conflicts before selecting Save shortcuts.</p>
+            <p>Press the keys joined by a plus sign together.</p>
             <dl class="keylist">
               <div><dt>New</dt><dd><kbd>Ctrl+N</kbd></dd></div>
               <div><dt>Open</dt><dd><kbd>Ctrl+O</kbd></dd></div>
@@ -135,6 +137,14 @@
             </ol>
             <p class="note">A pasted picture cannot be edited as a molecule. Copy the original structure again and make sure MolDesign is installed on the computer you use for editing.</p>
             <div class="further"><a href="../guide/en/index.html#office">Word<span aria-hidden="true">→</span></a> <a href="../guide/en/index.html#powerpoint">PowerPoint<span aria-hidden="true">→</span></a> <a href="../guide/en/index.html#wps">WPS<span aria-hidden="true">→</span></a> <a href="../guide/en/index.html#officefix">Troubleshooting<span aria-hidden="true">→</span></a></div>
+          </div>
+        </details>
+        <details id="plugins">
+          <summary><b aria-hidden="true">05</b><span>Why is NMR prediction unavailable?</span><i aria-hidden="true"></i></summary>
+          <div class="answer">
+            <p>Open Menu → Plugins and select MolSpect-NMR-offline under Manage plugins. Select Enable if disabled. If uninstalled, reinstall the plugin before choosing a nucleus under Analysis.</p>
+            <p>Install template plugin adds structures to your library. Use the NMR plugin’s own dialog to install or repair it.</p>
+            <div class="further"><a href="../guide/en/index.html#plugins">Manage and restore plugins<span aria-hidden="true">→</span></a></div>
           </div>
         </details>
       </div>

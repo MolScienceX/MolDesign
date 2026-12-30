@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { unzipSync, strFromU8 } from 'fflate'
-import { launchApp, closeApps, waitForTabEditor } from './helpers'
+import { launchApp, closeApps, waitForTabEditor, closeTab } from './helpers'
 import { openStyleSettings, exportSvg, saveMold, openFile } from './helpers/documentStyle'
 
 test.afterEach(closeApps)
@@ -156,7 +156,7 @@ test('F-048 图稿与单个大小分开，另存关闭重开及 SVG 不丢调整
   expect(JSON.stringify(labels)).toContain('"chargeScale":120')
   expect(JSON.stringify(labels)).toContain('"chargeOffset"')
   expect(JSON.parse(strFromU8(zip['manifest.json'])).extensions.style.chargeScale).toBe(125)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await expect(page).not.toHaveTitle(/charges\.mold/)
   await openFile(page, app, file)
   await expect(sign(page, 2)).toHaveAttribute('data-charge-scale', '120')
@@ -288,7 +288,7 @@ test('F-050 独立自由基与孤对电子分别缩放、移动及关闭重开',
   await saveMold(page, app, file)
   const styles = strFromU8(unzipSync(await readFile(file))['styling.json'])
   for (const {kind} of markers) expect(styles).toContain(kind + 'Offset')
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await openFile(page, app, file)
   expect((await position(page, 2)).radical).toBe(2)
   const svg = await exportSvg(page, app, info.outputPath('electrons.svg'))
@@ -353,7 +353,7 @@ test('F-056 同一原子的标记中心限于 0.75 键长，越界、折返、�
   const file = info.outputPath('bounded.mold')
   await saveMold(page, app, file)
   const { atomLabels } = JSON.parse(strFromU8(unzipSync(await readFile(file))['styling.json'])).colorOverrides[0]
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await openFile(page, app, file)
   const xml = await exportSvg(page, app, info.outputPath('bounded.svg'))
   for (const [id, kind] of cases) {

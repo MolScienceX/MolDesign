@@ -1,3 +1,4 @@
+import { drawingAction, drawingKey } from './drawingKeys'
 import { KEYMAP, type KeyBinding, type KeyPlatform } from '../../../../../shared/keymap'
 import { isComposingKeyboardEvent } from '../input/keyboardFocus'
 
@@ -6,6 +7,7 @@ export interface KeyboardMatchContext {
   textInput?: boolean
   modal?: boolean
   recovery?: boolean
+  skipDrawing?: boolean
 }
 
 function matchesShortcut(event: KeyboardEvent, shortcut: string, binding: KeyBinding): boolean {
@@ -29,5 +31,5 @@ export function matchKeyboardCommand(event: KeyboardEvent, context: KeyboardMatc
     const shortcut = binding[context.platform]
     if (shortcut && matchesShortcut(event, shortcut, binding)) return binding.commandId
   }
-  return null
+  return context.textInput || context.skipDrawing ? null : drawingAction('canvas', drawingKey(event)) ?? null
 }

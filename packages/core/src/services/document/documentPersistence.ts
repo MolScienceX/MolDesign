@@ -4,21 +4,32 @@ import { EDITOR_ENGINE_BASELINE_VERSION } from '../../ketcher/editorCompatibilit
 import { buildMoldContainer, moldBytesToBase64 } from './mold/moldContainer'
 import { isRecord } from './mold/manifest'
 import { encodeOleContainer } from '../office/oleContainer'
-import { getActiveAutosave } from './autosave'
+import { getActiveAutosave, retainActiveDraft } from './autosave'
 import { unsavedChangesService } from './unsavedChangesService'
 import { confirmService } from '../confirmService'
 import { emitShellEvent } from '../commands/shellEvents'
 import { editorService, type CanvasSnapshot } from '../../ketcher/editorService'
 import { alignToKet } from './presentationIds'
 import { getPlatform, getDocumentFiles } from '../../platform'
-import { assertEditorBoundToActiveTab, documentStore, syncDirty, updatePluginData } from './documentStore'
+import { assertEditorBoundToActiveTab, DocumentTargetOccupiedError, documentStore, enqueueCommand, reportCommandError, syncDirty, updatePluginData } from './documentStore'
 import { version as appVersion } from '../../../../../package.json'
 import { message } from '../../../../../shared/i18n'
 import type { DocumentStyle } from '../../../../../shared/preferences'
 import type { ColorOverrideMap, HighlightData } from '../../ketcher/editorAdapter'
 import type { BracketObject, EquipmentObject, PlateObject } from './graphics'
 
-import { pathReference, type DocumentReference } from '../../platform/documents'
+import { pathReference, type DocumentContent, type DocumentReference } from '../../platform/documents'
+import {
+  captureDocumentOrigin,
+  documentTabRecoverySource,
+  documentTabTarget,
+  findBoundDocumentTab,
+  findProtectedRecoverySource,
+  isActiveDocumentOrigin,
+  isDocumentEditorCurrent,
+  isDocumentOriginAlive,
+  type DocumentOperationOrigin,
+} from './documentFileTargets'
 
 export interface DocumentPresentationOverride {
   style?: DocumentStyle
@@ -155,6 +166,7 @@ export async function createMoldContainer(snapshotSvg?: string, sourceKet?: stri
 }
 
 type WritableDocumentFormat = 'mold' | ChemicalExportFormat
+type DocumentWriteCompletion = 'written' | 'download-started' | 'unconfirmed'
 
 const writableFormats = saveDocumentFormats.filter((definition): definition is typeof definition & { value: WritableDocumentFormat } =>
   definition.value !== 'svg' && definition.value !== 'png',
@@ -195,10 +207,6 @@ function confirmPluginLoss(title: string): Promise<boolean> {
   return confirmService.request({ title, message: `以下插件数据将被排除：\n${names.join('\n')}`, confirmLabel: '继续', cancelLabel: '取消' })
 }
 
-function currentReference(): DocumentReference | null {
-  return documentStore.documentRef ?? (documentStore.filePath ? pathReference(documentStore.filePath) : null)
-}
-
 function hasStoredDocument(): boolean {
   return Boolean(documentStore.documentRef || documentStore.filePath || documentStore.recoverySource || documentStore.oleSessionId)
 }
@@ -213,15 +221,93 @@ function sameTarget(target: DocumentReference, other: DocumentReference | string
   return other !== null && getDocumentFiles().same(target, typeof other === 'string' ? pathReference(other) : other)
 }
 
-export async function exportPlainMold(): Promise<boolean> {
+export interface DocumentWriteOptions {
+  /** 发起本次保存或导出的标签、历史对象和修订。缺失时在真正写入时取活动标签。 */
+  origin?: DocumentOperationOrigin | null
+  /** 副本导出不得覆盖发起标签自己的当前图稿；普通保存和另存可以写自己的目标。 */
+  rejectInitiatorBinding?: boolean
+  /** 保存必须仍处于实际发起标签；已取得内容的离屏导出可在原稿仍存在时完成。 */
+  requireActiveOrigin?: boolean
+}
+
+interface DocumentSaveWriteOptions extends DocumentWriteOptions {
+  /** 确认自定义文件端口返回的内容后才能推进保存点。 */
+  confirmSavedContent?: boolean
+}
+
+/** 副本导出在既有队列内完成；失败只经现有错误通道报一次并保留整窗脏状态。 */
+export function enqueueDocumentCopy(operation: () => Promise<boolean>): Promise<boolean> {
+  return enqueueCommand(async () => {
+    try {
+      return await operation()
+    } catch (error) {
+      reportCommandError(error)
+      return false
+    }
+  })
+}
+
+/**
+ * 统一文件写入入口。占用关系只取其它标签当前实际绑定的目标；发起标签自己的恢复来源
+ * 只保护它的原件，不占用文件。检查必须在编码、确认和最后一次等待之后执行。
+ */
+function assertDocumentWriteTarget(target: DocumentReference, options: DocumentWriteOptions): void {
+  const origin = options.origin === undefined ? captureDocumentOrigin() : options.origin
+  if (origin === null) {
+    // 已生成的工作区核磁成果不属于任何活动标签；只拒绝所有在用目标与任一恢复副本的原件。
+    const holder = findBoundDocumentTab(target)
+    if (holder) throw new DocumentTargetOccupiedError(target, holder)
+    if (findProtectedRecoverySource(target)) {
+      throw new Error(`目标文件“${target.displayName}”是恢复副本受保护的原件，请选择其他文件。`)
+    }
+    return
+  }
+  if (!isDocumentOriginAlive(origin)) throw new Error('发起保存或导出的图稿已关闭，已中止写入。')
+  if (options.requireActiveOrigin !== false && !isActiveDocumentOrigin(origin)) {
+    throw new Error('发起保存或导出的图稿已切换，已中止写入。')
+  }
+  if (sameTarget(target, documentTabRecoverySource(origin.tabId))) {
+    throw new Error('恢复内容请另存为新文件，以保留原件。')
+  }
+  if (options.rejectInitiatorBinding && sameTarget(target, documentTabTarget(origin.tabId))) {
+    throw new Error(message('format.export.ownTarget'))
+  }
+  const holder = findBoundDocumentTab(target, origin.tabId)
+  if (holder) throw new DocumentTargetOccupiedError(target, holder)
+}
+
+export async function writeDocumentFile(target: DocumentReference, payload: DocumentContent, options: DocumentSaveWriteOptions = {}): Promise<DocumentWriteCompletion> {
+  assertDocumentWriteTarget(target, options)
+  const platform = getPlatform()
+  const files = getDocumentFiles()
+  const pending = files.write(target, payload)
+  if (typeof pending?.then !== 'function') return 'unconfirmed'
+  await pending
+  // 当前 Web 壳只发起浏览器下载，返回不证明目标文件已经写入。
+  if (!platform.capabilities.fileSystem) return 'download-started'
+  if (platform.documents && options.confirmSavedContent) {
+    try {
+      const saved = await files.read(target)
+      if (saved.encoding !== payload.encoding || saved.content !== payload.content) return 'unconfirmed'
+    } catch {
+      // 已授予的引用不可回读时保留原绑定与保存点。
+      return 'unconfirmed'
+    }
+  }
+  return 'written'
+}
+
+export async function exportPlainMold(origin = captureDocumentOrigin()): Promise<boolean> {
   assertEditorBoundToActiveTab('导出二维副本')
+  if (!isActiveDocumentOrigin(origin)) throw new Error('导出的发起图稿已切换或关闭，已中止。')
   if (!documentStore.pluginData.length || !await confirmPluginLoss('导出纯二维副本')) return false
   const name = defaultFileNameFor('mold').replace(/\.mold$/i, '-二维.mold')
   const selection = await getDocumentFiles().chooseTarget(name, [{ name: '纯二维分子设计文档', extensions: ['mold'] }], 'append')
   if (!selection) return false
   const target = selection.ref
-  if (sameTarget(target, currentReference()) || sameTarget(target, documentStore.recoverySource)) throw new Error('请选择新的副本文件名')
-  await getDocumentFiles().write(target, { content: await createMoldContainer(undefined, undefined, undefined, []), encoding: 'base64' })
+  if (sameTarget(target, documentTabTarget(origin.tabId)) || sameTarget(target, documentTabRecoverySource(origin.tabId))) throw new Error('请选择新的副本文件名')
+  const content = await createMoldContainer(undefined, undefined, undefined, [])
+  await writeDocumentFile(target, { content, encoding: 'base64' }, { origin, rejectInitiatorBinding: true })
   return true
 }
 
@@ -267,7 +353,7 @@ function lossMessage(losses: FormatLoss[]): string {
   return message('format.loss.details').replace('{items}', () => items)
 }
 
-function formatMessage(key: string, format: ChemicalExportFormat): string {
+function formatMessage(key: string, format: WritableDocumentFormat): string {
   return message(key).replace('{format}', () => saveFormatLabel(format))
 }
 
@@ -278,10 +364,18 @@ export async function detachOleSession(): Promise<void> {
   await getPlatform().office!.closeOleSession(sessionId)
 }
 
-async function writeDocumentTo(target: DocumentReference, format: WritableDocumentFormat): Promise<void> {
-  if (sameTarget(target, documentStore.recoverySource)) throw new Error('恢复内容请另存为新文件，以保留原件。')
+async function writeDocumentTo(target: DocumentReference, format: WritableDocumentFormat, options: DocumentWriteOptions = {}): Promise<DocumentWriteCompletion> {
+  const origin = options.origin ?? captureDocumentOrigin()
+  if (!isActiveDocumentOrigin(origin)) throw new Error('发起保存的图稿已切换或关闭，已中止写入。')
+  if (sameTarget(target, documentTabRecoverySource(origin.tabId))) throw new Error('恢复内容请另存为新文件，以保留原件。')
   const content = await contentForFormat(format)
-  await getDocumentFiles().write(target, { content, encoding: formatDefinition(format).binary ? 'base64' : undefined })
+  const completion = await writeDocumentFile(target, { content, encoding: formatDefinition(format).binary ? 'base64' : undefined }, {
+    ...options, origin, confirmSavedContent: !options.rejectInitiatorBinding,
+  })
+  if (completion === 'unconfirmed') {
+    emitShellEvent('document:notice', { message: message('document.writeUnconfirmed') })
+  }
+  return completion
 }
 
 function bindReference(target: DocumentReference, format: WritableDocumentFormat): void {
@@ -303,16 +397,22 @@ async function bindSavedTarget(target: DocumentReference, revisionAtStart: numbe
   await recordSavedRevision(revisionAtStart)
 }
 
-async function saveMoldTo(target: DocumentReference): Promise<boolean> {
+async function saveMoldTo(target: DocumentReference, origin = captureDocumentOrigin()): Promise<DocumentWriteCompletion> {
   const revisionAtStart = documentStore.revision
   ensureDocumentIdentity()
-  await writeDocumentTo(target, 'mold')
+  const completion = await writeDocumentTo(target, 'mold', { origin })
+  if (completion === 'download-started') {
+    emitShellEvent('document:notice', { message: formatMessage('format.download.started', 'mold') })
+    return completion
+  }
+  if (completion === 'unconfirmed') return completion
+  if (!isActiveDocumentOrigin(origin)) throw new Error('保存已完成但发起图稿已切换，未更新绑定。')
   await bindSavedTarget(target, revisionAtStart)
-  return true
+  return completion
 }
 
-export async function exportCopyTo(target: DocumentReference, format: ChemicalExportFormat): Promise<boolean> {
-  if (sameTarget(target, currentReference())) throw new Error(message('format.export.ownTarget'))
+export async function exportCopyTo(target: DocumentReference, format: ChemicalExportFormat, origin = captureDocumentOrigin()): Promise<boolean> {
+  if (sameTarget(target, documentTabTarget(origin.tabId))) throw new Error(message('format.export.ownTarget'))
   const losses = describeFormatLoss(format)
   if (losses.length && !await confirmService.request({
     title: formatMessage('format.export.title', format),
@@ -321,18 +421,21 @@ export async function exportCopyTo(target: DocumentReference, format: ChemicalEx
     cancelLabel: message('format.cancel'),
   })) return false
 
-  await writeDocumentTo(target, format)
-  emitShellEvent('document:notice', { message: formatMessage('format.export.done', format) })
+  const completion = await writeDocumentTo(target, format, { origin, rejectInitiatorBinding: true })
+  if (completion === 'unconfirmed') return false
+  const notice = completion === 'download-started' ? 'format.download.started' : 'format.export.done'
+  emitShellEvent('document:notice', { message: formatMessage(notice, format) })
   return true
 }
 
-export async function exportCopy(format: ChemicalExportFormat): Promise<boolean> {
+export async function exportCopy(format: ChemicalExportFormat, origin = captureDocumentOrigin()): Promise<boolean> {
   assertEditorBoundToActiveTab('导出')
+  if (!isActiveDocumentOrigin(origin)) throw new Error('导出的发起图稿已切换或关闭，已中止。')
   const { extension } = formatDefinition(format)
   const selection = await getDocumentFiles().chooseTarget(
     defaultFileNameFor(format), [{ name: saveFormatLabel(format), extensions: [extension] }], 'append',
   )
-  return selection ? exportCopyTo(selection.ref, format) : false
+  return selection ? exportCopyTo(selection.ref, format, origin) : false
 }
 
 export function createOleDocumentContainer(
@@ -378,28 +481,37 @@ async function writableTarget(ref: DocumentReference, format: WritableDocumentFo
   return selection?.ref ?? null
 }
 
-async function saveExchangeDocument(ref: DocumentReference, format: ChemicalExportFormat): Promise<boolean> {
+async function saveExchangeDocument(ref: DocumentReference, format: ChemicalExportFormat, origin = captureDocumentOrigin()): Promise<boolean> {
+  if (!isActiveDocumentOrigin(origin)) throw new Error('保存的发起图稿已切换或关闭，已中止。')
   const losses = describeFormatLoss(format)
   const lossy = losses.length > 0
   if (lossy) {
+    const writeLabel = getPlatform().capabilities.fileSystem ? 'format.save.writeBack' : 'format.download.copy'
     const choice = await confirmService.choose({
       title: formatMessage('format.save.lossTitle', format),
       message: lossMessage(losses),
       options: [
         { id: 'mold', label: message('format.save.asMold'), primary: true },
-        { id: 'write', label: formatMessage('format.save.writeBack', format) },
+        { id: 'write', label: formatMessage(writeLabel, format) },
         { id: 'cancel', label: message('format.cancel') },
       ],
     })
-    if (choice === 'mold') return saveDocumentAs('mold', true)
+    if (choice === 'mold') return saveDocumentAs('mold', true, origin)
     if (choice !== 'write') return false
   }
 
   const target = await writableTarget(ref, format)
   if (!target) return false
   if (lossy && !sameTarget(target, ref)) throw new Error(message('format.save.originalTarget'))
+  if (!isActiveDocumentOrigin(origin)) throw new Error('保存的发起图稿已切换或关闭，已中止。')
   const revisionAtStart = documentStore.revision
-  await writeDocumentTo(target, format)
+  const completion = await writeDocumentTo(target, format, { origin })
+  if (completion === 'download-started') {
+    emitShellEvent('document:notice', { message: formatMessage('format.download.started', format) })
+    return true
+  }
+  if (completion === 'unconfirmed') return false
+  if (!isActiveDocumentOrigin(origin)) throw new Error('保存已完成但发起图稿已切换，未更新状态。')
   if (lossy) {
     documentStore.history.invalidateSavePoint()
     documentStore.dirty = true
@@ -412,8 +524,9 @@ async function saveExchangeDocument(ref: DocumentReference, format: ChemicalExpo
   return true
 }
 
-export async function saveDocument({ leavingDocument = false } = {}): Promise<boolean> {
+export async function saveDocument({ leavingDocument = false, origin = captureDocumentOrigin() }: { leavingDocument?: boolean; origin?: DocumentOperationOrigin } = {}): Promise<boolean> {
   assertEditorBoundToActiveTab('保存')
+  if (!isActiveDocumentOrigin(origin)) throw new Error('保存的发起图稿已切换或关闭，已中止。')
   if (documentStore.oleSessionId && !documentStore.recoverySource) {
     if (!documentStore.dirty) return true
     if (!leavingDocument) throw new Error(message('office.saveWhenClosing'))
@@ -421,17 +534,19 @@ export async function saveDocument({ leavingDocument = false } = {}): Promise<bo
   }
   const { documentFormat } = documentStore
   if ((documentStore.pluginData.length && documentFormat !== 'mold') || documentFormat === 'svg' || documentFormat === 'png') {
-    return saveDocumentAs('mold', true)
+    return saveDocumentAs('mold', true, origin)
   }
-  const ref = currentReference()
-  if (!ref) return saveDocumentAs('mold', true)
-  if (documentFormat !== 'mold') return saveExchangeDocument(ref, documentFormat)
+  const ref = documentTabTarget(origin.tabId)
+  if (!ref) return saveDocumentAs('mold', true, origin)
+  if (documentFormat !== 'mold') return saveExchangeDocument(ref, documentFormat, origin)
   const target = await writableTarget(ref, 'mold')
-  return target ? saveMoldTo(target) : false
+  if (!target) return false
+  return await saveMoldTo(target, origin) !== 'unconfirmed'
 }
 
-export async function saveDocumentAs(preferredFormat: 'mold' = 'mold', nativeOnly = false): Promise<boolean> {
+export async function saveDocumentAs(preferredFormat: 'mold' = 'mold', nativeOnly = false, origin = captureDocumentOrigin()): Promise<boolean> {
   assertEditorBoundToActiveTab('另存为')
+  if (!isActiveDocumentOrigin(origin)) throw new Error('另存为的发起图稿已切换或关闭，已中止。')
   const availableFormats = nativeOnly ? [formatDefinition('mold')] : writableFormats
   const selection = await getDocumentFiles().chooseTarget(
     defaultFileNameFor(preferredFormat),
@@ -442,18 +557,33 @@ export async function saveDocumentAs(preferredFormat: 'mold' = 'mold', nativeOnl
     await syncDirty()
     return false
   }
+  if (!isActiveDocumentOrigin(origin)) throw new Error('另存为的发起图稿已切换或关闭，已中止。')
   const selectedFormat = availableFormats[selection.formatIndex]
   if (!selectedFormat) throw new Error('系统保存对话框返回了不支持的文件类型')
-  if (selectedFormat.value !== 'mold') return exportCopyTo(selection.ref, selectedFormat.value)
-  await saveMoldTo(selection.ref)
-  await detachOleSession()
-  return true
+  if (selectedFormat.value !== 'mold') return exportCopyTo(selection.ref, selectedFormat.value, origin)
+  const completion = await saveMoldTo(selection.ref, origin)
+  if (completion === 'written') await detachOleSession()
+  return completion !== 'unconfirmed'
 }
 
-export async function confirmUnsaved(): Promise<boolean> {
+/** A retained revision must still be current when the caller actually closes the tab. */
+export async function confirmUnsaved(): Promise<boolean | DocumentOperationOrigin> {
   if (!documentStore.dirty) return true
-  const choice = await unsavedChangesService.request()
+  const canRetain = !getPlatform().capabilities.fileSystem
+  const origin = captureDocumentOrigin()
+  const choice = canRetain ? await unsavedChangesService.request('download') : await unsavedChangesService.request()
   if (choice === 'cancel') return false
   if (choice === 'discard') return true
-  return await saveDocument({ leavingDocument: true }) && !documentStore.dirty
+  if (choice === 'retain') {
+    if (!canRetain || !isActiveDocumentOrigin(origin) || !isDocumentEditorCurrent(origin)) return false
+    const snapshot = captureDocumentOrigin()
+    try {
+      if (await retainActiveDraft()) return snapshot
+      emitShellEvent('document:notice', { message: message('retained.draftChanged') })
+    } catch (error) {
+      reportCommandError(error, message('retained.keepFailed'))
+    }
+    return false
+  }
+  return await saveDocument({ leavingDocument: true, origin }) && !documentStore.dirty
 }

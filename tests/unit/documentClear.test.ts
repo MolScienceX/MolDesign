@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Atom, Struct, Vec2 } from 'ketcher-core'
 
 const mocks = vi.hoisted(() => ({
   struct: vi.fn(),
@@ -20,31 +19,15 @@ vi.mock('../../packages/core/src/ketcher/editorService', () => ({
   },
 }))
 
-vi.mock('ketcher-core', () => {
-  class FakePool<T> {
-    private items = new Map<number, T>()
-    private nextId = 0
-    add(item: T): number { const id = this.nextId++; this.items.set(id, item); return id }
-    values(): IterableIterator<T> { return this.items.values() }
+class Struct {
+  atoms = new Set<{ label: string }>()
+  isBlank() { return this.atoms.size === 0 }
+  clone() {
+    const copy = new Struct()
+    for (const atom of this.atoms) copy.atoms.add({ ...atom })
+    return copy
   }
-  class FakeStruct {
-    atoms = new FakePool<{ label: string }>()
-    isBlank(): boolean { return [...this.atoms.values()].length === 0 }
-    clone(): FakeStruct {
-      const copy = new FakeStruct()
-      for (const atom of this.atoms.values()) copy.atoms.add({ ...atom })
-      return copy
-    }
-  }
-  return {
-    Struct: FakeStruct,
-    Atom: class {
-      label: string
-      constructor(params: { label: string }) { this.label = params.label }
-    },
-    Vec2: class {},
-  }
-})
+}
 
 vi.mock('../../packages/core/src/platform', () => ({
   getPlatform: () => ({ window: { setDirty: mocks.setDirty } }),
@@ -67,9 +50,9 @@ const pluginSample: MoldPluginData[] = [{
 /** CCO：两个碳一个氧，与 E2E 用例同形。 */
 function ccoStruct(): Struct {
   const struct = mocks.emptyStruct() as Struct
-  struct.atoms.add(new Atom({ label: 'C' }))
-  struct.atoms.add(new Atom({ label: 'C' }))
-  struct.atoms.add(new Atom({ label: 'O' }))
+  struct.atoms.add({ label: 'C' })
+  struct.atoms.add({ label: 'C' })
+  struct.atoms.add({ label: 'O' })
   return struct
 }
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="了解 MolDesign 的反应式填色、文档内编辑、核磁预测、薄层色谱、同位素分析、文件兼容和结构透视，观看七段实机演示。">
+  <meta name="description" content="看 11 段 MolDesign 功能实录，学习绘制实验仪器、使用分子模板、设置快捷键、管理插件和预测核磁谱。">
   <title>功能简介 · 分子设计 MolDesign</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='white'/%3E%3Cpath d='M22 15h19q5 0 2 5l-9 16q-2.5 4-5 0l-10-16q-3-5 3-5M4 44l10-17q2-4 5 0l9 17q2 5-3 5H7q-5 0-3-5M37 44l9-17q2-4 5 0l10 17q2 5-3 5H40q-5 0-3-5' fill='black'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -62,6 +62,10 @@
           <a href="#isotopes" data-section="isotopes"><span>05</span>同位素分析<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
           <a href="#chemdraw" data-section="chemdraw"><span>06</span>ChemDraw 文件<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
           <a href="#perspective" data-section="perspective"><span>07</span>结构透视<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#equipment" data-section="equipment"><span>08</span>实验仪器<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#templates" data-section="templates"><span>09</span>分子模板<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#keys" data-section="keys"><span>10</span>自定义快捷键<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          <a href="#plugins" data-section="plugins"><span>11</span>插件管理<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
         </nav>
         <div class="picker" hidden>
           <label><select aria-label="选择功能">
@@ -72,6 +76,10 @@
             <option value="isotopes">05　同位素分析</option>
             <option value="chemdraw">06　ChemDraw 文件</option>
             <option value="perspective">07　结构透视</option>
+            <option value="equipment">08　实验仪器</option>
+            <option value="templates">09　分子模板</option>
+            <option value="keys">10　自定义快捷键</option>
+            <option value="plugins">11　插件管理</option>
           </select><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 6 6 6 6-6"/></svg></label>
           <button type="button" data-step="-1" aria-label="上一项"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
           <button type="button" data-step="1" aria-label="下一项"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
@@ -145,6 +153,42 @@
             <a class="lesson-link" href="guide/index.html#perspective">查看图文步骤<span aria-hidden="true">→</span></a>
           </div>
         </section>
+        <section class="feature" data-recording="web" id="equipment" aria-labelledby="equipment-title">
+          <div class="preview"><img src="images/zh-equipment.png" width="1280" height="800" alt="实验仪器 · MolDesign 1.12.8"></div>
+          <h2 id="equipment-title">把布氏漏斗拖到画布上</h2>
+          <p>长按 TLC 打开实验模板，在 54 件化学器材中搜索“布氏”。把漏斗拖到画布上，调整大小和角度，再配上抽滤瓶。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/equipment.mp4" aria-label="观看实录，实验仪器"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:12</span></a>
+            <a class="lesson-link" href="guide/index.html#equipment">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="feature" data-recording="web" id="templates" aria-labelledby="templates-title">
+          <div class="preview"><img src="images/zh-templates.png" width="1280" height="800" alt="分子模板 · MolDesign 1.12.8"></div>
+          <h2 id="templates-title">从咖啡因模板开始画</h2>
+          <p>单击 SL，在 25 类、399 个内置结构模板中查找咖啡因。确认预览后单击画布，放下的结构可以继续改键、换原子。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/templates.mp4" aria-label="观看实录，分子模板"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:10</span></a>
+            <a class="lesson-link" href="guide/index.html#templates">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="feature" data-recording="web" id="keys" aria-labelledby="keys-title">
+          <div class="preview"><img src="images/zh-keys.png" width="1280" height="800" alt="自定义快捷键 · MolDesign 1.12.8"></div>
+          <h2 id="keys-title">给单键工具换个按键</h2>
+          <p>画布工具、原子和化学键各有一套快捷键。试着把单键改成 E，看看它和哪个工具冲突，再换成空闲的 R，保存后回画布试用。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/keys.mp4" aria-label="观看实录，自定义快捷键"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:16</span></a>
+            <a class="lesson-link" href="guide/index.html#keys">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section class="feature" data-recording="web" id="plugins" aria-labelledby="plugins-title">
+          <div class="preview"><img src="images/zh-plugins.png" width="1280" height="800" alt="插件管理 · MolDesign 1.12.8"></div>
+          <h2 id="plugins-title">按需启用离线核磁预测</h2>
+          <p>打开「插件管理」，查看 MolSpect-NMR-offline 正在执行的计算、打开的结果窗和导出任务。暂时不用时可以停用，需要预测时再启用。</p>
+          <div class="feature-actions">
+            <a class="watch" href="media/zh/plugins.mp4" aria-label="观看实录，插件管理"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M10 7.9v8.2l6.5-4.1Z" fill="currentColor" stroke="none"/></svg>观看实录 <span>00:12</span></a>
+            <a class="lesson-link" href="guide/index.html#plugins">查看图文步骤<span aria-hidden="true">→</span></a>
+          </div>
+        </section>
       </div>
     </main>
     <footer>
@@ -156,6 +200,7 @@
     <div class="video-heading"><strong id="demo-title">功能简介</strong><form method="dialog"><button autofocus aria-label="关闭演示"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form></div>
     <video playsinline muted controls preload="none" aria-labelledby="demo-title"></video>
     <p class="credit" data-source="nmr" hidden>核磁预测数据来自 <a href="https://www.nmrshiftdb.org/" target="_blank" rel="noopener noreferrer">nmrshiftdb2</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/MolScienceX/MolDesign/blob/v1.12.5/build/NMRShiftDB-DATA-LICENSE.txt">nmrshiftdb2 Database License</a></p>
+    <p class="credit" data-source="web" hidden>MolDesign 1.12.8 网页版实录</p>
   </dialog>
 </body>
 </html>

@@ -150,9 +150,18 @@ function requireExactKeys(record: UnknownRecord, required: readonly string[], op
   }
 }
 
+export function ed25519Key(publicKey: string) {
+  if (!isPublicKeyBase64(publicKey)) throw new TypeError('Invalid Ed25519 key')
+  return createPublicKey({ key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(publicKey, 'base64')]), format: 'der', type: 'spki' })
+}
+
+export function authenticBytes(key: KeyObject, data: Uint8Array, signature: Uint8Array) {
+  return key.asymmetricKeyType === 'ed25519' && signature.length === 64 && verify(null, data, key, signature)
+}
+
 function pinnedKey(expected: UpdateExpectation): { key: KeyObject; fingerprint: string } {
   if (!isPublicKeyBase64(expected.publicKey)) throw new TypeError('预置公钥必须是 32 字节原始 Ed25519 公钥的 base64')
-  const key = createPublicKey({ key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(expected.publicKey, 'base64')]), format: 'der', type: 'spki' })
+  const key = ed25519Key(expected.publicKey)
   if (key.asymmetricKeyType !== 'ed25519') throw new TypeError('预置公钥不是 Ed25519 公钥')
   return { key, fingerprint: ed25519PublicKeyFingerprint(expected.publicKey) }
 }
@@ -279,7 +288,7 @@ export class VerifiedUpdate {
     const signatureBytes = parseSignature(signature)
     let authentic = false
     try {
-      authentic = verify(null, manifest, key, signatureBytes)
+      authentic = authenticBytes(key, manifest, signatureBytes)
     } catch {
       authentic = false
     }

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Atom, Bond, FormatterFactory, KetSerializer, RxnArrow, RxnArrowMode, Struct, Vec2, type Ketcher } from 'ketcher-core'
+import { fixture, delayFixtureParsing } from '../../packages/core/src/ketcher/testFixtures'
+type Ketcher = NonNullable<Window['ketcher']>
+type Struct = ReturnType<typeof fixture.empty>
 
 const mocks = vi.hoisted(() => ({
   editor: {
@@ -72,11 +74,11 @@ beforeEach(() => {
   mocks.editor.get.mockReturnValue({ containsReaction: mocks.containsReaction })
   mocks.editor.hasSelection.mockReturnValue(true)
   const ketForTest = () => {
-    const struct = new Struct()
+    const struct = fixture.empty()
     if (mocks.containsReaction()) {
-      struct.rxnArrows.add(new RxnArrow({ mode: RxnArrowMode.OpenAngle, pos: [new Vec2(0, 0), new Vec2(1, 0)] }))
+      struct.rxnArrows.add(fixture.arrow(0, 1))
     }
-    return new KetSerializer().serialize(struct)
+    return fixture.serialize(struct)
   }
   mocks.editor.getKet.mockImplementation(async () => ketForTest())
   mocks.editor.getSelectionKet.mockImplementation(async () => ketForTest())
@@ -131,15 +133,15 @@ afterEach(() => {
 
 describe('officeService 复制格式', () => {
   function useSnapshot(atoms: number, bonds: number, reaction = false) {
-    const struct = new Struct()
-    for (let i = 0; i < atoms; i++) struct.atoms.add(new Atom({ label: 'C', pp: new Vec2(i, i % 2) }))
+    const struct = fixture.empty()
+    for (let i = 0; i < atoms; i++) struct.atoms.add(fixture.atom({ label: 'C', pp: fixture.point(i, i % 2) }))
     for (let i = 0; i < bonds; i++) {
       const begin = i % atoms
       const end = (begin + 1 + Math.floor(i / atoms)) % atoms
-      struct.bonds.add(new Bond({ begin, end, type: 1 }))
+      struct.bonds.add(fixture.bond({ begin, end, type: 1 }))
     }
-    if (reaction) struct.rxnArrows.add(new RxnArrow({ mode: RxnArrowMode.OpenAngle, pos: [new Vec2(-2, 0), new Vec2(-1, 0)] }))
-    const ket = new KetSerializer().serialize(struct)
+    if (reaction) struct.rxnArrows.add(fixture.arrow(-2, -1))
+    const ket = fixture.serialize(struct)
     mocks.editor.getCanvasSnapshot.mockResolvedValueOnce({
       scope: 'document', ket, presentation: { highlights: [], brackets: [] },
     })
@@ -617,24 +619,22 @@ describe('异步粘贴目标（S01.2）', () => {
   it('片段解析结束后再次验证目标，过期时不提交画布或选区', async () => {
     const parsed = deferred<Struct>()
     const parse = vi.fn(() => parsed.promise)
-    const formatter = vi.spyOn(FormatterFactory.prototype, 'create').mockReturnValueOnce({
-      getStructureFromStringAsync: parse,
-    } as unknown as ReturnType<FormatterFactory['create']>)
+    const restore = delayFixtureParsing(parse)
     const add = vi.fn()
     const select = vi.fn()
     const editor = { options: () => ({}), structToAddFragment: add, selection: select }
     const ketcher = { editor } as unknown as Ketcher
     try {
       const current = vi.fn(() => true)
-      const pending = pasteKet(ketcher, new KetSerializer().serialize(new Struct()), current)
+      const pending = pasteKet(ketcher, fixture.serialize(fixture.empty()), current)
       expect(parse).toHaveBeenCalledOnce()
       current.mockReturnValue(false)
-      parsed.resolve(new Struct())
+      parsed.resolve(fixture.empty())
       await expect(pending).resolves.toBe(false)
       expect(add).not.toHaveBeenCalled()
       expect(select).not.toHaveBeenCalled()
     } finally {
-      formatter.mockRestore()
+      restore()
     }
   })
 
@@ -717,12 +717,12 @@ describe('无选区保护与整图复制', () => {
 
 it('只选一个括号只粘贴该括号的新副本，整图命令仍读取原稿', async () => {
   Object.assign(window, { dispatchEvent: vi.fn() })
-  const struct = new Struct()
-  struct.atoms.add(new Atom({ label: 'O', pp: new Vec2(1, 2) }))
+  const struct = fixture.empty()
+  struct.atoms.add(fixture.atom({ label: 'O', pp: fixture.point(1, 2) }))
   const ketcher = { editor: { struct: () => struct } } as unknown as Ketcher
   const host = {
     get: () => ketcher, hasSelection: () => false, selection: () => ({}),
-    getKet: vi.fn(async () => new KetSerializer().serialize(struct)),
+    getKet: vi.fn(async () => fixture.serialize(struct)),
     getHighlights: () => [], setHighlights: vi.fn(),
   }
   const saved = { id: 'selected', kind: 'round' as const, x1: 2, x2: 4, y1: 1, y2: 7, angle: 32 }

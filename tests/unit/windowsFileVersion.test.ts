@@ -74,19 +74,22 @@ describe('Windows 文件版本读取（B7-01D-1）', () => {
     await expect(readWindowsFileVersion(write('stray.exe', stray))).rejects.toMatchObject({ reason: 'not-executable' })
   })
 
-  it.runIf(process.platform !== 'win32')('拒绝将当前平台的非 Windows Node 可执行文件读作 PE', async () => {
-    await expect(readWindowsFileVersion(process.execPath)).rejects.toMatchObject({ reason: 'not-executable' })
-  })
-
-  it.runIf(process.platform === 'win32')('node.exe：产品版本等于运行中的 Node 版本，机器类型等于 process.arch', async () => {
+  // A Linux Node process is ELF. Cross-platform runs can supply a matching
+  // Windows Node binary as a read-only PE fixture, without executing it.
+  const windowsNode = process.platform === 'win32' ? process.execPath : process.env.MOLDESIGN_TEST_WINDOWS_NODE
+  it.runIf(windowsNode)('node.exe：产品版本等于运行中的 Node 版本，机器类型等于 process.arch', async () => {
     const running = process.version.slice(1)
-    const version = await readWindowsFileVersion(process.execPath)
+    const version = await readWindowsFileVersion(windowsNode!)
     expect(version.machine).toBe(process.arch)
     expect(threeParts(version.productVersion)).toBe(running)
     expect(version.productVersionText, 'node.exe 的字符串表里有 ProductVersion').toBe(running)
     expect(productVersionMatches(version, running)).toBe(true)
     expect(productVersionMatches(version, '0.0.1')).toBe(false)
     expect(productVersionMatches(version, `${running}.0`)).toBe(false)
+  })
+
+  it.runIf(process.platform === 'linux')('Linux 运行程序不能作为 Windows 安装包', async () => {
+    await expect(readWindowsFileVersion('/proc/self/exe')).rejects.toMatchObject({ reason: 'not-executable' })
   })
 
   it.runIf(existsSync(path.join(systemDirectory, 'notepad.exe')))('系统自带的记事本：能读出四段产品版本', async () => {

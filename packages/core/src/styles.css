@@ -242,6 +242,23 @@ textarea {
   opacity: 1;
 }
 
+.error-toast .toast-action {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 3px 9px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+  opacity: 1;
+}
+
+.error-toast .toast-action:hover {
+  opacity: .72;
+}
+
 .error-toast.toast-warning {
   border-color: #f0d6a8;
   background: #fffaf0;

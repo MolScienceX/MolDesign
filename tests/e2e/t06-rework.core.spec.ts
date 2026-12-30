@@ -362,7 +362,11 @@ test('T06 rework: bracket menu has three choices and the English options label',
   test.setTimeout(120_000)
   const { page, app } = await launchApp()
   await page.getByTestId('mold-bracket-square').click({ delay: 550 })
-  const choices = await page.locator('.tool-children-popover:visible [role="menuitem"]').allInnerTexts()
+  // 展开的选项从 起只显示图标，名称在无障碍标签上。
+  const items = page.locator('.tool-children-popover:visible [role="menuitem"]')
+  // 长按后菜单要过一会儿才展开，先等它出现再读。
+  await expect(items).toHaveCount(3)
+  const choices = await items.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label') ?? ''))
   expect(choices).toHaveLength(3)
   expect(choices.join(' ')).toContain('方括号')
   await page.getByTestId('mold-bracket-square-choice').click()

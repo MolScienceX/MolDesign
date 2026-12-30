@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Bond, ChemicalMimeType, KetSerializer, Struct } from 'ketcher-core'
+import { fixture } from '../../packages/core/src/ketcher/testFixtures'
+type Struct = ReturnType<typeof fixture.empty>
 import {
   createChemicalPropertiesRequest,
   type BasicChemicalProperties,
@@ -20,7 +21,7 @@ type CalculateResult = Awaited<ReturnType<IsotopeCompositionService['calculate']
 type EventName = 'change' | 'selectionChange'
 type Listener = (payload?: unknown) => unknown
 type Stage = 'properties' | 'check' | 'formula' | 'hydrogens'
-const serializer = new KetSerializer()
+const serializer = fixture
 const benzene = (JSON.parse(readFileSync(new URL('../fixtures/isotope-editor-benzene.json', import.meta.url), 'utf8')) as { mol0: Molecule }).mol0
 const ring = (): Selection => ({ atoms: [0, 1, 2, 3, 4, 5], bonds: [0, 1, 2, 3, 4, 5] })
 const ethanol = (): Selection => ({ atoms: [6, 7, 8], bonds: [6, 7] })
@@ -64,7 +65,7 @@ function response(properties: BasicChemicalProperties): CalculateResult {
   // The extra engine field must not become a fifth displayed property.
   return { ...properties, 'most-abundant-mass': 999 }
 }
-function fixture(ket: string) {
+function sampleProperties(ket: string) {
   const graph = serializer.deserialize(ket)
   const labels = [...graph.atoms.values()].map((atom) => atom.label)
   if (labels.length === 6 && labels.every((label) => label === 'C') && graph.bonds.size === 6) {
@@ -85,7 +86,7 @@ function explicitHydrogens(ket: string, attachments: number[]) {
     const id = molecule.atoms.push({ label: 'H', location: [parent, 1, 0] }) - 1
     molecule.bonds.push({ type: 1, atoms: [parent, id] })
   }
-  return { struct: JSON.stringify(document), format: ChemicalMimeType.KET }
+  return { struct: JSON.stringify(document), format: fixture.ketFormat }
 }
 
 // Only editor getters/events and the public engine boundary are doubled; all three calculation modules are real.
@@ -99,9 +100,9 @@ function harness(struct = structure(benzene), selection: Selection | null = null
     unsubscribe: vi.fn((event: EventName, callback: Listener) => { listeners[event].delete(callback) }),
   }
   const service = {
-    calculate: vi.fn<IsotopeCompositionService['calculate']>(async ({ struct }) => response(fixture(struct).properties)),
+    calculate: vi.fn<IsotopeCompositionService['calculate']>(async ({ struct }) => response(sampleProperties(struct).properties)),
     check: vi.fn<IsotopeCompositionService['check']>(async () => ({})),
-    toggleExplicitHydrogens: vi.fn<IsotopeCompositionService['toggleExplicitHydrogens']>(async ({ struct }) => explicitHydrogens(struct, fixture(struct).hydrogens)),
+    toggleExplicitHydrogens: vi.fn<IsotopeCompositionService['toggleExplicitHydrogens']>(async ({ struct }) => explicitHydrogens(struct, sampleProperties(struct).hydrogens)),
   }
   const abort = new AbortController()
   const context: ChemicalPropertiesContext = {
@@ -191,7 +192,7 @@ function gate(h: Harness, stage: Stage) {
     succeed() {
       expect(used).toBe(true)
       pending.resolve(stage === 'check' ? {} : stage === 'hydrogens'
-        ? explicitHydrogens(input, fixture(input).hydrogens) : response(fixture(input).properties))
+        ? explicitHydrogens(input, sampleProperties(input).hydrogens) : response(sampleProperties(input).properties))
     },
     fail() { expect(used).toBe(true); pending.reject(new Error(secret)) },
   }
@@ -238,7 +239,7 @@ describe('chemical properties: one synchronous target snapshot and real calculat
       [{ struct: snapshot.ket, properties: ['gross'] }, { 'gross-formula-add-isotopes': false }],
     ])
     expect(h.service.check).toHaveBeenCalledExactlyOnceWith({ struct: snapshot.ket, types: ['query', 'pseudoatoms', 'rgroups', 'valence', 'radicals'] })
-    expect(h.service.toggleExplicitHydrogens).toHaveBeenCalledExactlyOnceWith({ struct: snapshot.ket, output_format: ChemicalMimeType.KET, mode: 'auto' })
+    expect(h.service.toggleExplicitHydrogens).toHaveBeenCalledExactlyOnceWith({ struct: snapshot.ket, output_format: fixture.ketFormat, mode: 'auto' })
     expect(result.composition).toEqual({ kind: 'known', charge: 0, elements: { C: 2, O: 1, H: 6 }, fixedIsotopes: [], hydrogens: { implicit: 6, explicit: 0, fixed: 0 } })
     expect(result.distribution.status).toBe('ok')
     if (result.distribution.status !== 'ok') throw new Error('Expected real distribution')
@@ -281,7 +282,7 @@ describe('chemical properties: one synchronous target snapshot and real calculat
     ['multi cross selection', twoMolecules, { atoms: [0, 6] }, 'multiple-molecules-selected', 2],
     ['full ring plus ethanol bond', twoMolecules, { ...ring(), bonds: [...ring().bonds, 6] }, 'multiple-molecules-selected', 2],
     ['both full molecules', twoMolecules, { atoms: [...ring().atoms, ...ethanol().atoms], bonds: [...ring().bonds, ...ethanol().bonds] }, 'multiple-molecules-selected', 2],
-    ['empty canvas', () => new Struct(), null, 'empty-structure', 0],
+    ['empty canvas', () => fixture.empty(), null, 'empty-structure', 0],
     ['stale atom ID', twoMolecules, { atoms: [999] }, 'stale-selection', 2],
     ['non-molecular selection', twoMolecules, { ...ring(), texts: [0] }, 'unsupported-selection', 2],
   ])('%s replaces a previous result with its precise code and makes zero service calls', async (_name, makeStruct, selection, reason, componentCount) => {
@@ -306,7 +307,7 @@ describe('chemical properties: one synchronous target snapshot and real calculat
   it.each(['query', 'invalid-graph', 'getter-error'] as const)('maps target %s to a code without its detail or an engine call', async (kind) => {
     const h = harness()
     if (kind === 'query') h.model.struct.atoms.get(0)!.label = 'A'
-    if (kind === 'invalid-graph') h.model.struct.bonds.add(new Bond({ begin: 0, end: 999, type: 1 }))
+    if (kind === 'invalid-graph') h.model.struct.bonds.add(fixture.bond({ begin: 0, end: 999, type: 1 }))
     if (kind === 'getter-error') h.editor.struct.mockImplementation(() => { throw new Error(secret) })
     const completion = await h.controller.request()
     expect(completion.status).toBe('committed')
@@ -394,8 +395,8 @@ describe('chemical properties: reliable basic properties and translation-only fa
     if (kind === 'invalid-valence') h.service.check.mockResolvedValue({ valence: secret })
     if (kind === 'malformed-check') h.service.check.mockResolvedValue({ valence: { detail: secret } } as unknown as Record<string, string>)
     if (kind === 'formula-mismatch') h.service.calculate.mockResolvedValueOnce(response(benzeneProperties)).mockResolvedValueOnce({ ...response(benzeneProperties), gross: 'C999 H6' })
-    if (kind === 'malformed-ket') h.service.toggleExplicitHydrogens.mockResolvedValue({ struct: secret, format: ChemicalMimeType.KET })
-    if (kind === 'unresolved-hydrogens') h.service.toggleExplicitHydrogens.mockImplementation(async ({ struct }) => ({ struct, format: ChemicalMimeType.KET }))
+    if (kind === 'malformed-ket') h.service.toggleExplicitHydrogens.mockResolvedValue({ struct: secret, format: fixture.ketFormat })
+    if (kind === 'unresolved-hydrogens') h.service.toggleExplicitHydrogens.mockImplementation(async ({ struct }) => ({ struct, format: fixture.ketFormat }))
     const completion = await h.controller.request()
     expect(completion.status).toBe('committed')
     expect(last(h)).toMatchObject({ status: 'unavailable', reason: 'composition-unavailable', compositionReason: reasons[kind] })

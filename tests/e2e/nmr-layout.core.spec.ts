@@ -1,3 +1,4 @@
+import { nmrContent, moveInNmr } from './helpers'
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { closeApps, isNativeNmrSurface, launchApp, nativeNmrWindowId, openNmr, setNativeNmrBounds, closeNmrSurface } from './helpers'
@@ -50,7 +51,7 @@ async function screenshot(page: Page, name: string) {
 }
 
 async function measure(modal: Locator) {
-  return modal.evaluate(host => {
+  return nmrContent(modal).evaluate(host => {
     const bounds = (element: Element) => element.getBoundingClientRect().toJSON() as { x: number; y: number; width: number; height: number; left: number; top: number; right: number; bottom: number }
     const svgRect = (box: DOMRect) => ({ x: box.x, y: box.y, width: box.width, height: box.height })
     const structure = host.querySelector('.nmr-structure')!
@@ -89,7 +90,7 @@ async function measure(modal: Locator) {
 
 async function hoverPoint(page: Page, modal: Locator, kind: 'atom' | 'peak' | 'label', id: string | number) {
   const selector = kind === 'atom' ? `[data-atom-id="${id}"]` : kind === 'peak' ? `[data-nmr-peak="${id}"]` : `[data-nmr-signal="${id}"] .nmr-shift-label`
-  const point = await modal.locator(selector).evaluate((element, targetKind) => {
+  const point = await nmrContent(modal).locator(selector).evaluate((element, targetKind) => {
     const graphics = element as SVGGraphicsElement
     const box = graphics.getBBox()
     const point = targetKind === 'peak'
@@ -97,9 +98,9 @@ async function hoverPoint(page: Page, modal: Locator, kind: 'atom' | 'peak' | 'l
       : new DOMPoint(box.x + box.width / 2, box.y + box.height / 2).matrixTransform(graphics.getScreenCTM()!)
     return { x: point.x, y: point.y }
   }, kind)
-  await page.mouse.move(point.x, point.y)
+  await moveInNmr(page, modal, point)
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())))
-  const observed = await modal.evaluate((host, position) => {
+  const observed = await nmrContent(modal).evaluate((host, position) => {
     const target = document.elementFromPoint(position.x, position.y)
     const hit = target?.closest('[data-nmr-peak-hit]')
     const atoms = [...host.querySelectorAll<SVGGraphicsElement>('[data-atom-id]')].map(atom => {
@@ -136,7 +137,7 @@ for (const nucleus of ['1H', '13C'] as const) {
       await record('fixed-expected-zero-based-atoms', signals[nucleus])
       const nmrPage = await openNmr(page, nucleus)
       const modal = nmrPage.getByTestId('nmr-modal')
-      await expect(modal.locator('.nmr-shift-label')).toHaveCount(signals[nucleus].length, { timeout: 60000 })
+      await expect(nmrContent(modal).locator('.nmr-shift-label')).toHaveCount(signals[nucleus].length, { timeout: 60000 })
       if (isNativeNmrSurface(page, nmrPage)) {
         const nativeId = await nativeNmrWindowId(nmrPage)
         if (nativeId !== null) await setNativeNmrBounds(page, nativeId, size === 'narrow' ? { width: 900, height: 780 } : { width: 920, height: 660 })
@@ -145,7 +146,7 @@ for (const nucleus of ['1H', '13C'] as const) {
       const initial = await measure(modal)
       await record('initial-measurements', initial)
       await screenshot(nmrPage, 'initial-layout')
-      await test.info().attach('initial-structure', { body: await modal.locator('.nmr-structure svg').evaluate(svg => svg.outerHTML), contentType: 'image/svg+xml' })
+      await test.info().attach('initial-structure', { body: await nmrContent(modal).locator('.nmr-structure svg').evaluate(svg => svg.outerHTML), contentType: 'image/svg+xml' })
       expect.soft(initial.overlaps, 'disjoint rendered labels').toEqual([])
       expect.soft(initial.clipped, 'labels and full active ring bounds inside structure').toEqual([])
       expect.soft(initial.spectrum.height, 'expanded spectrum panel').toBeGreaterThan(250)
@@ -170,12 +171,12 @@ for (const nucleus of ['1H', '13C'] as const) {
           }
         }
       }
-      const blank = await modal.locator('.nmr-spectrum').evaluate(element => {
+      const blank = await nmrContent(modal).locator('.nmr-spectrum').evaluate(element => {
         const point = new DOMPoint(400, 100).matrixTransform((element as SVGSVGElement).getScreenCTM()!)
         return { x: point.x, y: point.y }
       })
-      await nmrPage.mouse.move(blank.x, blank.y)
-      await expect(modal.locator('.nmr-peak.active, [role="tooltip"]')).toHaveCount(0)
+      await moveInNmr(nmrPage, modal, blank)
+      await expect(nmrContent(modal).locator('.nmr-peak.active, [role="tooltip"]')).toHaveCount(0)
       expect(await source(page)).toEqual(before)
       await closeNmrSurface(page, nmrPage)
       expect(await source(page)).toEqual(before)
@@ -195,23 +196,23 @@ for (const nucleus of ['1H', '13C'] as const) {
     const before = await source(page)
     const nmrPage = await openNmr(page, nucleus)
     const modal = nmrPage.getByTestId('nmr-modal')
-    await expect(modal.locator('.nmr-shift-label')).toHaveCount(signals[nucleus].length, { timeout: 60000 })
+    await expect(nmrContent(modal).locator('.nmr-shift-label')).toHaveCount(signals[nucleus].length, { timeout: 60000 })
     if (isNativeNmrSurface(page, nmrPage)) {
       const nativeId = await nativeNmrWindowId(nmrPage)
       if (nativeId !== null) await setNativeNmrBounds(page, nativeId, { width: 900, height: 780 })
     }
     await expect(modal.getByTestId('nmr-open-other')).toHaveCount(0)
-    const toggle = modal.getByRole('button', { name: '数据许可说明' })
+    const toggle = nmrContent(modal).getByRole('button', { name: '数据许可说明' })
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await expect(toggle).toHaveText('▸')
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await expect(toggle).toHaveText('▾')
-    const license = modal.locator('.nmr-license-popover')
+    const license = nmrContent(modal).locator('.nmr-license-popover')
     await expect(license).toContainText('数据来自 nmrshiftdb2（www.nmrshiftdb.org）')
     await expect(license).toContainText('https://sourceforge.net/p/nmrshiftdb2/code/HEAD/tree/trunk/snapshots/nmrshiftdb2datalicense.txt')
     await expect(license).toContainText('licenses/NMRShiftDB-DATA-LICENSE.txt')
-    const fullLicense = await readFile('packages/core/src/public/nmr-data/NMRShiftDB-DATA-LICENSE.txt', 'utf8')
+    const fullLicense = await readFile('packages/MolSpect-NMR-offline/nmr-data/NMRShiftDB-DATA-LICENSE.txt', 'utf8')
     expect(await license.locator('pre').textContent()).toBe(fullLicense)
     await record('license-content-and-bounds', { text: await license.textContent(), bounds: await license.boundingBox(), toggle: await toggle.boundingBox() })
     await screenshot(nmrPage, 'license-mouse-expanded')
@@ -247,7 +248,7 @@ for (const nucleus of ['1H', '13C'] as const) {
       const signal = ordered[index]
       expect(row[0]).toBe(String(index + 1))
       seen.add(signal.id)
-      const label = modal.locator(`[data-nmr-signal="${signal.id}"] .nmr-shift-label`)
+      const label = nmrContent(modal).locator(`[data-nmr-signal="${signal.id}"] .nmr-shift-label`)
       expect(await label.evaluate(element => element.childNodes[0]?.textContent)).toBe(row[1])
       const title = await label.locator('title').textContent()
       // 位移来自该信号自身的预测值，而不是只比对排序后的数字集合。
@@ -272,6 +273,16 @@ for (const nucleus of ['1H', '13C'] as const) {
         await (await download).saveAs(target)
       }
       await expect(modal.getByTestId('nmr-export-message')).toContainText(`已导出 ${format.toUpperCase()}`)
+      if (format === 'svg') {
+        const notice = modal.getByTestId('nmr-export-message')
+        if (isNativeNmrSurface(page, nmrPage)) {
+          await expect(notice).toHaveCount(0, { timeout: 8000 })
+        } else {
+          // Cross the native window's five-second expiry before the next export.
+          await nmrPage.evaluate(() => new Promise<void>(resolve => window.setTimeout(resolve, 5100)))
+          await expect(notice).toContainText('已导出 SVG')
+        }
+      }
       const bytes = await readFile(target)
       await test.info().attach(`dense-${nucleus}.${format}`, { path: target, contentType: format === 'svg' ? 'image/svg+xml' : 'image/png' })
       if (format === 'svg') {

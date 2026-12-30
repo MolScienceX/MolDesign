@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-import { closeApps, expectStructure, launchApp, saveThroughToolbar } from './helpers'
+import { closeApps, expectStructure, launchApp, saveThroughToolbar, continueFromSavedCopy, isBrowser } from './helpers'
 
 test.afterEach(closeApps)
 
@@ -51,6 +51,8 @@ test('40 步后撤销到底时停止并提示上限', async () => {
 })
 
 test('复合排布到撤销上限保留图稿、星号和重做', async () => {
+  // 这一条要保存之前的撤销历史一直留到上限。Web 下载不产生保存点（F-090），从副本重开又会清空历史，只在桌面验证。
+  test.skip(isBrowser(), 'Web 下载不产生保存点，保存前的撤销历史无法延续到上限')
   const { app, page } = await launchApp()
   const canvas = page.locator('[data-ketcher-editor]:visible').getByTestId('ketcher-canvas')
   const bounds = (await canvas.boundingBox())!
@@ -122,6 +124,7 @@ test('保存点被裁剪后撤销到结构起点仍保持未保存', async () =>
     await dialog.getByRole('button', { name: '下载', exact: true }).click()
     await (await downloading!).saveAs(saved)
   }
+  await continueFromSavedCopy(page, saved)
   await expect(page.getByTestId('document-state')).toHaveText('文档已保存')
 
   await drawAtoms(page, 5, 35)

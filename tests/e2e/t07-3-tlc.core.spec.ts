@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
-import { clearInitialPlateSpots, closeApps, launchApp } from './helpers'
+import { clearInitialPlateSpots, closeApps, launchApp, closeTab } from './helpers'
 import { exportSvg, openFile, saveMold } from './helpers/documentStyle'
 
 test.afterEach(closeApps)
@@ -75,7 +75,7 @@ test('F-052 正方板四列自带基线点，点下读数与逐列名称随原�
   await page.screenshot({ path: info.outputPath('four-lanes.png') })
   const file = info.outputPath('four-lanes.mold')
   await saveMold(page, app, file)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await openFile(page, app, file)
   await expect(names.nth(0).locator('text')).toHaveText('苯')
   await expect(names.nth(1).locator('text')).toHaveText('乙醇')
@@ -246,7 +246,7 @@ test('落板前改变宽高比与列数，落板后多列斑点可拖动删除�
   expect(lanes[1].spots).toHaveLength(1)
   const ids = lanes.flatMap((lane) => lane.spots.map((spot) => spot.id))
 
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await page.waitForTimeout(300)
   await openFile(page, app, saved)
   await page.waitForTimeout(400)
@@ -255,7 +255,7 @@ test('落板前改变宽高比与列数，落板后多列斑点可拖动删除�
   const moved = await spots(page)
   const movedFile = info.outputPath('tlc-spots-moved.mold')
   await saveMold(page, app, movedFile, /^另存为/)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await page.waitForTimeout(300)
   await openFile(page, app, movedFile)
   await page.waitForTimeout(400)
@@ -377,7 +377,7 @@ test('同稿两列色谱与两个烧瓶分别编辑、撤销并重开', async ({
   await expect.poll(() => spots(page)).toEqual(after)
   const saved = info.outputPath('mixed-two-flasks-tlc.mold')
   await saveMold(page, app, saved)
-  await page.locator('.document-tab.active .document-tab-close').click()
+  await closeTab(page)
   await openFile(page, app, saved)
   await expect(flasks).toHaveCount(2)
   expect(await flasks.evaluateAll(nodes => nodes.map(n => n.getAttribute('data-equipment-id')))).toEqual(ids)
