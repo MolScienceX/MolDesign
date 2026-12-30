@@ -8,7 +8,7 @@
 <p align="center">
   <strong><a href="https://github.com/MolScienceX/MolDesign/releases/download/v1.12.8/MolDesign-1.12.8-x64.exe">下载 MolDesign 1.12.8</a></strong> · Windows x64 稳定版<br>
   Linux x64 试用版 · <a href="https://github.com/MolScienceX/MolDesign/releases/download/v1.12.8/moldesign_1.12.8_amd64.deb">Debian / Ubuntu (.deb)</a> · <a href="https://github.com/MolScienceX/MolDesign/releases/download/v1.12.8/MolDesign-1.12.8-linux-x64.tar.gz">压缩包 (.tar.gz)</a><br>
-  <a href="https://des.molscience.org/">官网</a> · <a href="https://des.molscience.org/features">十一段操作实录</a> · <a href="https://github.com/MolScienceX/MolDesign/releases">所有版本</a> · <a href="https://github.com/MolScienceX/MolDesign/issues">反馈</a> · <a href="https://des.molscience.org/en/">English</a>
+  <a href="https://des.molscience.org/">官网</a> · <a href="https://des.molscience.org/features">十一段操作实录</a> · <a href="https://github.com/MolScienceX/MolDesign/releases">所有版本</a> · <a href="#version-history">版本沿革</a> · <a href="https://github.com/MolScienceX/MolDesign/issues">反馈</a> · <a href="https://des.molscience.org/en/">English</a>
 </p>
 
 <p align="center">
@@ -79,6 +79,66 @@ Get-FileHash .\MolDesign-1.12.8-x64.exe -Algorithm SHA256
 | 安装时权限不足、模板在哪里、常用快捷键、粘贴后无法编辑 | [常见问题 / FAQ](website/FAQ.md) |
 | 在 Word、PowerPoint 或 WPS 里继续编辑分子 | [中文手册](website/guide/pdf/MolDesign-使用手册.pdf)第 18 页起 · [非那西丁示例](website/guide/examples/10-非那西丁.mold) |
 | 跟着手册练习绘图、色谱和文件交换 | [中文练习文件](website/guide/examples) · [English user guide](website/guide/pdf/MolDesign-User-Guide.pdf) · [Practice files](website/guide/en/examples) |
+
+<a id="version-history"></a>
+
+## 版本沿革（Version History）
+
+### 第三阶段 · 功能完善与开源发布
+
+[1.12.4](https://github.com/MolScienceX/MolDesign/releases/tag/v1.12.4) 首次公开源码和 Windows 安装包。**1.12.6 和 1.12.8** 是这一阶段的两次 Windows 稳定版发布，1.12.8 也是 1.0 阶段的最后一个稳定版。Linux 从 1.12.8 开始提供试用版。
+
+| 版本 | 定位 | 主要变化 |
+| --- | --- | --- |
+| [**1.12.8**](https://github.com/MolScienceX/MolDesign/releases/tag/v1.12.8) | 第二个公开稳定版（Windows） | 推出首个官方离线核磁插件 MolSpect-NMR-offline 和插件管理功能。绘图快捷键可自定义，模板扩充到 25 类、399 个结构。首次提供 Linux x64 试用包。 |
+| 1.12.7 | 内部试用 | 改进复杂图稿在 Office 中重新编辑时的数据保留，防止另存为覆盖其他已打开的图稿。完善草稿恢复和核磁计算重试。 |
+| [**1.12.6**](https://github.com/MolScienceX/MolDesign/releases/tag/v1.12.6) | 首个公开稳定版（Windows） | 修复 PowerPoint 重开后再次编辑分子仍显示旧预览的问题，消除安装时重复选择语言的提示。此版成为后续回归测试基准。 |
+| [1.12.5](https://github.com/MolScienceX/MolDesign/releases/tag/v1.12.5) | 公开试用 | 完善环填色、选区高亮和模板排版，实验仪器增至 30 件，改进 ChemDraw 文件读取。 |
+| [1.12.4](https://github.com/MolScienceX/MolDesign/releases/tag/v1.12.4) | 首个开源公开版 | 采用 Apache License 2.0，公开项目源码和 Windows 安装包，支持在画布上直接绘制薄层色谱板。 |
+| 1.12.3 | 内部测试 | 修复 PowerPoint 粘贴产生空文本框、首次编辑后对象尺寸变化的问题。 |
+| 1.12.2 系列 | 内部测试 | 消除 Office 回写后的横线和异常边框，修正 WPS 文字中行内对象被压缩的问题。 |
+| 1.12.1 | 内部测试 | 改进 Word、PowerPoint 和 WPS 中的可编辑对象粘贴，减少结构改变后预览被裁切的情况。 |
+| 1.12.0 | 内部测试 | 完善薄层色谱板、实验仪器、同位素分析和独立核磁结果窗。 |
+
+<details>
+<summary><strong>第二阶段 · 软件框架与专业绘图功能（1.0.0–1.11.0）</strong></summary>
+
+| 版本 | 主要变化 |
+| --- | --- |
+| 1.11.0 | 内部双机试用版。区分复制选区与复制整张画布，复制超过 999 个原子的结构时，MOL 和 SDF 使用 V3000 格式。 |
+| 1.10.x | 完善多文档打开、保存与撤销，升级绘图引擎，支持撤销清空画布的操作。 |
+| 1.9.0 | 收紧文件访问和 Office 插入权限，修正矢量图导出尺寸随画布缩放变化的问题，建立插件接口与权限检查。 |
+| 1.8.x | 模板库支持中文名、跨分类搜索和最近使用。增加反应箭头类型、括号旋转和原子标签直接编辑，可同时查看氢谱和碳谱、导出谱图和复制峰表。 |
+| 1.7.x | 将核磁预测移至后台线程，改进标签切换、光标位置粘贴、网格同步和画布缩放。 |
+| **1.6.0** | 将绘图内核与桌面环境分开，Windows 桌面版与 Web 版开始共享绘图核心。 |
+| **1.5.0** | 引入本地 ¹H 和 ¹³C 核磁预测，显示化学位移和预测可靠性，支持谱峰与原子联动。 |
+| 1.4.x | 统一结构与样式的撤销、重做顺序，完善图形对齐、分布和选区复制。 |
+| 1.3.0 | 增加可折叠模板库、自定义模板和套索选择，完善周期表与绘图工具。 |
+| 1.2.0 | 增加二维结构透视、画布内文字编辑、键加粗和括号绘制，改进 Office 中的尺寸与样式保留。 |
+| 1.1.0 | 增加样式预设和右键菜单，支持计算分子式、平均分子量、单同位素质量和元素质量组成。 |
+| **1.0.0** | 重整应用框架与中文界面。每份图稿使用独立标签和撤销历史，可保存颜色、高亮和样式，导出 SVG、PNG。 |
+
+</details>
+
+<details>
+<summary><strong>第一阶段 · 原型开发与技术验证（0.1.0–0.9.1）</strong></summary>
+
+| 版本 | 主要变化 |
+| --- | --- |
+| 0.9.1 | 修复 PowerPoint 普通粘贴出现结构文本的问题，改进应用内粘贴。 |
+| 0.9.0 | 将结构、预览图和通用化学格式数据保存到同一份 `.mold` 文档中，增加完整性检查和损坏恢复。 |
+| 0.8.x | 统一「分子设计（MolDesign）」名称和中文工作区，增加对部分 KDX、INT 文件的只读导入支持。 |
+| 0.7.1 | 加强 Office 编辑会话管理，保存失败时可回滚，取消编辑时保留原图。 |
+| **0.7.0** | 支持在 Word 和 PowerPoint 中双击嵌入的分子对象，编辑后保存回原文档。 |
+| 0.6.0 | 支持多格式复制、Office 矢量图粘贴及文档嵌入。 |
+| 0.5.0 | 增加应用和文件图标、文件关联，改进启动时打开文档和保存失败后的重试。 |
+| 0.4.1 | 增加 ChemDraw CDX、CDXML 格式支持，统一使用「打开」和「另存为」进行文件交换。 |
+| 0.4.0 | 已能绘制分子结构，支持 MOL V2000/V3000、RXN、SMILES 和 SDF 的导入与导出。 |
+| 0.3.0 | 完善中文菜单、最近文件和从系统打开文件的操作，同一应用窗口可接收新文件。 |
+| 0.2.0 | 实现文档新建、打开、保存、另存为和未保存提醒，开始使用 `.mold` 文件。 |
+| 0.1.x | 在 Windows 桌面原型中集成化学结构编辑器，实现基本绘图、中文界面和安装程序。 |
+
+</details>
 
 ## 从源码运行
 
